@@ -997,8 +997,8 @@
     },
     "trail": {
       "skip": "neoveruje sa",
-      "pass": "áno",
-      "stop": "nie → {{says}}"
+      "pass": "v poriadku",
+      "stop": "odmietnuté → {{says}}"
     },
     "allPassed": "Všetko splnené",
     "openNote": "OPEN (hosťovi ubudne jedno použitie)",
