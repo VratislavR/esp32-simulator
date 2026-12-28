@@ -1,0 +1,1033 @@
+{
+  "rfidSeq": {
+    "legend": {
+      "msg": "prístup cez SPI alebo rádiový rámec (oranžová: tento krok)",
+      "wait": "úloha čítačky čaká (vodič IRQ alebo opakované pýtanie)"
+    },
+    "lanes": {
+      "names": [
+        "úloha čítačky",
+        "MFRC522",
+        "karta"
+      ],
+      "subs": [
+        "ESP32, jadro 0",
+        "čip čítačky",
+        "bez batérie"
+      ]
+    },
+    "flows": {
+      "wake": {
+        "label": "Prebudenie (WUPA → ATQA)",
+        "steps": [
+          {
+            "title": "Rámec sa vloží do čipu",
+            "text": "Úloha čítačky zapíše cez SPI príkaz WUPA (52h) do 64-bajtového FIFO čipu a povie mu, aby poslal len 7 bitov: krátky rámec."
+          },
+          {
+            "title": "Poslať a počúvať",
+            "text": "Jediný príkaz prinúti čip odoslať FIFO a prepnúť sa na príjem. Odteraz úloha čítačky čaká: na vodič IRQ, alebo dookola číta ComIrqReg."
+          },
+          {
+            "title": "100 % ASK: pole má medzery",
+            "text": "Čip moduluje vlastné pole 13,56 MHz: medzera asi 3 µs na začiatku (Z) alebo v strede (X) bitu, alebo žiadna (Y). To isté pole aj cez medzery napája kartu."
+          },
+          {
+            "msg": "prebudenie · čaká 86 µs",
+            "title": "Karta sa zobudí a čaká na rad",
+            "text": "Čip karty sa z poľa zapne, dekóduje WUPA a pred odpoveďou čaká pevný čas. Každá karta čaká presne rovnako, preto všetky odpovedajú v tom istom okamihu: tak vznikajú kolízie."
+          },
+          {
+            "title": "Záťažová modulácia: karta odpovedá",
+            "text": "Karta nevie vysielať. Na svojej cievke zapína a vypína záťaž s frekvenciou 847 kHz (fc/16) a anténa čítačky cíti, ako sa jej vlastné pole chveje. Kódovanie Manchester, 2 bajty."
+          },
+          {
+            "title": "Čip hlási „hotovo“",
+            "text": "Čip nastaví RxIRq a IdleIRq v ComIrqReg. S vodičom IRQ klesne pin na nízku úroveň a hneď zobudí úlohu čítačky. Bez neho sa úloha celý čas pýtala ComIrqReg cez SPI (R6 zráta, koľko to stojí)."
+          },
+          {
+            "msg": "čítaj FIFO",
+            "title": "Vyzdvihnúť odpoveď",
+            "text": "Žiadna chyba, čakajú 2 bajty, posledný je úplný. Ovládač odovzdá ATQA vrstve protokolu."
+          }
+        ]
+      },
+      "select": {
+        "label": "Výber (UID → SAK)",
+        "steps": [
+          {
+            "title": "Kto si?",
+            "text": "SEL 93h = kaskádová úroveň 1. NVB 20h = poslané 2 bajty, žiadne bity navyše: „povedz mi všetkých 32 bitov svojho UID“."
+          },
+          {
+            "title": "UID + BCC",
+            "text": "Karta pošle 4 bajty UID a kontrolný bajt, čo je XOR všetkých štyroch. Pri dvoch kartách sa ich bity zrazia práve tu (R3)."
+          },
+          {
+            "msg": "over BCC · CRC_A",
+            "title": "Overiť a pridať CRC",
+            "text": "Ovládač overí BCC a k rámcu SELECT pridá 2-bajtové CRC_A (R6 porovná výpočet CRC v čipe s rovnakým výpočtom v ESP32)."
+          },
+          {
+            "title": "SELECT práve túto",
+            "text": "NVB 70h: nasleduje 7 celých bajtov. Odpovie len karta s presne týmto UID, každá iná stíchne."
+          },
+          {
+            "title": "SAK: aká je to karta",
+            "text": "08h: MIFARE Classic 1K a bit 2 je nulový, UID je teda úplné. Keby bol nastavený, UID by pokračovalo na kaskádovej úrovni 2 (95h)."
+          },
+          {
+            "title": "HLTA: choď spať",
+            "text": "Naše hľadanie kartu hneď uspí. Uspaná karta ignoruje REQA, ale na WUPA sa zobudí, takže ju ďalšie hľadanie (o 80 ms) nájde znova: podľa toho obrazovka karty vie, že je stále tu."
+          }
+        ]
+      },
+      "read": {
+        "label": "Overenie + čítanie bloku 4",
+        "steps": [
+          {
+            "title": "Odovzdať kľúč čipu",
+            "text": "12 bajtov do FIFO: AUTH s kľúčom A (60h), blok 4, 6-bajtový kľúč, posledné 4 bajty UID. Potom príkaz MFAuthent: zvyšok urobí čip sám."
+          },
+          {
+            "title": "Fáza 1: ktorý sektor, ktorý kľúč",
+            "text": "Čip žiada kartu, aby kľúčom A otvorila sektor s blokom 4 (sektor 1)."
+          },
+          {
+            "msg": "výzva nT",
+            "title": "Fáza 2: výzva karty",
+            "text": "Karta odpovie 4-bajtovým náhodným číslom."
+          },
+          {
+            "msg": "nR + odpoveď",
+            "title": "Fáza 3: čítačka dokáže, že má kľúč",
+            "text": "Čip pošle vlastné náhodné číslo a odpoveď na výzvu karty, oboje vypočítané pomocou kľúča. Odteraz Crypto1 šifruje každý rámec."
+          },
+          {
+            "msg": "odpoveď karty",
+            "title": "Dokáže to aj karta",
+            "text": "Odpoveď karty ukáže, že pozná ten istý kľúč. Čip nastaví MFCrypto1On v Status2Reg a ovládač to overí."
+          },
+          {
+            "msg": "30 04 + CRC (šifrované)",
+            "title": "READ blok 4",
+            "text": "Vo FIFO sú nešifrované bajty, čip ich zašifruje pri odosielaní. Odpočúvanie označí tieto rámce „encrypted on air“."
+          },
+          {
+            "msg": "16 bajtov + CRC",
+            "title": "Blok",
+            "text": "Späť príde 18 bajtov, ktoré čip dešifruje."
+          },
+          {
+            "msg": "18 bajtov → ESP32",
+            "title": "CRC overíme sami",
+            "text": "Ovládač prečíta z FIFO 18 bajtov a cez prvých 16 overí CRC_A. Zlé CRC znamená porušený rámec: záťažový pokus v R6 zráta, ako často."
+          }
+        ]
+      },
+      "credits": {
+        "label": "credits use 3",
+        "steps": [
+          {
+            "title": "Načítať hodnotu",
+            "text": "Karta overí, že blok 8 je platný hodnotový blok (hodnota, invertovaná hodnota, hodnota, 4× adresa), a načíta ho do vnútorného registra. Pri zlom formáte odpovie NAK."
+          },
+          {
+            "title": "Uložiť ju do zálohy",
+            "text": "TRANSFER zapíše register do bloku 9. V zálohe je teraz hodnota spred zmeny."
+          },
+          {
+            "title": "Odčítať priamo na karte",
+            "text": "Karta načíta blok 8 a v registri odčíta zadané číslo. Samotný blok 8 sa ešte nemení."
+          },
+          {
+            "title": "Potvrdiť",
+            "text": "Až do tohto TRANSFER je v bloku 8 stále 50. Karta zapíše celý 16-bajtový blok alebo nič, takže po odtiahnutí uprostred ostane 50 alebo 47, nikdy nie pokazené číslo."
+          },
+          {
+            "msg": "čítaj 8 a 9",
+            "title": "Overiť, čo karta hovorí teraz",
+            "text": "Firmvér prečíta oba bloky späť a dekóduje ich."
+          }
+        ]
+      }
+    }
+  },
+  "doorSeq": {
+    "legend": {
+      "msg": "HTTP, WebSocket alebo rádio (oranžová: tento krok)",
+      "wait": "aplikácia čaká na dosku"
+    },
+    "lanes": {
+      "names": [
+        "aplikácia React",
+        "server Vite",
+        "webový server",
+        "úloha čítačky",
+        "karta"
+      ],
+      "subs": [
+        "tvoj prehliadač",
+        "v tvojom počítači",
+        "doska, jadro 1",
+        "doska, jadro 0",
+        "tvoja karta"
+      ]
+    },
+    "flows": {
+      "tap": {
+        "label": "Priloženie",
+        "steps": [
+          {
+            "title": "Karta povie, kto je",
+            "text": "Prebudenie, antikolízia a výber ako v R2: jediné, čím karta kedy prispeje, je jej UID."
+          },
+          {
+            "msg": "rozhodni podľa zoznamu",
+            "title": "Doska rozhodne podľa vlastného zoznamu",
+            "text": "registry.tap() vyhľadá UID a overí pravidlá v poradí (blokovanie, uzamknutie, hodiny, dátum, časové okno, použitia). Z karty sa nič nečíta a ničomu sa neverí."
+          },
+          {
+            "title": "Dvere sa otvoria",
+            "text": "Zámok na displeji sa otvorí, LED zozelenie a začne sa odpočet 5 sekúnd. Odmietnuté priloženie ukáže na 2 s DENIED s dôvodom a červenú LED."
+          },
+          {
+            "msg": "udalosť JSON",
+            "title": "Udalosť do záznamu",
+            "text": "Úloha čítačky vloží správu JSON do svojej schránky a loop() na druhom jadre ju pošle všetkým klientom WebSocket."
+          },
+          {
+            "msg": "správa cez WebSocket",
+            "title": "Aplikácia to vie hneď",
+            "text": "Cez proxy vo Vite do prehliadača: nový riadok v zázname prístupov, panel dverí zozelenie. Každú sekundu príde aj správa o stave."
+          }
+        ]
+      },
+      "block": {
+        "label": "Blokovanie z aplikácie",
+        "steps": [
+          {
+            "title": "Stlačíš Block",
+            "text": "Aplikácia pošle len to, čo sa zmenilo. Token nemá, prehliadač ho nikdy nedostane."
+          },
+          {
+            "title": "Token pridá vývojový server",
+            "text": "Proxy vo Vite v tvojom počítači pridá hlavičku z door-app/.env a pošle požiadavku ďalej cez Wi-Fi."
+          },
+          {
+            "msg": "over, zmeň, ulož",
+            "title": "Doska najprv všetko overí",
+            "text": "Token sa porovná v konštantnom čase, overí sa každé pole, potom registry.update() pod mutexom zmení kartu a uloží zoznam do NVS."
+          },
+          {
+            "msg": "200 + karta",
+            "title": "Odpoveď aj s tým, čo by priloženie urobilo teraz",
+            "text": "Karta sa vráti s novým stavom a správa 'cards' cez WebSocket aktualizuje každú otvorenú aplikáciu."
+          },
+          {
+            "msg": "ďalšie priloženie",
+            "title": "Ďalšie priloženie",
+            "text": "Rovnaká karta, rovnaké UID: na karte sa nezmenilo nič."
+          },
+          {
+            "msg": "blokovaná → DENIED",
+            "title": "Blokovanie vyhráva ako prvé",
+            "text": "Úplne prvé pravidlo po „je v zozname?“ je „je zablokovaná?“, takže nezáleží, čo iné má karta dovolené: DENIED · blocked, červená LED."
+          }
+        ]
+      },
+      "copy": {
+        "label": "Kópia karty",
+        "steps": [
+          {
+            "title": "Skopíruj túto kartu na inú",
+            "text": "Biela karta leží na čítačke. Požiadavka ide cez proxy s tokenom, webový server zaradí prácu a hneď odpovie."
+          },
+          {
+            "title": "Prečítať zdroj sektor po sektore",
+            "text": "Továrenský kľúč A pre sektor 1, potom READ blokov 4, 5 a 6 (po 16 bajtov s CRC_A), to isté pre sektor 2. Koncové bloky sa nekopírujú: kľúče a prístupové bity ostávajú na mieste."
+          },
+          {
+            "msg": "čakaj na inú kartu",
+            "title": "Doska čaká na druhú kartu",
+            "text": "Displej ukáže COPY: 2ND CARD a LED bliká na fialovo. Zdroj, ktorý tam stále leží, sa nepočíta, ani keď ho zdvihneš a položíš znova."
+          },
+          {
+            "title": "Položíš prívesok",
+            "text": "Iné UID: toto je cieľ."
+          },
+          {
+            "msg": "WRITE 4 … 10, READ späť",
+            "title": "Zapísať každý blok a prečítať ho späť",
+            "text": "WRITE má dva kroky (príkaz → ACK, 16 bajtov → ACK), potom READ overí, že to na karte naozaj je. Len bloky, ktoré smie podľa prístupových bitov cieľa zapísať kľúč A. Sektor, ktorý sa neotvorí, sa preskočí."
+          },
+          {
+            "msg": "práca 9 ok",
+            "title": "6 zo 6 blokov skopírovaných",
+            "text": "Výsledok príde do aplikácie ako správa a v zázname pribudne „data copied here“. Teraz prilož prívesok: hlási sa ako Key tag, lebo dvere hľadajú jeho UID a to sa nezmenilo."
+          }
+        ]
+      },
+      "enroll": {
+        "label": "Pridanie karty",
+        "steps": [
+          {
+            "title": "Meno a rola",
+            "text": "Cez proxy s tokenom. Webový server len zaradí prácu pre úlohu čítačky (každý čip má jedného vlastníka) a hneď odpovie."
+          },
+          {
+            "msg": "práca 7 v schránke",
+            "title": "Práca, nie čakanie",
+            "text": "Na požiadavku HTTP je už odpovedané, výsledok príde neskôr cez WebSocket. Obsluha siete nesmie nikdy blokovať."
+          },
+          {
+            "msg": "čakaj 20 s, modrá LED",
+            "title": "Doska čaká na kartu, ktorú ešte nevidela",
+            "text": "Displej ukáže ADD A CARD a LED bliká na modro. Karta, ktorá už v zozname je, sa odmietne aj s menom."
+          },
+          {
+            "title": "Položíš prívesok",
+            "text": "V zozname nie je: stáva sa novou kartou. Hostia začínajú s 5 použitiami."
+          },
+          {
+            "msg": "práca 7 ok + karty",
+            "title": "Výsledok príde do aplikácie",
+            "text": "Správa 'job' s id 7 ukončí čakanie aplikácie (oznámenie) a správa 'cards' aktualizuje zoznam."
+          }
+        ]
+      }
+    }
+  },
+  "friendsSeq": {
+    "lanes": {
+      "names": [
+        "friends-app",
+        "server Vite",
+        "webový server",
+        "úloha čítačky",
+        "karta"
+      ],
+      "subs": [
+        "prehliadač / tablet",
+        "v tvojom počítači",
+        "doska, jadro 1",
+        "doska, jadro 0",
+        "tvoja karta"
+      ]
+    },
+    "flows": {
+      "tap": {
+        "label": "Prilož kartu 1",
+        "steps": [
+          {
+            "title": "Karta povie, kto je",
+            "text": "Prebudenie, antikolízia a výber ako v R2. R8 z karty nečíta nič iné: žiadne bloky, žiadne kľúče."
+          },
+          {
+            "msg": "kto tu býva?",
+            "title": "Doska vyhľadá UID",
+            "text": "friends::List::tap() nájde kartu 1, započíta návštevu a uloží zoznam do NVS. Kamarát je len textové id."
+          },
+          {
+            "msg": "Foxy vyskočí",
+            "title": "Vlastný displej dosky",
+            "text": "Na javisku Foxy vyrastie z karty s prekmitom, vyletia hviezdy v jej farbách a potom poskakuje: „Hi again! Foxy · card 1 · 5 visits“. LED blikne na oranžovo."
+          },
+          {
+            "msg": "priloženie JSON",
+            "title": "Správa pre každú aplikáciu",
+            "text": "Úloha čítačky ju vloží do schránky a loop() na druhom jadre ju pošle cez WebSocket."
+          },
+          {
+            "msg": "správa cez WebSocket",
+            "title": "Hrá 3D javisko",
+            "text": "Aplikácia postaví Foxy na javisko: obláčik, výskok z karty 1, dvojitá otočka, zlaté hviezdy, obloha pri západe slnka a jej melódia. Prilož teraz kartu 2 a pridá sa Bolt, tancujú spolu."
+          }
+        ]
+      },
+      "newcard": {
+        "label": "Nová karta dostane kamaráta",
+        "steps": [
+          {
+            "title": "Karta, ktorú doska nikdy nevidela",
+            "text": "Výber ako vždy, ale toto UID v zozname nie je."
+          },
+          {
+            "msg": "pridaj ako kartu 2, zatiaľ nikto",
+            "title": "Pridá sa sama",
+            "text": "Najviac 12 kariet. character = \"\": displej ukáže kývajúcu sa kartu s „?“ a textom „New card! Give it a friend“."
+          },
+          {
+            "title": "Aplikácia si pýta kamaráta",
+            "text": "Bublina hovorí „New card 2! Who lives here?“ a dlaždica karty 2 na seba upozorňuje."
+          },
+          {
+            "title": "Pretiahneš Bolta na kartu 2",
+            "text": "Alebo ťukni na Bolta a potom na kartu. Prehliadač token nemá."
+          },
+          {
+            "title": "Token pridá vývojový server",
+            "text": "Proxy vo Vite ho pridá z friends-app/.env (rovnaký token ako vo W2 a R7)."
+          },
+          {
+            "msg": "over id, ulož",
+            "title": "Doska overí id",
+            "text": "Prijme len id zo súboru characters.h (vypíše ich GET /api/cast). Zoznam kariet sa zmení pod mutexom a uloží do NVS."
+          },
+          {
+            "title": "Hneď ho ukázať",
+            "text": "Aplikácia požiada dosku, aby ukázala kartu 2 (nepočíta sa to ako návšteva): Bolt vyskočí naraz na displeji aj v 3D."
+          }
+        ]
+      }
+    }
+  },
+  "controls": {
+    "back": "◀ Späť",
+    "next": "Ďalej ▶",
+    "play": "▶ Spustiť",
+    "pause": "❚❚ Pozastaviť",
+    "playback": "Prehrávanie",
+    "turn": "Otočiť",
+    "stepOf": "krok {{step}} / {{count}}"
+  },
+  "spi": {
+    "register": "Register",
+    "readOrWrite": "Čítať alebo zapisovať",
+    "read": "čítať",
+    "write": "zapísať 03h",
+    "fault": "Simulovaná porucha",
+    "faults": {
+      "none": "správne zapojené",
+      "miso": "uvoľnený vodič MISO",
+      "power": "chýba 3,3 V",
+      "ss": "uvoľnený vodič SDA (výber čipu)"
+    },
+    "prevBit": "Predchádzajúci bit",
+    "nextBit": "Ďalší bit",
+    "pause": "Pozastaviť",
+    "play": "Spustiť",
+    "playShort": "▶ Spustiť",
+    "diagram": "Jeden prenos cez SPI v logickom analyzátore: výber čipu, hodiny, MOSI a MISO počas 16 tikov hodín.",
+    "dontCare": "nezáleží",
+    "dontCareWrite": "nezáleží (zápis)",
+    "byte0": "bajt 0 · MOSI {{hex}}h",
+    "byte1Miso": "bajt 1 · MISO {{hex}}h",
+    "byte1Mosi": "bajt 1 · MOSI {{hex}}h",
+    "regs": {
+      "VersionReg": "92h = MFRC522 verzia 2.0",
+      "ComIrqReg": "14h po resete: IdleIRq + LoAlertIRq",
+      "TxControlReg": "83h: oba budiče antény zapnuté (bity 1-0)",
+      "RFCfgReg": "40h: zisk prijímača 100b = 33 dB (hneď po resete 48h)"
+    },
+    "bits": {
+      "rwRead": {
+        "key": "bit 7 adresného bajtu:",
+        "text": "1 = čítanie. Najprv najvyšší bit, dáta sa menia pri zostupnej hrane hodín a čítajú pri nábežnej (SPI režim 0)."
+      },
+      "rwWrite": {
+        "key": "bit 7 adresného bajtu:",
+        "text": "0 = zápis. Najprv najvyšší bit, dáta sa menia pri zostupnej hrane hodín a čítajú pri nábežnej (SPI režim 0)."
+      },
+      "addrRead": {
+        "key": "bity 6-1:",
+        "text": "adresa registra {{a}}h = {{bits}}, jeden bit na tik. Pri čítaní má teda {{name}} hodnotu {{addr}}h."
+      },
+      "addrWrite": {
+        "key": "bity 6-1:",
+        "text": "adresa registra {{a}}h = {{bits}}, jeden bit na tik. Pri zápise má teda {{name}} hodnotu {{addr}}h."
+      },
+      "zero": {
+        "key": "bit 0:",
+        "text": "vždy 0. Čip má 64 registrov, stačí 6 bitov."
+      },
+      "write": {
+        "key": "bajt 1:",
+        "text": "zapisovaná hodnota {{data}}h. Po MISO pri zápise nejde nič užitočné."
+      },
+      "answer": {
+        "key": "bajt 1 na MISO:",
+        "text": "{{answer}}h. {{what}}. MOSI zatiaľ posiela 00 (alebo ďalšiu adresu pri čítaní za sebou)."
+      },
+      "power": {
+        "key": "bajt 1 na MISO:",
+        "text": "00h. Čip bez napájania nezdvihne MISO: každý register sa číta ako 00. Firmvér vypíše „nothing (MISO stuck low?)“: skontroluj 3.3V a GND."
+      },
+      "float": {
+        "key": "bajt 1 na MISO:",
+        "text": "FFh (zvyčajne). MISO nikto nebudí, preto ostane hore: každý register sa číta ako FF. Čip odpovedá, ale odpoveď nikdy nepríde."
+      },
+      "floatSs": {
+        "key": "bajt 1 na MISO:",
+        "text": "FFh (zvyčajne). MISO nikto nebudí, preto ostane hore: každý register sa číta ako FF. S uvoľneným SDA čip nikdy nie je vybraný a mlčí."
+      }
+    }
+  },
+  "anticoll": {
+    "steps": {
+      "identical": {
+        "title": "Rovnaké UID",
+        "text": "Dve karty nikdy nemajú rovnaké UID (o to práve ide). Zmeň jeden bajt."
+      },
+      "wake": {
+        "title": "WUPA: zobudia sa obe karty",
+        "text": "Obe odpovedia ATQA 04 00 v tom istom okamihu. Rovnaké bity na sebe vyzerajú ako jedna karta, preto ešte kolízia nie je."
+      },
+      "all": {
+        "title": "93 20: „všetci, pošlite svoje UID“",
+        "text": "Obe karty posielajú naraz 32 bitov. Bity 1–{{shared}} sú rovnaké a prídu čisté. Na bite {{p}} pošle jedna karta 0 a druhá 1: čítačka počuje obe polovice bitu, teda kolíziu. CollReg hlási CollPos = {{p}}. Bity za ním sa čítajú ako 0 (ValuesAfterColl = 0)."
+      },
+      "pick": {
+        "title": "Na bite {{p}} vyber 1 a spýtaj sa znova",
+        "text": "Čítačka pošle {{p}} bitov, ktoré už pozná, posledný je 1: SEL 93, NVB {{nvb}}h (celé bajty: {{bytes}}, bity navyše: {{bits}}). Bit {{p}} je bit {{bitIn}} bajtu {{byte}} v UID. Karta {{loser}} tam má 0, preto do ďalšej REQA alebo WUPA prestane odpovedať."
+      },
+      "rest": {
+        "title": "Zvyšok pošle len karta {{winner}}",
+        "text": "Karta {{winner}} pošle bity {{after}}–32 a svoje BCC. Bez kolízie: čítačka má celé UID {{winnerUid}} a BCC {{bcc}} sedí."
+      },
+      "select": {
+        "title": "SELECT {{winnerUid}} → SAK 08",
+        "text": "93 70 + UID + BCC + CRC_A. Karta {{winner}} je teraz v stave ACTIVE, pripravená na overenie a čítanie. Prechod pri kolízii vždy berie 1, preto zakaždým vyhrá rovnaká karta."
+      },
+      "halt": {
+        "title": "HLTA pre kartu {{winner}}, potom znova REQA",
+        "text": "Karta {{winner}} prejde do stavu HALT a ignoruje REQA. Karta {{loser}} len čakala (READY → späť do IDLE), preto na REQA odpovie sama."
+      },
+      "second": {
+        "title": "93 20 → len karta {{loser}}: {{loserUid}}",
+        "text": "Tentoraz bez kolízie. SELECT, SAK, HLTA. Na ďalšiu REQA už nikto neodpovie: súpis našiel 2 karty. Presne toto vypíše príkaz inventory."
+      }
+    },
+    "tree": {
+      "label": "Binárny strom, ktorým prechod ide: spoločné bity a pri prvej kolízii vetvenie.",
+      "shared": "bity 1–{{last}}: spoločné (počet: {{count}})",
+      "collision": "bit {{p}}: kolízia",
+      "zero": "bit = 0",
+      "one": "bit = 1, ide prvý",
+      "card": "karta {{name}}",
+      "foundFirst": "karta {{name}} ✓ nájdená prvá",
+      "foundSecond": "karta {{name}} ✓ nájdená druhá"
+    },
+    "uidA": "UID karty A",
+    "uidB": "UID karty B",
+    "uidAHint": "UID karty A, 4 bajty šestnástkovo",
+    "uidBHint": "UID karty B, 4 bajty šestnástkovo",
+    "random": "Náhodná dvojica",
+    "grid": "Bity UID oboch kariet a to, čo počuje čítačka, v poradí, v akom putujú.",
+    "rowCard": "karta {{name}} {{uid}}",
+    "rowHears": "čítačka počuje",
+    "rowBit": "bit č."
+  },
+  "access": {
+    "data": {
+      "c0": "čítanie a zápis kľúčom A alebo B, zväčšenie, zmenšenie (nastavenie z výroby)",
+      "c1": "čítanie a zmenšenie kľúčom A alebo B, žiadny zápis (hodnota môže len klesať)",
+      "c2": "čítanie kľúčom A alebo B, zápis už nikdy",
+      "c3": "čítanie a zápis len kľúčom B",
+      "c4": "čítanie kľúčom A alebo B, zápis B",
+      "c5": "čítanie len kľúčom B, zápis nikdy",
+      "c6": "čítanie kľúčom A alebo B, zápis a zväčšenie B, zmenšenie A alebo B (hodnotový blok)",
+      "c7": "nikdy nič"
+    },
+    "trailer": {
+      "c0": "kľúč A zapisuje oba kľúče, prístupové bity sú pevné, kľúč B sa dá čítať (preto nemôže byť kľúčom)",
+      "c1": "kľúč A zapisuje kľúče aj prístupové bity (nastavenie z výroby)",
+      "c2": "nič sa už nedá zmeniť, kľúč B sa dá čítať",
+      "c3": "kľúč B zapisuje kľúče aj prístupové bity",
+      "c4": "kľúč B zapisuje kľúče, prístupové bity sú pevné",
+      "c5": "kľúč B zapisuje prístupové bity, kľúče sú pevné",
+      "c6": "nič sa už nedá zmeniť",
+      "c7": "nič sa už nedá zmeniť"
+    },
+    "presets": {
+      "factory": "z výroby FF 07 80",
+      "values": "hodnotové bloky",
+      "readOnly": "len čítanie, navždy"
+    },
+    "typeBytes": "alebo zadaj bajty 6–8",
+    "colBlock": "Blok",
+    "colAllows": "Čo dovoľuje",
+    "rowTrailer": "koncový",
+    "rowBlock": "blok {{n}}",
+    "theTrailer": "koncový blok",
+    "bitOf": "C{{n}}: {{block}}",
+    "invertedBitOf": "invertovaný C{{n}}: {{block}}",
+    "byte": "bajt {{n}}",
+    "byteNote": "{{bits}} · v každej polovici: bloky 3 2 1 0",
+    "inconsistent": "<b>Nesedí:</b> invertované kópie sa nezhodujú. Karta taký koncový blok odmietne alebo sektor uzamkne.",
+    "locked": "<b>Toto nikdy nezapisuj na kartu.</b> S nastavením koncového bloku {{bits}} už žiadny kľúč nezmení kľúče tohto sektora. Firmvér úlohy koncové bloky vôbec nezapisuje."
+  },
+  "value": {
+    "value": "Hodnota",
+    "address": "Adresný bajt",
+    "add": "pridaj 10",
+    "use": "použi 3",
+    "block": "16 bajtov hodnotového bloku MIFARE: {{bytes}}",
+    "legend": {
+      "value": "hodnota, najprv najnižší bajt (bajty 0–3 a 8–11)",
+      "inverted": "invertovaná hodnota (4–7)",
+      "address": "adresa",
+      "addressInverted": "invertovaná adresa"
+    },
+    "refused": "Málo kreditov: firmvér overí zostatok skôr, než požiada kartu o odčítanie.",
+    "explain": "{{value}} = {{bytes}} (najprv najnižší bajt). Uložené trikrát, raz invertované: ak sa kópie líšia, karta odmietne INCREMENT, DECREMENT aj RESTORE. Adresný bajt môžeš použiť, ako chceš (my doň dávame číslo bloku)."
+  },
+  "field3d": {
+    "stage": "3D pohľad: doska RC522 s cievkou antény, okolo nej siločiary magnetického poľa a nad ňou karta. Otáčaj ho ťahaním.",
+    "fallback": "Graf a ovládanie nižšie fungujú ďalej.",
+    "height": "Výška karty nad anténou",
+    "gain": "Zisk prijímača (RFCfgReg)",
+    "send": "▶ Poslať WUPA",
+    "slice": "Jeden rez",
+    "powered": "karta má energiu",
+    "unpowered": "karta nemá energiu",
+    "nothingToHear": "čítačka počuje: nie je čo počuť",
+    "heard": "čítačka ju počuje",
+    "unheard": "čítačka ju nepočuje",
+    "range": "dosah pri {{db}} dB: asi {{mm}} mm",
+    "air": "Čo je práve vo vzduchu",
+    "symbols": {
+      "start": "začiatok",
+      "bit": "bit {{bit}} = {{value}}",
+      "end0": "koniec 0",
+      "end": "koniec"
+    },
+    "labels": {
+      "coil": "cievka antény · 13,56 MHz",
+      "chip": "MFRC522",
+      "pins": "8 pinov → ESP32",
+      "cardCoil": "cievka karty: energia + anténa",
+      "cardChip": "čip karty (bez batérie)"
+    },
+    "captions": {
+      "field": {
+        "title": "Pole",
+        "text": "Anténa je plochá cievka na doske. Prúd v nej sa 13,56 milióna ráz za sekundu obráti a s ním aj magnetické pole okolo nej: siločiary vychádzajú zo stredu cievky, ohnú sa a vrátia. Tu sa obracia každé 2 sekundy."
+      },
+      "send": {
+        "title": "Čítačka posiela WUPA",
+        "text": "100 % ASK: pri každom bite čip vypne pole asi na 3 µs, na začiatku (Z) alebo v strede (X) bitu, alebo vôbec (Y). 7 bitov so začiatkom a koncom trvá asi 85 µs, tu každý tretinu sekundy. Karta cez medzery o energiu nepríde."
+      },
+      "wake": {
+        "title": "Karta sa zobudí a čaká",
+        "text": "Jej čip sa z poľa zapol a dekódoval WUPA. Každá karta čaká pred odpoveďou presne rovnako dlho (asi 86 µs), preto všetky karty v poli odpovedajú naraz."
+      },
+      "dark": {
+        "title": "Karta ostáva tmavá",
+        "text": "V tejto výške je pole príliš slabé na to, aby čip karty bežal. Vyšší zisk tu nepomôže: čítačka vďaka nemu lepšie počuje, ale neposiela viac energie."
+      },
+      "answer": {
+        "title": "Karta odpovedá: ATQA 04 00",
+        "text": "Karta nevie vysielať. 847 000-krát za sekundu (fc/16) zapína na cievke malú záťaž, anténa čítačky cíti chvenie vlastného poľa a dekóduje 2 bajty. Čip nastaví RxIRq, vodič IRQ klesne, úloha čítačky sa zobudí."
+      },
+      "quiet": {
+        "title": "Karta odpovedá… príliš potichu",
+        "text": "Karta má energiu a odpovedá, ale pri tomto zisku čítačka nerozozná drobné zmeny záťaže od šumu. Zvýš zisk alebo prisuň kartu."
+      }
+    },
+    "chart": {
+      "label": "Sila poľa pri karte podľa výšky v logaritmickej mierke, s úrovňou, pri ktorej sa karta zobudí, a úrovňou, pri ktorej čítačka počuje jej odpoveď.",
+      "x": "výška karty nad anténou (mm)",
+      "y": "pole",
+      "wakes": "nad touto úrovňou sa karta zobudí",
+      "hears": "nad touto úrovňou ju čítačka počuje ({{db}} dB)",
+      "works": "funguje: 0–{{mm}} mm",
+      "nothing": "nefunguje nikde"
+    }
+  },
+  "memory3d": {
+    "legend": {
+      "keyA": "kľúč A (číta sa ako 00)",
+      "access": "prístupové bity",
+      "user": "voľný bajt",
+      "keyB": "kľúč B · hodnota",
+      "uid": "UID + BCC",
+      "text": "tvoj text"
+    },
+    "kinds": {
+      "maker": "výrobca",
+      "empty": "prázdny",
+      "data": "dáta",
+      "value": "hodnota",
+      "trailer": "koncový"
+    },
+    "captions": {
+      "auth": {
+        "title": "Trojfázové overenie",
+        "text": "Čip žiada kartu o sektor {{sector}} kľúčom A, karta pošle náhodnú výzvu, čip odpovie vlastnou a obe strany dokážu, že kľúč poznajú, bez toho, aby ho poslali. Odteraz Crypto1 šifruje každý rámec."
+      },
+      "open": {
+        "title": "Sektor {{sector}}, otvorený",
+        "text": "Overený kľúčom A (továrenský kľúč FF FF FF FF FF FF). Bloky {{first}}–{{last}} sa dajú čítať. Kľúč A sa číta ako 00, karta ho nikdy neprezradí. Bajty 6–8 koncového bloku sú prístupové bity, bajt 9 je voľný."
+      },
+      "locked": {
+        "title": "Sektor {{sector}}, zamknutý",
+        "text": "Bloky {{first}}–{{last}} sa nedajú čítať, kým čítačka nedokáže, že pozná kľúč tohto sektora: stlač Overiť."
+      }
+    },
+    "labels": {
+      "maker": "sektor 0 · blok 0 = výrobca",
+      "trailer": "koncový blok: kľúče + prístupové bity",
+      "last": "sektor 15"
+    },
+    "stage": "3D pohľad: 16 sektorov karty ako skrinky po 4 blokoch, vrchný je koncový blok so zámkom. Sektor otvoríš kliknutím.",
+    "fallback": "Tabuľka bajtov nižšie funguje ďalej.",
+    "after": "Po R5",
+    "sector": "Sektor",
+    "sectorN": "sektor {{n}}",
+    "authenticate": "🔑 Overiť tento sektor",
+    "byte": "bajt {{n}}",
+    "lockedNote": "Zamknuté: každý sektor má vlastné kľúče, takže otvorenie sektora 1 neotvorí sektor 2."
+  },
+  "edge": {
+    "experiments": {
+      "spi": {
+        "label": "Hodiny SPI",
+        "unit": "% chybných bajtov",
+        "xTitle": "hodiny SPI (MHz)",
+        "what": "64 náhodných bajtov do FIFO čipu a späť, 20-krát pri každej rýchlosti, a k tomu dvakrát prečítaný VersionReg.",
+        "look": "MFRC522 má povolených 10 Mbit/s. Nad tým rozhodujú vodiče: dlhé alebo voľné zaobľujú hrany hodín a ako prvý zvyčajne zlyhá MISO (slabý výstup čipu). Pri bežných 4 MHz chceš presne 0.",
+        "markText": "max. z datasheetu"
+      },
+      "gain": {
+        "label": "Zisk a vzdialenosť",
+        "unit": "% nájdených",
+        "xTitle": "zisk prijímača (dB)",
+        "what": "30 pokusov o prebudenie a výber pri každom zisku, karta je nehybne v jednej výške.",
+        "look": "Vďaka zisku čítačka lepšie počuje, karte však energiu nepridá. Zblízka funguje každý. Ďalej zlyhá najprv nízky zisk, až napokon nepomôže ani 48 dB, lebo karta už nemá energiu (prečo, ukazuje 3D pohľad v R2).",
+        "markText": "bežné"
+      },
+      "timeout": {
+        "label": "Čas odpovede karty",
+        "unit": "% odpovedí na WUPA",
+        "xTitle": "časovač čipu (µs, ak nie je uvedené ms)",
+        "what": "Časovač čipu určuje, ako dlho sa po našom rámci čaká na odpoveď. Pokus ho postupne skracuje a ráta odpovede na WUPA, 20 pokusov pri každej hodnote.",
+        "look": "Podľa ISO 14443 karta odpovie asi 86 µs po poslednom bite čítačky a časovač ráta po 25 µs: odpovede by mali prestať medzi 100 a 75 µs. Bežných 25 ms je 250-krát viac, než karta potrebuje. Toľko stojí každé hľadanie naprázdno.",
+        "betweenText": "ISO: ~86 µs"
+      },
+      "timing": {
+        "label": "Čas krokov",
+        "unit": "µs, priemer",
+        "xTitle": "krok protokolu",
+        "what": "40 úplných cyklov WUPA, posledného rámca SELECT, overenia a čítania bloku, každý meraný od začiatku príkazu po koniec.",
+        "look": "Čiarkovaný obrys je čistý čas vo vzduchu pri 106 kbit/s. Všetko nad ním je prevádzka SPI a práca ESP32. Overenie sú tri výmeny vnútri čipu, preto bude asi najpomalšie.",
+        "ghostText": "len čas vo vzduchu"
+      },
+      "irq": {
+        "label": "Pýtanie a IRQ",
+        "unit": "prístupov SPI na WUPA",
+        "xTitle": "ako úloha čítačky čaká",
+        "what": "30 WUPA s opakovaným čítaním ComIrqReg cez SPI, potom 30 so spánkom do signálu na vodiči IRQ. Ráta sa počet prístupov SPI na príkaz.",
+        "look": "S kartou skončia oba spôsoby rýchlo, ale opakované pýtanie zbernicu celý čas zamestnáva. Spusti to znova bez karty: každá WUPA teraz vyčká celých 25 ms, počet pri pýtaní vyskočí a pri IRQ ostane rovnaký."
+      },
+      "crc": {
+        "label": "CRC: čip a CPU",
+        "unit": "µs na rámec",
+        "xTitle": "kto počíta CRC_A",
+        "what": "300 náhodných rámcov: CRC_A z koprocesora čipu (bajty idú cez SPI tam a späť) a z ESP32 (rovnakých päť riadkov ako v rfid_format.h).",
+        "look": "Oba sa musia zhodnúť na každom rámci: 0 nezhôd. Samotný koprocesor je rýchly, ale cesta cez SPI stojí oveľa viac, než keď to spočíta ESP32: tu sa prenesenie práce neoplatí."
+      },
+      "stress": {
+        "label": "Záťažový pokus",
+        "unit": "cyklov",
+        "xTitle": "výsledok každého cyklu prebudenie → výber → overenie → čítanie",
+        "what": "Stovky úplných cyklov za sebou: prebudenie, výber, overenie, čítanie bloku 4, uspanie. Ráta sa každý výsledok.",
+        "look": "Zblízka a bez pohybu čakaj 99 % alebo viac. Počas behu kartu pomaly zdvíhaj alebo nakláňaj: najprv sa objaví „absent“ (žiadna odpoveď), potom na samej hranici dosahu chyby CRC a protokolu."
+      }
+    },
+    "tabs": "Pokus",
+    "solid_one": "Plné: tvoj {{count}} riadok. Tenký obrys pri stĺpci: príklad.",
+    "solid_few": "Plné: tvoje {{count}} riadky. Tenký obrys pri stĺpci: príklad.",
+    "solid_many": "Plné: tvojich {{count}} riadkov. Tenký obrys pri stĺpci: príklad.",
+    "solid_other": "Plné: tvojich {{count}} riadkov. Tenký obrys pri stĺpci: príklad.",
+    "noRows": "Nenašli sa žiadne riadky: vlož riadky pod hlavičkou tabuľky.",
+    "example": "Čísla sú príklad (typický RC522 na 15 cm vodičoch), nie tvoja doska. Nahradíš ich vložením vlastnej tabuľky nižšie.",
+    "paste": "Vlož tabuľku zo sériového monitora (časové značky môžu ostať):",
+    "placeholder": "napr.   1     0.0 %        0 / 20",
+    "chart": {
+      "label": "{{name}}: {{unit}} podľa {{x}}. {{values}}",
+      "bar": "{{name}}: {{value}} {{unit}}",
+      "barWithExample": "{{name}}: {{value}} {{unit}} (príklad {{example}})",
+      "dashed": "čiarkovane: {{text}}"
+    }
+  },
+  "screens": {
+    "chip": {
+      "when": "Prvá obrazovka na kontrolu po zapojení (R1). Dvojklik spustí samotest.",
+      "parts": [
+        "Čip. Kým odpovedá, jeho stred svieti tyrkysovo. Nemôže svietiť, ak VersionReg vracia 00h alebo FFh.",
+        "VersionReg: 92h = MFRC522 v2.0, 91h = v1.0, iné hodnoty = klon. 00h alebo FFh znamená, že nič neodpovedalo: skontroluj zapojenie.",
+        "Samotest: „not run“, kým nenapíšeš selftest (alebo nedvojklikneš). Potom „passed“ (čip NXP, sedí s datasheetom), „consistent“ (klon, dva behy sa zhodujú), „not supported“ (klon bez testu) alebo „FAILED“.",
+        "Hodiny SPI: bežne 4 MHz. Nad povolených 10 MHz zožltnú (spi <MHz>).",
+        "Ako úloha čítačky čaká na čip: „IRQ wire“, alebo „polling“, ak IRQ nie je zapojený (firmvér sa prepne sám a oznámi to).",
+        "Zisk prijímača, 18 až 48 dB (gain <0-7>), bežne 33 dB.",
+        "Počítadlá zbernice: prístupy SPI a príkazy. Stále rastú, asi 12 hľadaní za sekundu: úloha čítačky žije.",
+        "Bodka karty: tyrkysová s krúžkom, kým je v poli karta. Rovnaká na každej obrazovke.",
+        "Spodok vľavo: čo na tejto obrazovke urobí dvojklik.",
+        "Spodok vpravo: posledný výsledok. Tyrkysová = v poriadku, červená = problém, žltá s rastúcou čiarou = pracuje."
+      ]
+    },
+    "card": {
+      "when": "Obrazovka, ktorou doska začína. Ukazuje kartu, ktorá je práve v poli. Dvojklik spustí inventory.",
+      "parts": [
+        "Anténa a jej pole: animuje sa stále, s kartou aj bez nej.",
+        "Tu sa objaví karta, keď je v poli. Malý štvorec je jej čip.",
+        "UID: sériové číslo karty, ako ho prečítala antikolízia.",
+        "Typ karty zistený zo SAK.",
+        "ATQA (00 04) a SAK (08): odpovede karty na prebudenie a výber. Veľkosť UID: 4, 7 alebo 10 bajtov.",
+        "Úspešnosť čítania: koľko z posledných 20 hľadaní kartu našlo. 100 % = spoľahlivé, žltá alebo červená = hranica dosahu.",
+        "Len pri dvoch kartách na čítačke: bit, na ktorom sa ich UID prvý raz líšia (R3)."
+      ]
+    },
+    "trace": {
+      "when": "Odpočúvanie: rámce posledného prebudenia karty alebo príkazu. Dvojklik ho zapne alebo vypne.",
+      "parts": [
+        "Čas v ms od prvého rámca tejto výmeny.",
+        "> čítačka karte (žltá), < karta čítačke (tyrkysová).",
+        "Bajty vo vzduchu. Sivé boli vo vzduchu šifrované (po overení), vidíš ich nešifrované.",
+        "Čo je to za rámec: WUPA, ATQA, ANTICOLL, SELECT, SAK, HLTA, READ…"
+      ]
+    },
+    "memory": {
+      "when": "Posledný výpis blok po bloku. Dvojklik spustí dump (kartou nehýb).",
+      "parts": [
+        "Jeden stĺpec na sektor, 0 až 15.",
+        "Blok 0 (žltý): blok výrobcu s UID. Len na čítanie.",
+        "Dátové bloky: tmavé = samé nuly, zelené = niečo je zapísané, modré = hodnotový blok (kredity).",
+        "Spodný riadok: koncový blok každého sektora (kľúče + prístupové bity), červený. Úloha ich nikdy nezapisuje.",
+        "Z ktorej karty je tento výpis."
+      ]
+    },
+    "credits": {
+      "when": "Počítadlo kreditov v blokoch 8 a 9 (R5). Dvojklik pridá 1 kredit.",
+      "parts": [
+        "Jedna minca za každých 10 kreditov (najviac 8).",
+        "Hodnota v bloku 8, ako ju vypočítala karta.",
+        "Záloha v bloku 9: hodnota pred poslednou zmenou."
+      ]
+    },
+    "edge": {
+      "when": "Posledný pokus na hrane ako stĺpcový graf (R6). Dvojklik spustí ďalší pokus.",
+      "parts": [
+        "Ktorý pokus.",
+        "Jeden stĺpec na každé skúšané nastavenie, všetky v jednej mierke, hodnota je nad stĺpcom.",
+        "Orámovaný stĺpec je porovnanie: limit z datasheetu alebo bežná hodnota.",
+        "Záver v jednom riadku, v monitore je aj s celou tabuľkou."
+      ]
+    }
+  },
+  "views": {
+    "chip": "čip",
+    "card": "karta",
+    "trace": "záznam",
+    "memory": "pamäť",
+    "credits": "kredity",
+    "edge": "limity",
+    "cards": "karty",
+    "stage": "javisko",
+    "door": "dvere",
+    "log": "log"
+  },
+  "screen": {
+    "tabs": "Obrazovka displeja",
+    "tab": "{{n}} · {{view}}",
+    "example": "Príklad obrazovky {{view}}. Zoznam nižšie vysvetľuje očíslované časti."
+  },
+  "preview": {
+    "field": {
+      "card": "polož kartu",
+      "tag": "polož prívesok",
+      "both": "oboje",
+      "none": "odober"
+    },
+    "button": "Tlačidlo: klik ďalšia obrazovka, dvojklik akcia tejto obrazovky, podržanie pozastaví hľadanie",
+    "views": "Obrazovky",
+    "status": "obrazovka {{view}} · hľadá karty",
+    "statusPaused": "obrazovka {{view}} · pozastavené",
+    "cards": "Karty na čítačke",
+    "screen": "Simulovaný displej dosky: obrazovka {{view}}",
+    "example": "Vymyslené údaje: UID, časy aj čísla sú len príklad. Tvoja doska vypíše vlastné.",
+    "quick": "Rýchle príkazy"
+  },
+  "friends": {
+    "cast": {
+      "fox": {
+        "what": "rýchla malá líška",
+        "move": "dvojitá otočka vo výskoku",
+        "fx": "zlaté hviezdy",
+        "sky": "západ slnka"
+      },
+      "robot": {
+        "what": "tancujúci robot",
+        "move": "tanec s mávaním rúk",
+        "fx": "iskry",
+        "sky": "tmavá tyrkysová"
+      },
+      "dragon": {
+        "what": "maličký drak",
+        "move": "let v slučke",
+        "fx": "oheň",
+        "sky": "sopečná oranžová"
+      },
+      "penguin": {
+        "what": "kĺzajúci sa tučniak",
+        "move": "kĺzanie po bruchu dokola",
+        "fx": "sneh",
+        "sky": "zimná modrá"
+      },
+      "alien": {
+        "what": "priateľský mimozemšťan",
+        "move": "vznášanie a otáčanie",
+        "fx": "prstence",
+        "sky": "vesmírna fialová"
+      },
+      "cat": {
+        "what": "prítulná mačka",
+        "move": "veselé vrtenie",
+        "fx": "srdiečka",
+        "sky": "cukríková ružová"
+      },
+      "frog": {
+        "what": "skákavá žaba",
+        "move": "vysoký skok so saltom",
+        "fx": "bubliny",
+        "sky": "rybník"
+      },
+      "unicorn": {
+        "what": "čarovný jednorožec",
+        "move": "cval zo strany na stranu",
+        "fx": "dúhové hviezdy",
+        "sky": "pastelová"
+      }
+    },
+    "chosen": "<b>{{name}}</b>, id <code>{{id}}</code> (jediné, čo si doska ku karte ukladá). V aplikácii: <b>{{move}}</b>, efekt {{fx}}, obloha {{sky}} a vlastná melódia. Karte 1 ho dáš sériovo cez <code>give 1 {{id}}</code>, alebo ho v aplikácii pretiahni.",
+    "pick": "Stlač kamaráta: vyskočí a uvidíš, čo robí na displeji dosky a v 3D aplikácii.",
+    "taps": "Priloženia",
+    "tapWhite": "prilož: White card",
+    "tapTag": "prilož: Key tag",
+    "tapNew": "prilož: nová karta",
+    "app": "Aplikácia a tlačidlo",
+    "move": "aplikácia: presuň <friend/> na kartu <card/>",
+    "whichFriend": "Ktorý kamarát",
+    "whichCard": "Ktorá karta",
+    "moveIn": "nasťahovať",
+    "nextView": "tlačidlo: ďalšia obrazovka",
+    "screen": "Simulovaný displej kamarátov: obrazovka {{view}}",
+    "example": "Vymyslené údaje. Doska kreslí rovnaké tvary (characters.h), aplikácia ich ukazuje v 3D."
+  },
+  "door": {
+    "taps": "Priloženia",
+    "tap": {
+      "white": "prilož: White card (domáci)",
+      "tag": "prilož: Key tag (hosť)",
+      "stranger": "prilož: karta mimo zoznamu"
+    },
+    "app": "Aplikácia a tlačidlo",
+    "block": "aplikácia: zablokuj White card",
+    "lockdown": "aplikácia: uzamknutie",
+    "open": "aplikácia: otvor na 5 s",
+    "copy": "aplikácia: kopíruj White card → Key tag",
+    "nextView": "tlačidlo: ďalšia obrazovka",
+    "screen": "Simulovaný displej dverí: obrazovka {{view}}",
+    "example": "Vymyslené údaje. V úlohe robí akcie „aplikácia:“ aplikácia a karty prikladáš rukami."
+  },
+  "doorRules": {
+    "tappedAt": "priložená pri",
+    "front": "vstupné dvere",
+    "adminRoom": "miestnosť správcu",
+    "listed": "je v zozname",
+    "role": "rola",
+    "roles": {
+      "resident": "domáci",
+      "guest": "hosť",
+      "maintenance": "údržba",
+      "admin": "správca"
+    },
+    "blocked": "zablokovaná",
+    "endDate": "platí do",
+    "until": {
+      "none": "bez obmedzenia",
+      "future": "budúci týždeň",
+      "past": "včera"
+    },
+    "hoursFrom": "hodiny od",
+    "to": "do",
+    "uses": "použitia",
+    "unlimited": "neobmedzene",
+    "usesLeft_one": "ostáva {{count}}",
+    "usesLeft_few": "ostávajú {{count}}",
+    "usesLeft_many": "ostáva {{count}}",
+    "usesLeft_other": "ostáva {{count}}",
+    "lockdown": "uzamknutie",
+    "synced": "doska má čas z internetu",
+    "timeNow": "teraz je",
+    "rules": {
+      "unknown": {
+        "name": "Je v zozname?",
+        "says": "neznáma karta"
+      },
+      "blocked": {
+        "name": "Je zablokovaná?",
+        "says": "zablokovaná"
+      },
+      "admin": {
+        "name": "Miestnosť správcu: je to karta správcu?",
+        "says": "len pre správcu"
+      },
+      "lockdown": {
+        "name": "Uzamknutie (údržba a správca otvoria)",
+        "says": "uzamknutie"
+      },
+      "clock": {
+        "name": "Potrebuje hodiny a má ich?",
+        "says": "zatiaľ bez hodín"
+      },
+      "expired": {
+        "name": "Neuplynul jej dátum?",
+        "says": "neplatná"
+      },
+      "hours": {
+        "name": "Je vo svojich hodinách?",
+        "says": "mimo hodín"
+      },
+      "uses": {
+        "name": "Ostávajú použitia?",
+        "says": "žiadne použitia"
+      }
+    },
+    "trail": {
+      "skip": "neoveruje sa",
+      "pass": "áno",
+      "stop": "nie → {{says}}"
+    },
+    "allPassed": "Všetko splnené",
+    "openNote": "OPEN (hosťovi ubudne jedno použitie)",
+    "denied": "<now>DENIED · {{says}}</now> vyhráva prvé pravidlo, ktoré povie nie, ostatné sa neoverujú.",
+    "granted": "<now>OPEN</now> všetky pravidlá sú splnené."
+  },
+  "copy": {
+    "zeros": "nuly",
+    "value": "hodnota {{n}}",
+    "keys": "kľúče",
+    "closed": "neotvorí sa",
+    "quoted": "„{{text}}“",
+    "cell": "blok {{n}}: {{text}}",
+    "rest": "sektory 3-15: nedotknuté",
+    "save": "Uložiť White card",
+    "copy": "Kopírovať White card → Key tag",
+    "again": "Začať znova",
+    "otherKey": "Sektor 2 prívesku má iný kľúč",
+    "legend": {
+      "uid": "blok 0: UID + údaje výrobcu, nikdy sa nezapisuje",
+      "lab": "bloky z úloh: uložené a kopírované",
+      "trailer": "koncový blok: kľúče + prístupové bity, nikdy sa nezapisuje",
+      "sector0": "dáta sektora 0: mimo oblasti úloh"
+    },
+    "read": "Najprv prečítaj bielu kartu: 6 zo 6 blokov.",
+    "saved": "<now>uložených 6 zo 6</now>Záloha „White card“ na doske (NVS). Blok 0 a koncové bloky v nej nie sú.",
+    "copied": "skopírovaných {{done}} zo 6",
+    "skipped": "Sektor 2 sa neotvoril továrenským kľúčom, preto sa bloky 8-10 preskočili: doska sektor nikdy nevynucuje.",
+    "allCopied": "Každý blok je zapísaný a prečítaný späť.",
+    "uidStays": "UID je stále <b>{{uid}}</b>: priložený prívesok sa hľadá ako <b>Key tag</b>, nie ako White card. Dvere rozhodujú podľa UID a to sa nepresunulo."
+  }
+}

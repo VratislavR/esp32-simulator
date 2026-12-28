@@ -1,0 +1,1182 @@
+{
+  "R1": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Zapoj a ozvi sa",
+    "heading": "Zapoj čítačku a ozvi sa jej čipu",
+    "goal": "Vlastný firmvér (rfid-lab-r1, každá úloha RFID má svoj) s naším ovládačom v kit/lib/rfid-kit: bez hotovej knižnice RFID, takže vidíš každý bajt. Osem vodičov pripojí RC522 na druhú zbernicu SPI čipu S3, preto sa o ňu nikdy nedelí s displejom. Prvý rozhovor je so samotným čipom, nie s kartou: register verzie, samotest z datasheetu a 3 200 bajtov cez jeho FIFO a späť.",
+    "goalLine": "Over, že sa ESP32 a čip čítačky spoľahlivo dorozumejú cez SPI, ešte skôr, než príde na rad karta. Kartu aj prívesok zatiaľ nechaj bokom.",
+    "goalCheck": [
+      "Monitor vypíše <code>VersionReg 0x92: MFRC522 v2.0</code> (alebo 0x91, prípadne hodnotu klonu), nie 0x00 ani 0xFF.",
+      "<code>selftest</code> skončí textom <code>self-test passed: 64/64 bytes match</code> pri pravom čipe NXP (91h/92h) alebo <code>self-test consistent: 2 runs, same 64 bytes</code> pri klone, napríklad FM17522 (88h/B2h).",
+      "<code>loopback</code> vypíše <code>0 of 3200 bytes wrong</code>.",
+      "Na obrazovke <b>čip</b> svieti štvorec tyrkysovo a počítadlá zbernice stále rastú."
+    ],
+    "learn": [
+      "adresný bajt SPI",
+      "registre",
+      "FIFO",
+      "samotest z datasheetu",
+      "dve zbernice SPI",
+      "hľadanie chyby na zbernici"
+    ],
+    "wiring": {
+      "title": "Zapojenie RC522 (8 nových vodičov, displej ostáva)",
+      "head": [
+        "Pin RC522",
+        "ESP32-S3",
+        "Úloha"
+      ],
+      "rows": [
+        [
+          "SDA",
+          "GPIO 15",
+          "výber čipu (NSS) v režime SPI, nie dáta I2C"
+        ],
+        [
+          "SCK",
+          "GPIO 16",
+          "hodiny SPI z ESP32"
+        ],
+        [
+          "MOSI",
+          "GPIO 17",
+          "dáta ESP32 → čip"
+        ],
+        [
+          "MISO",
+          "GPIO 18",
+          "dáta čip → ESP32"
+        ],
+        [
+          "IRQ",
+          "GPIO 13",
+          "voliteľné: čip hlási „hotovo“"
+        ],
+        [
+          "GND",
+          "GND",
+          "horný pin pravej lišty"
+        ],
+        [
+          "RST",
+          "GPIO 14",
+          "reset, nízka úroveň = vypnutie"
+        ],
+        [
+          "3.3V",
+          "3V3",
+          "druhý pin 3V3. Nikdy nie 5V"
+        ]
+      ]
+    },
+    "commands": {
+      "0": {
+        "does": "Zostaví firmvér úlohy R1 a nahrá ho do dosky (nič nové sa nesťahuje, použijú sa knižnice displeja, ktoré už máš).",
+        "see": "<code>Hard resetting via RTS pin…</code>. Displej začne obrazovkou <b>karta</b>: krúžky a text „Hold a card or tag“.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor. Doska sa pritom reštartuje, takže uvidíš aj úvodné riadky.",
+        "see": "<code>RC522 on SPI3: SS 15 SCK 16 MOSI 17 MISO 18 RST 14 IRQ 13 · 4 MHz</code>, potom <code>VersionReg 0x92: MFRC522 v2.0</code> a zoznam príkazov.",
+        "fix": "<code>0x00</code>: čip nemá napájanie alebo je MISO stále na nízkej úrovni, skontroluj 3.3V, GND, RST. <code>0xFF</code>: MISO nikto nebudí, skontroluj MISO (18) a SDA (15)."
+      },
+      "2": {
+        "does": "Prečíta VersionReg (37h) ešte raz: dvojbajtový prenos zo schémy vyššie, naživo.",
+        "see": "Rovnaký riadok ako pri štarte (<code>0x92</code> alebo napríklad <code>0xB2: FM17522 (clone)</code>). Spusti ho niekoľkokrát a potom znova po pohybe karty v okolí: nesmie sa zmeniť.",
+        "fix": "Mení sa, alebo je z neho 00h/FFh po dotyku čítačky = uvoľnený vodič. Zatlač lištu RC522 alebo ju prispájkuj a potom daj <code>reset</code>."
+      },
+      "3": {
+        "does": "Dá impulz na vodič RST (tvrdý reset čipu), znova čip nastaví a prečíta VersionReg. Firmvér ho aj sám kontroluje každé 2 s a urobí to isté, keď čip stíchne.",
+        "see": "<code>hard reset: VersionReg 0x92</code> (alebo hodnota tvojho klonu). Ak čip predtým stíchol: <code>chip back after a hard reset</code> = zamrzol, <code>still 0x00 after a reset</code> = vodič.",
+        "fix": "Stále 00h/FFh: vypni napájanie, zatlač piny lišty (alebo ich prispájkuj), skontroluj 3.3V, GND, MISO (18), SDA (15)."
+      },
+      "4": {
+        "does": "Digitálny samotest z datasheetu (časť 16.1.1): resetuje čip a nechá ho vypočítať pevnú postupnosť 64 bajtov. Pravý čip NXP (91h/92h) sa porovná s tabuľkou z datasheetu. Klon tabuľku nemá, preto test prebehne dvakrát a porovnajú sa oba výsledky. Hľadanie kariet je počas testu pozastavené, karta môže ostať na mieste.",
+        "see": "4 riadky po 16 bajtov bez značky <code>!</code>, potom <code>self-test passed: 64/64 bytes match</code> (NXP) alebo <code>self-test consistent: 2 runs, same 64 bytes</code> (klon). Na obrazovke čipu je <b>passed</b> alebo <b>consistent</b>.",
+        "fix": "<code>self-test skipped: chip silent (0x00)</code> = čip neodpovedal už pred testom, je to vodič, pozri <code>reset</code>. Značky <code>!</code> = odlišné bajty: znova zasuň SCK/MOSI/MISO a test zopakuj. <code>doesn't run the self-test</code> = niektoré klony ho nemajú, vtedy rozhoduje loopback."
+      },
+      "5": {
+        "does": "Zapíše do FIFO čipu vzory po 64 bajtov a prečíta ich späť, 50-krát: 3 200 bajtov každým smerom.",
+        "see": "<code>FIFO loopback: 0 of 3200 bytes wrong at 4 MHz</code> tyrkysovo vpravo dole na displeji.",
+        "fix": "Akákoľvek chyba pri 4 MHz = zlý kontakt na SCK, MOSI alebo MISO, prípadne vodiče oveľa dlhšie ako 20 cm."
+      },
+      "6": {
+        "does": "Vypíše 15 registrov s ich bitmi a významom.",
+        "see": "<code>VersionReg 92h</code>, <code>TxControlReg 83h</code> (anténa zapnutá), <code>RFCfgReg 40h</code> (zisk 33 dB), <code>TPrescalerReg A9h</code> + <code>TReloadReg 03 E8</code> (časovač 25 ms: 1 000 tikov po 25 µs).",
+        "fix": "TxControlReg 80h = anténa vypnutá: čip sa resetoval bez nášho nastavenia. Odpoj a znova pripoj dosku."
+      },
+      "7": {
+        "does": "Voliteľná ukážka úlohy o limitoch: zbernica pobeží na 20 MHz, čo je dvojnásobok povoleného, a potom sa vráti na pôvodnú hodnotu.",
+        "see": "Pri 20 MHz možno pár chybných bajtov, možno žiadne, závisí to od vodičov. Hodiny SPI na obrazovke čipu nad 10 MHz zožltnú.",
+        "fix": "Vždy skonči príkazom <code>spi 4</code>. Poriadne to zmeriaš v úlohe R6."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Jedno čítanie registra bit po bite",
+        "intro": "Každý príkaz v tejto lekcii je zložený z takýchto prenosov. Toto by na štyroch vodičoch SPI ukázal logický analyzátor, keď ESP32 číta jeden register: 16 tikov hodín, dva bajty. Prvý bajt ide po MOSI a hovorí, <b>ktorý</b> register a či <b>čítať alebo zapisovať</b>, počas druhého čip odpovedá po MISO. Presne toto robí <code>chip</code> s registrom VersionReg. Tlačidlami ◀ ▶ krokuj po bitoch, vyber iný register alebo zvoľ poruchu a pozri, čo z odpovede spraví uvoľnený vodič: tak spoznáš 00h alebo FFh vo vlastnom monitore."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Odpoj USB. Displej nechaj zapojený ako v lekcii 03. Pridaj RC522 ôsmimi vodičmi samica – samec podľa tabuľky: SDA, SCK, MOSI a MISO idú na 15, 16, 17, 18, vedľa seba v rovnakom poradí ako na module.",
+      "Skontroluj dvakrát: 3.3V modulu ide na <b>3V3</b>, nikdy nie na 5V. MFRC522 pracuje s 2,5 až 3,6 V a jeho piny 5 V neznesú.",
+      "Nahraj program a otvor monitor (prvé dva príkazy vyššie). <b>Kontrolný bod 1:</b> VersionReg 0x92 (alebo 0x91, prípadne hodnota klonu).",
+      "Napíš <code>selftest</code>. <b>Kontrolný bod 2:</b> „passed“ (čip NXP) alebo „consistent“ (klon).",
+      "Napíš <code>loopback</code>, potom <code>regs</code>. <b>Kontrolný bod 3:</b> 0 chybných bajtov a hodnoty registrov z tabuľky.",
+      "Preklikni sa na obrazovku <b>čip</b> a porovnaj ju s časťou „Čo ukazuje displej“: tyrkysový štvorec, passed, 4 MHz, počítadlá rastú. To je cieľ. Ako ukážku z R2 polož na chvíľu kartu na čítačku: LED na doske jasne blikne na zeleno a svieti, kým tam karta leží."
+    ],
+    "note": "RGB LED na doske hovorí, čo čítačka vidí: jasné zelené bliknutie pri každom prečítaní karty, stála zelená, kým karta leží na čítačke, červená, keď čip čítačky prestane odpovedať (vodič), inak nesvieti. Mnohé dosky RC522 majú lištu voľne priloženú: zasunuté piny strácajú kontakt, preto ju prispájkuj alebo pevne zatlač. IRQ je voliteľné: bez neho sa firmvér pýta čipu dookola a obrazovka čipu ukáže „polling“ (R6 porovná oba spôsoby). Poloha karty nemení žiadny výsledok R1. Pri manipulácii pri čítačke však voľné piny najčastejšie strácajú kontakt: ak sa potom VersionReg zmení na 00h/FFh, firmvér to do 2 s zistí, skúsi tvrdý reset a povie ti, či čip zamrzol, alebo je to vodič."
+  },
+  "R2": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Zobuď kartu",
+    "heading": "Pole a prvý pozdrav",
+    "goal": "Anténa čítačky vytvára magnetické pole 13,56 MHz. Karta nemá batériu: jej cievka z neho berie energiu, čip sa zobudí a odpovie tak, že pole zaťažuje v rytme, ktorý čítačka počuje. Najprv v 3D, potom rámec po rámci a nakoniec naozaj v odpočúvaní.",
+    "goalLine": "Uvidíš, ako sa karta zobudí a odpovie, prečítaš jej identitu a zistíš dosah svojej čítačky.",
+    "goalCheck": [
+      "Obrazovka karty ukazuje UID tvojej karty, „MIFARE Classic 1K“, ATQA 00 04 a SAK 08.",
+      "Obrazovka záznamu vypíše rámce prebudenia: WUPA, ATQA, ANTICOLL, UID + BCC, SELECT, SAK, HLTA.",
+      "Vieš približne, v akej výške začína úspešnosť čítania klesať (tvoj dosah)."
+    ],
+    "learn": [
+      "blízke pole 13,56 MHz",
+      "indukčná väzba",
+      "medzery 100 % ASK",
+      "záťažová modulácia",
+      "REQA · WUPA · ATQA",
+      "úloha, ktorá hľadá karty",
+      "odpočúvanie rámcov"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá vlastný firmvér úlohy R2: všetko z R1, navyše obrazovku záznamu a príkazy poll a trace. <code>help</code> vypíše presne príkazy tejto úlohy.",
+        "see": "<code>rfid-lab-r2: reader task started</code>, potom zoznam príkazov a obrazoviek tejto úlohy.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Jeden klik na tlačidlo alebo BOOT prejde na ďalšiu obrazovku, bodky hore ukazujú na ktorú.",
+        "see": "Krúžky okolo antény, text „Hold a card or tag flat on the reader“ a počet doterajších priložení."
+      },
+      "2": {
+        "does": "Úloha čítačky hľadá kartu asi 12-krát za sekundu. Prvé hľadanie, ktoré ju nájde, ju zobudí, prečíta UID a uspí ju.",
+        "see": "LED na doske jasne blikne na zeleno a svieti, kým tam karta leží. Obrazovka karty ukáže UID, typ, ATQA/SAK a úspešnosť čítania, ktorá vystúpi na 100 %. Monitor vypíše <code>card 9C:4F:… · MIFARE Classic 1K · ATQA 0004 SAK 08</code> a rámce.",
+        "fix": "Nič? Spusti znova <code>chip</code> z R1, potom skús kartu naplocho v strede antény."
+      },
+      "3": {
+        "does": "S výškou pole slabne a niektoré hľadania kartu nenájdu.",
+        "see": "Úspešnosť zožltne a potom sčervenie. Po 3 neúspechoch za sebou (~0,3 s) monitor vypíše <code>card removed</code>."
+      },
+      "4": {
+        "does": "Odpočúvanie: rámce posledného prebudenia s časmi v ms.",
+        "see": "<code>&gt; 52 WUPA</code>, <code>&lt; 04 00 ATQA</code>, <code>&gt; 93 20 ANTICOLL CL1</code>, <code>&lt; UID + BCC</code>, <code>&gt; SELECT CL1</code>, <code>&lt; SAK</code>, <code>&gt; HLTA</code>.",
+        "fix": "„Sniffer off“: napíš <code>trace on</code>."
+      },
+      "5": {
+        "does": "Odpočúvanie je na začiatku zapnuté a do monitora vypisuje rámce každej novej karty. Vypnutím stíchne monitor aj obrazovka záznamu.",
+        "see": "<code>sniffer off</code> / <code>sniffer on</code> vpravo dole."
+      },
+      "6": {
+        "does": "Zisk prijímača 18 dB (0), 48 dB (7), bežne 33 dB (4). Pri každom drž kartu na hranici dosahu.",
+        "see": "Úspešnosť v rovnakej výške sa so ziskom mení, ale len po istú hranicu: ďaleko karta nemá energiu, nech je zisk akýkoľvek.",
+        "fix": "Skonči príkazom <code>gain 4</code>."
+      },
+      "7": {
+        "does": "Pozastaví a znova spustí hľadanie kariet.",
+        "see": "Obrazovka karty hlási „polling paused“, nové karty sa ignorujú až do <code>poll on</code>."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Pole v 3D",
+        "intro": "Model čítačky a karty: ťahaním ho otáčaš, kartu posúvaj hore a dole, meň zisk a tlačidlom Poslať WUPA spusti jedno prebudenie. Graf pod ním ukazuje, prečo dosah končí práve tam."
+      },
+      "1": {
+        "title": "Sleduj jedno prebudenie krok za krokom",
+        "intro": "Čo sa stane v prvej milisekunde po priložení karty, od zápisov ESP32 cez SPI až po odpoveď karty. Rovnaké rámce uvidíš vo svojom odpočúvaní."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v R1. Nahraj <code>rfid-lab-r2</code> (príkaz vyššie) a preklikni sa na obrazovku <b>karta</b>.",
+      "Polož bielu kartu naplocho na čítačku. <b>Kontrolný bod:</b> LED jasne blikne a ostane zelená, UID, MIFARE Classic 1K, úspešnosť 100 %.",
+      "Preklikni sa na obrazovku <b>záznam</b> a nájdi 7 rámcov, porovnaj ich s diagramom vyššie.",
+      "Pomaly zdvíhaj kartu a zapíš si výšku, v ktorej úspešnosť klesne: to je tvoj dosah.",
+      "Zopakuj to na hranici dosahu s <code>gain 0</code> a <code>gain 7</code>, potom <code>gain 4</code>. Porovnaj to s predpoveďou 3D modelu.",
+      "Skús prívesok: má vlastné UID a rovnaký typ."
+    ],
+    "note": "Čítačka hľadá karty asi 12-krát za sekundu vo vlastnej úlohe na jadre 0, takže displej nikdy nečaká. Karta sa považuje za odobratú až po 3 neúspešných hľadaniach za sebou (~0,3 s), preto jedno slabé hľadanie na hranici dosahu nespôsobí blikanie. 3D model je zámerne zjednodušený, skutočný dosah zmeriaš v R6."
+  },
+  "R3": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Kto je tu",
+    "heading": "Dve karty naraz: antikolízia",
+    "goal": "Polož na čítačku kartu aj prívesok spolu. Oba odpovedia v tom istom okamihu, bit po bite, a tam, kde sa ich UID líšia, čítačka počuje kolíziu. Antikolízia prechádza bity ako binárny strom: vyberie vetvu, spýta sa znova s touto predponou, vyberie kartu, ktorá ostala, uspí ju a opakuje, kým nikto neodpovie.",
+    "goalLine": "Nájdeš obe karty naraz a ukážeš presný bit, na ktorom sa ich UID zrazili.",
+    "goalCheck": [
+      "<code>inventory</code> vypíše 2 karty s oboma UID.",
+      "Uvedie bit kolízie a prechod vyššie skončí s tvojimi dvoma UID na tom istom bite."
+    ],
+    "learn": [
+      "bitové kolízie",
+      "prechod binárnym stromom",
+      "NVB",
+      "BCC",
+      "kaskádové úrovne",
+      "SAK",
+      "HALT · WUPA"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá vlastný firmvér úlohy R3: všetko z R2, navyše inventory (spustí ho aj dvojklik na obrazovke karty). <code>help</code> vypíše presne príkazy tejto úlohy.",
+        "see": "<code>rfid-lab-r3: reader task started</code>, potom zoznam príkazov a obrazoviek tejto úlohy.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Obe karty sa zobudia na tú istú WUPA. Hľadanie vyrieši kolíziu a vyberie jednu z nich.",
+        "see": "Obrazovka karty ukáže jedno UID (vždy to isté) a žltý riadok <code>collision at bit 23</code> (tvoj bit bude iný).",
+        "fix": "Našla sa len jedna? Prekry ich viac: obe musia byť vnútri slučky antény."
+      },
+      "2": {
+        "does": "Na 10 ms vypne pole, aby sa všetky karty reštartovali, potom dokola REQA → výber → uspanie, kým nikto neodpovie.",
+        "see": "<code>#1 9C:4F:6A:0D … collision at level 1 bit 23 -&gt; chose 1</code>, <code>#2 9C:4F:2A:1B …</code>, potom <code>inventory: 2 cards in the field</code>.",
+        "fix": "<code>select failed (collision)</code>: trochu posuň karty a spusti ho znova."
+      },
+      "3": {
+        "does": "Rovnaký prechod, ale nie je čo riešiť.",
+        "see": "<code>1 card</code> bez riadka o kolízii, potom <code>0 cards</code>."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Antikolízia: prechod po bitoch",
+        "intro": "Dva riadky sú bity UID dvoch kariet v poradí, v akom putujú (najprv najnižší bit bajtu 0). Krokuj: kde sa bity líšia, čítačka počuje kolíziu, vyberie 1 a ďalej odpovedá len zodpovedajúca karta. Zadaj vlastné UID z monitora."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Nahraj <code>rfid-lab-r3</code> príkazom vyššie (rovnaké zapojenie ako v R1). <code>help</code> ukáže príkazy tejto úlohy.",
+      "Polož na čítačku kartu aj prívesok tak, aby sa prekrývali.",
+      "Sleduj obrazovku karty: jedno UID a žltou bit kolízie.",
+      "Napíš <code>inventory</code> (alebo dvojklikni na obrazovke karty). <b>Kontrolný bod:</b> 2 karty a bit kolízie.",
+      "Zadaj obe UID do prechodu vyššie a prejdi na krok 2: kolízia vyjde na tom istom bite.",
+      "Nechaj obe na čítačke: obrazovka karty ukazuje stále tú istú. Prechod pri kolízii vždy vyberie 1, preto zakaždým vyhrá rovnaká karta."
+    ],
+    "note": "Bity putujú od najnižšieho, preto „bit 23“ je bit 6 tretieho bajtu UID. Náš ovládač je overený pre dve karty naraz: pri troch a viac sa polohe kolízie z čipu po prvej vetve nedá tak veriť. UID so 7 bajtmi potrebuje dve kaskádové úrovne, prvá časť sa začína 88h, čo je kaskádová značka."
+  },
+  "R4": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Vnútri karty",
+    "heading": "Otvor pamäť karty",
+    "goal": "MIFARE Classic 1K má 1 024 bajtov: 16 sektorov × 4 bloky × 16 bajtov. Každý sektor má vlastný zámok, koncový blok (trailer): dva kľúče a prístupové bity, ktoré určujú, kto smie ktorý blok čítať alebo zapisovať. Otvor sektory vlastnej karty továrenským kľúčom a vypíš ich.",
+    "goalLine": "Vypíšeš celú pamäť vlastnej karty a vysvetlíš bajt po bajte blok 0 a koncový blok jedného sektora.",
+    "goalCheck": [
+      "<code>dump</code> skončí textom <code>dump: 16 sectors read</code> a obrazovka pamäte je celá farebná (žiadne sivé „closed“ sektory).",
+      "Vo výpise ukážeš UID v bloku 0 a <code>FF 07 80 69</code> v koncovom bloku a dekodér vyššie vysvetlí, čo FF 07 80 dovoľuje."
+    ],
+    "learn": [
+      "sektory a bloky",
+      "koncové bloky sektorov",
+      "prístupové bity (uložené dvakrát)",
+      "trojfázové overenie",
+      "šifrované rámce",
+      "blok výrobcu"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá vlastný firmvér úlohy R4: všetko z R3, navyše obrazovku pamäte, dump a read. <code>help</code> vypíše presne príkazy tejto úlohy.",
+        "see": "<code>rfid-lab-r4: reader task started</code>, potom zoznam príkazov a obrazoviek tejto úlohy.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Pre každý zo 16 sektorov: overí sa továrenským kľúčom A, prečíta jeho 4 bloky a dekóduje koncový blok. Trvá asi 1,5 s, kartou nehýb.",
+        "see": "64 riadkov (blok, 16 bajtov, ASCII, význam), potom <code>dump: 16 sectors read</code>. Obrazovka pamäte: blok 0 žltý, prázdne bloky tmavé, koncové červené.",
+        "fix": "Sivé „closed“ sektory: nemajú továrenský kľúč (kartu niekto nastavil), úloha ich nechá na pokoji. „no card“: karta sa pohla, spusti to znova."
+      },
+      "2": {
+        "does": "Overí sa v sektore 0 a prečíta len blok 0.",
+        "see": "UID (4 bajty), BCC, potom 08 04 00 (SAK, ATQA) a bajty výrobcu."
+      },
+      "3": {
+        "does": "To isté pre blok 1, odpočúvanie ukáže rámce.",
+        "see": "<code>AUTH key A</code> s poznámkou, že prebehlo v čipe, potom <code>READ</code> a 16 bajtov, oboje „[encrypted on air]“."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Pamäť karty v 3D",
+        "intro": "Každá skrinka je sektor, každá doska blok, vrchná doska je koncový blok so zámkom. Klikni na sektor a potom na Overiť: až potom sa dajú čítať jeho bloky."
+      },
+      "1": {
+        "title": "Dekodér prístupových bitov",
+        "intro": "Bajty 6 až 8 každého koncového bloku určujú, kto smie v sektore čo robiť. Označ bity alebo zadaj tri bajty zo svojho výpisu."
+      },
+      "2": {
+        "title": "Overenie a čítanie krok za krokom",
+        "intro": "Čo urobí jeden príkaz <code>read 4</code> na zbernici a vo vzduchu."
+      },
+      "3": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Nahraj <code>rfid-lab-r4</code> príkazom vyššie (rovnaké zapojenie ako v R1). <code>help</code> ukáže príkazy tejto úlohy.",
+      "Drž bielu kartu na čítačke bez pohybu. Napíš <code>dump</code> (alebo dvojklikni na obrazovke pamäte). <b>Kontrolný bod:</b> 16 prečítaných sektorov.",
+      "Vo výpise prečítaj blok 0: UID, BCC, SAK, ATQA, bajty výrobcu.",
+      "Nájdi koncový blok (bloky 3, 7, 11…): kľúč A sa číta ako 00 (karta ho nikdy neprezradí), potom <code>FF 07 80 69</code> a kľúč B.",
+      "Zadaj <code>FF 07 80</code> do dekodéra prístupových bitov vyššie: dátové bloky 000, koncový 001.",
+      "<code>read 1</code> pri otvorenej obrazovke záznamu: AUTH a šifrované READ."
+    ],
+    "note": "Overenie prebieha vnútri MFRC522 (príkaz MFAuthent): ESP32 mu odovzdá kľúč, samotnú výmenu nikdy nevidí a kľúč sa nikdy nedostane do záznamu. Firmvér používa len továrenský kľúč, na kartách, ktoré sú tvoje, a nikdy nezapisuje blok 0 ani koncové bloky: koncový blok s pokazenými prístupovými bitmi uzamkne sektor natrvalo."
+  },
+  "R5": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Zapisuj a počítaj",
+    "heading": "Napíš štítok, veď si počítadlo",
+    "goal": "Zapíš do dátového bloku vlastných 16 bajtov a prečítaj ich späť. Potom využi vstavanú aritmetiku MIFARE: hodnotový blok uloží číslo trikrát (raz invertované), karta ho sama zväčší alebo zmenší a výsledok potvrdí jedným krokom. Záložný blok si pamätá predošlú hodnotu.",
+    "goalLine": "Zapíšeš na kartu text a budeš na nej mať počítadlo kreditov, ktoré mení sama karta.",
+    "goalCheck": [
+      "<code>write 4 hello bench</code> vypíše „written and read back“.",
+      "Po <code>credits init 50</code> a <code>credits use 3</code> ukazuje obrazovka kreditov 47 a zálohu 50.",
+      "<code>dump</code> ukáže blok 4 ako dáta a bloky 8 a 9 ako hodnotové bloky."
+    ],
+    "learn": [
+      "zápis bloku · ACK / NAK",
+      "kontrola spätným čítaním",
+      "formát hodnotového bloku",
+      "INCREMENT · DECREMENT · TRANSFER",
+      "záložné bloky",
+      "poistky"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá vlastný firmvér úlohy R5: všetko z R4, navyše obrazovku kreditov, write a credits. <code>help</code> vypíše presne príkazy tejto úlohy.",
+        "see": "<code>rfid-lab-r5: reader task started</code>, potom zoznam príkazov a obrazoviek tejto úlohy.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sektor 1, overí, že prístupové bity dovoľujú zápis kľúčom A, zapíše 16 bajtov (text doplnený nulami) a prečíta ich späť.",
+        "see": "Bajty bloku 4, <code>|hello bench.....|</code> a <code>written and read back</code>.",
+        "fix": "<code>READ BACK DIFFERS</code>: karta sa počas zápisu pohla, spusti to znova."
+      },
+      "2": {
+        "does": "Skúsi zapísať koncový blok sektora.",
+        "see": "Odmietne to skôr, než sa niečo pošle: <code>not writable here (block 0 and trailers are off limits)</code>."
+      },
+      "3": {
+        "does": "Zapíše 50 ako hodnotový blok do bloku 8 a to isté do zálohy, bloku 9.",
+        "see": "Obrazovka kreditov: 50, záloha 50, stĺpček mincí."
+      },
+      "4": {
+        "does": "Skopíruje hodnotu do zálohy, potom karta odčíta (alebo pripočíta) a potvrdí výsledok príkazom TRANSFER.",
+        "see": "47, záloha 50. Potom 57, záloha 47.",
+        "fix": "<code>no credits on this card yet</code>: najprv spusti credits init."
+      },
+      "5": {
+        "does": "Firmvér najprv overí zostatok.",
+        "see": "<code>only 57 credits, can't use 999</code>: karte sa nič nepošle."
+      },
+      "6": {
+        "does": "Prečíta bloky 8 a 9 a dekóduje ich.",
+        "see": "Aktuálna hodnota a záloha."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Hodnotový blok bajt po bajte",
+        "intro": "Ako karta ukladá číslo, aby ho vedela sama skontrolovať. Zmeň hodnotu a sleduj, ktoré bajty sa menia."
+      },
+      "1": {
+        "title": "credits use 3 krok za krokom",
+        "intro": "Štyri príkazy karty, ktoré sa skrývajú za jedným <code>credits use 3</code>."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Nahraj <code>rfid-lab-r5</code> príkazom vyššie (rovnaké zapojenie ako v R1). <code>help</code> ukáže príkazy tejto úlohy.",
+      "Karta na čítačke. <code>write 4 hello bench</code>. <b>Kontrolný bod:</b> zapísané a prečítané späť.",
+      "<code>write 3 test</code>: odmietnuté, je to koncový blok. Rovnako blok 0.",
+      "<code>credits init 50</code>, potom <code>credits use 3</code>. <b>Kontrolný bod:</b> 47, záloha 50.",
+      "<code>credits add 10</code>: 57, záloha 47. V diagrame vyššie prejdi štyri príkazy karty.",
+      "Znova <code>dump</code>: blok 4 sú dáta, bloky 8 a 9 sú hodnotové bloky."
+    ],
+    "note": "Kredity na MIFARE Classic sú učebná hračka, nie peniaze: blok prepíše každý, kto má kľúč. Platobné a dopravné systémy používajú karty s modernou kryptografiou (napríklad MIFARE DESFire) a každú transakciu overujú na serveri."
+  },
+  "R6": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Na hrane",
+    "heading": "Nájdi limity na vlastnom stole",
+    "goal": "Sedem pokusov, z ktorých každý tlačí jedno nastavenie, kým niečo nezlyhá: hodiny SPI, zisk prijímača a vzdialenosť, rýchlosť odpovede karty, trvanie každého kroku, opakované pýtanie a vodič IRQ, výpočet CRC v čipe a v ESP32 a stovky čítaní za sebou. Každý nakreslí na displej graf a vypíše tabuľku, ktorú môžeš vložiť nižšie.",
+    "goalLine": "Zmeriaš, kde zlyhá tvoja zostava, a porovnáš to s datasheetom.",
+    "goalCheck": [
+      "Poznáš najvyššie hodiny SPI s 0 chybami, čas odpovede svojej karty a úspešnosť čítania bez pohybu.",
+      "Tvoje tabuľky sú vložené v paneli Pokusy vyššie, vedľa príkladu."
+    ],
+    "learn": [
+      "meranie a datasheet",
+      "kvalita signálu SPI",
+      "časové limity a čas odpovede",
+      "IRQ a opakované pýtanie",
+      "prenesenie práce na čip",
+      "štatistika spoľahlivosti"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá vlastný firmvér úlohy R6: všetko z R5, navyše obrazovku limitov a sedem pokusov edge. <code>help</code> vypíše presne príkazy tejto úlohy.",
+        "see": "<code>rfid-lab-r6: reader task started</code>, potom zoznam príkazov a obrazoviek tejto úlohy.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Slučka cez FIFO pri 1 až 40 MHz, potom reset čipu. Asi 1 s.",
+        "see": "Tabuľka s % chýb pre každú frekvenciu a stĺpcový graf, stĺpec 10 MHz je orámovaný (limit z datasheetu)."
+      },
+      "2": {
+        "does": "300 kontrolných súčtov v čipe a v ESP32.",
+        "see": "0 nezhôd, čip je oveľa pomalší (cesty cez SPI)."
+      },
+      "3": {
+        "does": "30 WUPA s opakovaným pýtaním, 30 so spánkom na vodiči IRQ. Spusti to s kartou a potom bez nej.",
+        "see": "Počet prístupov cez SPI na jeden príkaz pre oba spôsoby. Bez karty rozdiel veľmi narastie.",
+        "fix": "„IRQ never fired“: vodič IRQ (13) je uvoľnený."
+      },
+      "4": {
+        "does": "Skracuje čakanie čipu z 25 ms na 40 µs. Asi 5 s.",
+        "see": "100 % až po ~100 µs, potom 0 %: to je čas odpovede karty.",
+        "fix": "Všade 0 %: karta nebola na čítačke."
+      },
+      "5": {
+        "does": "40 úplných cyklov, meria sa každý krok.",
+        "see": "min / priemer / max v µs pre WUPA, SELECT, AUTH, READ.",
+        "fix": "„no complete cycle“: drž kartu bez pohybu."
+      },
+      "6": {
+        "does": "30 pokusov pri každom stupni zisku v jednej výške. Spusti to zblízka a potom asi v 3 cm.",
+        "see": "% nájdených pre každý zisk: zblízka všade 100, ďalej zlyhá najprv nízky zisk."
+      },
+      "7": {
+        "does": "500 úplných cyklov čítania (~10 s). Počas behu kartu pomaly zdvíhaj alebo nakláňaj.",
+        "see": "Počty podľa výsledku: ok, absent, CRC, protocol… a počet čítaní za sekundu."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Pokusy",
+        "intro": "Pre každý pokus jedna karta: čo tlačí na hranu, čo si všímať, príklad výsledku a miesto na vlastnú tabuľku."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Displej dosky má šesť obrazoviek. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví hľadanie kariet. Vyber obrazovku a pozri, čo znamenajú jej časti, čísla sedia so zoznamom pod ňou."
+      }
+    },
+    "steps": [
+      "Nahraj <code>rfid-lab-r6</code> príkazom vyššie (rovnaké zapojenie ako v R1). <code>help</code> ukáže príkazy tejto úlohy.",
+      "Karta na čítačke bez pohybu (pomôže kniha navrchu). Preklikni sa na obrazovku <b>limity</b>: dvojklik tam spustí ďalší pokus.",
+      "<code>edge spi</code>, <code>edge crc</code>, <code>edge irq</code> (s kartou, potom bez nej).",
+      "<code>edge timeout</code> a <code>edge timing</code> s nehybnou kartou. <b>Kontrolný bod:</b> čas odpovede tvojej karty.",
+      "<code>edge gain</code> zblízka, potom asi v 3 cm.",
+      "<code>edge stress 500</code>, pri ktorom kartu pomaly zdvíhaš.",
+      "Každú tabuľku vlož do zodpovedajúcej karty vyššie."
+    ],
+    "note": "Dvojklik na obrazovke limitov spustí ďalší pokus. edge spi potom čip resetuje pre prípad, že rýchly pokazený zápis zmenil nejaké nastavenie. Vytiahni vodič IRQ a spusti edge irq: firmvér to zistí a prejde na opakované pýtanie."
+  },
+  "R7": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Správca kariet",
+    "heading": "Spravuj karty z aplikácie v Reacte",
+    "goal": "Vlastný firmvér (rfid-lab-r7) spraví zo stola dvere, ktoré spravuješ z malej aplikácie v Reacte (esp-labs/apps/door-app) cez svoju Wi-Fi. Doska má zoznam kariet vo flash a o každom priložení rozhoduje sama, karta prinesie len svoje UID. V aplikácii karty pridávaš, pomenúvaš, dávaš im rolu, blokuješ ich, obmedzuješ na hodiny, dátum alebo počet použití, kopíruješ pravidlá z jednej na druhú, nahradíš stratenú kartu, napíšeš na ne štítok s menom, vymažeš dáta z úloh, uložíš dáta karty a zapíšeš ich späť alebo na inú kartu, otvoríš dvere na diaľku, zapneš uzamknutie a sleduješ každé priloženie naživo. Dva simulované zámky (displej a LED): vstupné dvere pre všetky roly a miestnosť správcu len pre karty správcu. Jediná čítačka je vždy pri jednom z nich.",
+    "goalLine": "Prevádzkuj svoje dva kusy ako malý prístupový systém: jeden domáci, jeden hosť, a sleduj, ako jednotlivé pravidlá rozhodujú.",
+    "goalCheck": [
+      "Aplikácia ukazuje <b>live</b> a v zozname sú obe: biela karta ako resident (domáci), prívesok ako guest (hosť).",
+      "Priloženie bielej karty ukáže OPEN na displeji aj v aplikácii, po stlačení <b>Block</b> to isté priloženie ukáže DENIED · blocked.",
+      "Počet použití prívesku pre hosťa klesá s každým priložením, pri 0 ho dvere odmietnu s „no uses left“.",
+      "Každé priloženie a každá zmena sa objaví v zázname prístupov, na obrazovke log aj v aplikácii.",
+      "Dáta bielej karty sú uložené, skopírované na prívesok a porovnané: dáta sú rovnaké a prívesok sa stále hlási ako <b>Key tag</b>, lebo kópia nikdy neprenesie UID."
+    ],
+    "learn": [
+      "REST API + WebSocket",
+      "rozhodovanie na strane servera",
+      "poradie pravidiel",
+      "pri chybe ostať zatvorené",
+      "úložisko NVS",
+      "token správcu cez vývojový proxy",
+      "React + zod",
+      "záloha, obnova, overenie",
+      "kópia nie je klon"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá firmvér dverí. Prvé zostavenie skopíruje webové knižnice z W2 (ESPAsyncWebServer, AsyncTCP, ArduinoJson) do esp-labs/.pio.",
+        "see": "Displej ukáže <b>DOOR door</b>, LOCKED, „0 cards in the list“ a po pripojení Wi-Fi dole <code>http://bench.local</code>.",
+        "fix": "„no Wi-Fi saved: run W1 once“: R7 používa sieť uloženú v W1/W2. Nahraj W1, daj <code>join</code> a potom znova R7."
+      },
+      "1": {
+        "does": "Vypíše token správcu (spoločný s W2). Potrebuje ho každá zmena v aplikácii.",
+        "see": "<code>Admin token: 3f…</code> a kam ho vložiť.",
+        "fix": "Nedávaj ho do četov ani do gitu. <code>token new</code> ho nahradí."
+      },
+      "2": {
+        "does": "Vytvorí súbor s nastaveniami aplikácie: <code>BENCH_URL=http://bench.local</code> (alebo IP z príkazu <code>status</code>) a <code>BENCH_TOKEN=</code> s tokenom.",
+        "see": "Súbor .env vedľa package.json. Git ho ignoruje."
+      },
+      "3": {
+        "does": "Nainštaluje aplikáciu (React 19, Vite 8, zod, rovnaké verzie ako prehľad) a spustí ju. Vite posiela /api a /ws na dosku a cestou pridá token, takže ho prehliadač nikdy nemá.",
+        "see": "Otvor <code>http://localhost:5174</code>: panel dverí hlási <b>live</b>, čip B2h · FM17522 (tvoj klon) a hodiny ukazujú čas.",
+        "fix": "Stále „connecting…“: je doska na Wi-Fi (spodok displeja)? Otvorí sa v prehliadači <code>http://bench.local/api</code>? FRITZ!Box: povoľ zariadeniam na Wi-Fi komunikovať medzi sebou (W2)."
+      },
+      "4": {
+        "does": "Doska čaká 20 s na kartu, ktorú ešte nevidela. Displej ukáže ADD A CARD a LED bliká na modro. Vtedy polož na čítačku bielu kartu.",
+        "see": "Správa „White card added“, karta v zozname s <b>opens now</b>, v zázname riadok „enrolled“.",
+        "fix": "„already in the list“: táto karta je už pridaná, prilož inú alebo ju najprv zmaž."
+      },
+      "5": {
+        "does": "To isté s príveskom. Hostia začínajú s 5 použitiami.",
+        "see": "Key tag · guest · <b>5 uses left</b>."
+      },
+      "6": {
+        "does": "Doska rozhodne podľa svojho zoznamu: OPEN 5 s (zelená LED, zámok sa otvorí) alebo DENIED 2 s (červená LED a dôvod).",
+        "see": "Panel dverí a záznam v aplikácii sa do sekundy zmenia, použitia hosťa idú 5 → 4 → 3.",
+        "fix": "Nič sa nedeje, alebo „card can't be read“: pozri v aplikácii políčko <b>Reader chip</b> a upozornenie pod ním. „settings restored“ znamená, že sa RC522 sám resetoval pri poklese 3,3 V (často pri vysielaní Wi-Fi): použi krátke vodiče na pin 3.3V a zatlač alebo prispájkuj lištu. „IRQ wire stays quiet“ neprekáža, doska sa namiesto toho pýta dookola. Rovnaké údaje vypíše cez sériovú linku <code>status</code>."
+      },
+      "7": {
+        "does": "Najrýchlejšie pravidlo: zablokovaná karta je odmietnutá skôr, než sa overuje čokoľvek iné.",
+        "see": "Pri karte <b>blocked</b>, jej ďalšie priloženie ukáže DENIED · blocked."
+      },
+      "8": {
+        "does": "Office hours (08-18), Night shift (22-06, cez polnoc), Weekend guest (10 použití do nedele 20:00), One visit (1 použitie, 24 h), Lost card (zablokovaná). Save pošle len to, čo sa zmenilo.",
+        "see": "Riadok s pravidlom karty a jej značka „opens now“ sa hneď zmenia.",
+        "fix": "„no clock yet“: karty s dátumom alebo hodinami sú odmietnuté, kým doska nemá čas z internetu (pri chybe ostáva zatvorené)."
+      },
+      "9": {
+        "does": "Štvrtá rola: karty správcu otvoria vstupné dvere ako domáci a ako jediné aj miestnosť správcu. Otvárajú aj počas uzamknutia.",
+        "see": "V riadku karty je <b>front door ✓</b> a <b>admin room ✓</b>, pri domácom <b>admin room · admins only</b>."
+      },
+      "10": {
+        "does": "Na stole je jedna čítačka, preto je vždy len pri jednom zámku (uloží sa na doske). Sériovo: <code>at admin</code>, <code>at front</code>.",
+        "see": "Dlaždica miestnosti správcu dostane tyrkysový okraj a text „reader here“, displej ukáže nad zámkom ADMIN ROOM."
+      },
+      "11": {
+        "does": "Rovnaká doska, rovnaký zoznam, iný zámok: rola sa overuje hneď po blokovaní, ešte pred hodinami a dátumami.",
+        "see": "Karta správcu: miestnosť správcu OPEN 5 s. Karta domáceho: DENIED · <b>admins only</b>, v zázname s „admin room“. Presuň čítačku späť a domáci zase otvorí vstupné dvere.",
+        "fix": "Domáci má stále OPEN? Pozri, na ktorej dlaždici je „reader here“."
+      },
+      "12": {
+        "does": "Otvorí jeden zámok z aplikácie alebo sériovo, nech je pri ňom akákoľvek karta. Samotné <code>open</code> sú vstupné dvere.",
+        "see": "Dlaždica je 5 s zelená, v zázname je „opened from the app“ so zámkom."
+      },
+      "13": {
+        "does": "Otvárajú len karty údržby a správcu. LED v pokoji svieti na žlto.",
+        "see": "Na displeji LOCKDOWN, každé priloženie domáceho a hosťa DENIED · lockdown."
+      },
+      "14": {
+        "does": "Zapíše meno do bloku 4 a rolu do bloku 5 karty (továrenský kľúč, len sektor 1) a prečíta ich späť.",
+        "see": "„label written“. Prečítaj kartu na čítačke: blok 4 ukáže jej meno.",
+        "fix": "Dvere štítok stále ignorujú, rozhodujú podľa vlastného zoznamu. Napíš tam ľubovoľné meno a nič sa nezmení."
+      },
+      "15": {
+        "does": "Potvrď druhým klikom. Bloky 4-6 a 8-10 sa vynulujú tam, kde to dovolia prístupové bity (štítok, kredity z R5). Kľúčov, koncových blokov a bloku 0 sa to nedotkne.",
+        "see": "„6 of 6 data blocks cleared“."
+      },
+      "16": {
+        "does": "Potvrď druhým klikom. Doska na kartu zabudne, karty samotnej sa to nedotkne.",
+        "see": "Jej ďalšie priloženie: DENIED · unknown card."
+      },
+      "17": {
+        "does": "Vyplní formulár rolou, hodinami, dátumom a použitiami inej karty (nie menom ani blokovaním). Save pošle zmeny.",
+        "see": "Obe karty majú rovnaký riadok s pravidlom."
+      },
+      "18": {
+        "does": "Prečíta bloky 4-6 a 8-10 továrenským kľúčom a uloží ich na doske ako pomenovanú zálohu (najviac 8, v NVS). Sériovo: <code>save White</code>, <code>saved</code>.",
+        "see": "„6 of 6 blocks saved as …“ a záloha so šiestimi políčkami: text, hodnoty (kredity z R5), nuly.",
+        "fix": "„no lab block opens“: sektory 1-2 tejto karty majú iný kľúč, nie je čo uložiť."
+      },
+      "19": {
+        "does": "Stiahne zálohu ako súbor JSON do počítača. Import vráti taký súbor na dosku (len bloky z úloh, kontroluje sa dvakrát: v aplikácii a na doske).",
+        "see": "Súbor <code>card-data-….json</code>, po importe záloha s označením „from a file“."
+      },
+      "20": {
+        "does": "Prečíta kartu na čítačke, potom displej ukáže COPY: 2ND CARD a LED bliká na fialovo. Zdvihni ju a do 20 s polož druhú kartu: každý blok sa zapíše a prečíta späť. Sériovo: <code>copy</code>, <code>cancel</code>.",
+        "see": "„6 of 6 blocks copied from White card onto 9C4F6A0D“, v zázname riadok „data copied here“.",
+        "fix": "Opätovné položenie tej istej karty nerobí nič (čaká sa na inú). Cancel nič nezapíše."
+      },
+      "21": {
+        "does": "Prečíta kartu na čítačke a porovná ju so zálohou blok po bloku.",
+        "see": "Pri každom skopírovanom bloku <b>same</b>. Teraz prilož prívesok: stále sa hlási ako <b>Key tag</b>."
+      },
+      "22": {
+        "does": "Potvrď druhým klikom. Záloha sa zapíše späť na pôvodnú kartu (obnova), napríklad keď R5 minie jej kredity, alebo na inú kartu. Sériovo: <code>restore 1</code>.",
+        "see": "„… written to 9C4F2A1B (the card it came from)“."
+      },
+      "23": {
+        "does": "Pre stratenú alebo pokazenú kartu: ďalšia nová priložená karta prevezme jej meno, rolu a pravidlá. Stará ostane v zozname zablokovaná a premenovaná na „… old“.",
+        "see": "Dva záznamy: nová karta otvára, stará ukáže DENIED · blocked, ak sa niekedy objaví."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Ktoré pravidlo rozhodne?",
+        "intro": "Doska overuje pravidlá v tomto poradí a vyhrá prvé, ktoré povie nie. Nastav kartu, hodiny a uzamknutie a uvidíš, ktoré rozhodne. Poradie je rovnaké ako v kit/lib/door-rules/src/access_rules.h (otestované v počítači)."
+      },
+      "1": {
+        "title": "Sleduj priloženie, blokovanie, novú kartu a kópiu",
+        "intro": "Čo ide po vodičoch a po Wi-Fi: aplikácia nikdy nehovorí priamo s čítačkou a karta nikdy o ničom nerozhoduje."
+      },
+      "2": {
+        "title": "Čo kópia prenesie",
+        "intro": "Ulož dáta bielej karty, skopíruj ich na prívesok a sleduj, ktoré bloky sa presunú. Blok 0 (UID) a koncové bloky sektorov (kľúče, prístupové bity) nikdy, a sektor, ktorý sa neotvorí továrenským kľúčom, sa preskočí, nie vynúti."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v R1. Nahraj <code>rfid-lab-r7</code>. Doska potrebuje sieť Wi-Fi uloženú v W1/W2.",
+      "V monitore: <code>token</code>. Skopíruj ho do <code>esp-labs/apps/door-app/.env</code> ako <code>BENCH_TOKEN=</code>.",
+      "<code>pnpm install</code> a <code>pnpm dev</code> v esp-labs/apps/door-app, otvor <code>http://localhost:5174</code>. <b>Kontrolný bod:</b> live, čip B2h, hodiny.",
+      "Pridaj bielu kartu ako resident a prívesok ako guest. <b>Kontrolný bod:</b> oba v zozname, „opens now“.",
+      "Niekoľkokrát prilož oba: OPEN, použitia hosťa klesajú, každé priloženie je v zázname.",
+      "Zablokuj bielu kartu a prilož ju (DENIED · blocked), potom ju odblokuj. Vyskúšaj predvoľby a uzamknutie a sleduj, že panel „Ktoré pravidlo rozhodne?“ súhlasí.",
+      "Zapíš na kartu štítok, prečítaj ho a vymaž. Potom odstráň prívesok zo zoznamu a prilož ho: neznáma karta.",
+      "Ulož dáta bielej karty, skopíruj ich na prívesok, porovnaj. <b>Kontrolný bod:</b> rovnaké dáta na oboch, no každý sa stále hlási sám za seba.",
+      "Stiahni zálohu, vymaž bielu kartu, zapíš zálohu späť a porovnaj: obnovené."
+    ],
+    "note": "Prečo rozhoduje doska a nie karta: UID aj dáta na MIFARE Classic prečíta každý, kto má čítačku. Hodia sa ako menovka, nie ako dôkaz. Skutočné prístupové systémy rozhodujú na serveri a používajú karty s modernou kryptografiou (napríklad MIFARE DESFire). Táto úloha učí práve stranu servera. Čítanie z API je na tvojej Wi-Fi voľné, každá zmena potrebuje token. Zoznam kariet je v NVS dosky a prežije nové nahratie, je oddelený od úloh R1 až R6. Kopírujú sa len dáta: blok 0 sa zapisuje raz vo výrobe, preto si kópia necháva vlastné UID a dvere ju berú ako inú kartu. Aj preto prístup nikdy nestojí na dátach: skopírovali by sa tiež."
+  },
+  "R8": {
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "RC 3.3V"
+      },
+      "2": {
+        "role": "BLK"
+      },
+      "3": {
+        "role": "RES"
+      },
+      "4": {
+        "role": "DC"
+      },
+      "5": {
+        "role": "CS"
+      },
+      "6": {
+        "role": "SDA"
+      },
+      "7": {
+        "role": "SCL"
+      },
+      "8": {
+        "role": "GND"
+      },
+      "9": {
+        "role": "RC SDA"
+      },
+      "10": {
+        "role": "RC SCK"
+      },
+      "11": {
+        "role": "MOSI"
+      },
+      "12": {
+        "role": "MISO"
+      },
+      "13": {
+        "role": "RC RST"
+      },
+      "14": {
+        "role": "IRQ"
+      },
+      "15": {
+        "role": "RC GND"
+      },
+      "16": {
+        "role": "BTN"
+      },
+      "17": {
+        "role": "BOOT"
+      }
+    },
+    "title": "Kamaráti na kartách",
+    "heading": "Na každej karte býva kamarát",
+    "goal": "Úloha pre deti, postavená z častí R7. Vlastný firmvér (rfid-lab-r8) spraví z každej karty domov pre kamaráta: líšku, robota, draka, tučniaka, mimozemšťana, mačku, žabu alebo jednorožca. Prilož kartu a kamarát vyskočí na displeji s hviezdami vo svojich farbách a v 3D v malej aplikácii v Reacte (esp-labs/apps/friends-app), s vlastným pohybom, iskrami, oblohou a melódiou. Karta 1 a karta 2 ukážu rôznych kamarátov, prilož obe a hrajú sa spolu. Nová karta sa pridá sama pri prvom priložení a kamaráta na ňu pretiahneš. Aplikácia má dve karty: Play pre deti a Setup pre dospelého (skutočná alebo predstieraná doska, stav čítačky, zoznam kariet, zvuk, pokojný pohyb, deň alebo noc).",
+    "goalLine": "Daj bielej karte aj prívesku po kamarátovi, prilož ich a sleduj, ako sa hrajú spolu.",
+    "goalCheck": [
+      "Karta Setup v aplikácii ukazuje <b>live</b>, čip čítačky B2h a počet kariet rastie s každou novou.",
+      "Nová karta ukáže na displeji kývajúci sa <b>?</b> a v aplikácii „New card! Who lives here?“.",
+      "Keď na ňu pretiahneš kamaráta, vyskočí v tom istom okamihu na displeji aj v 3D.",
+      "Priloženie karty 1 a potom karty 2 postaví na 3D javisko dvoch rôznych kamarátov, každého na jeho očíslovanú kartu.",
+      "Keď kamaráta na javisku štuchneš, zopakuje svoj pohyb."
+    ],
+    "learn": [
+      "UID ako kľúč",
+      "automatické pridanie",
+      "stav na doske, zobrazenie v aplikácii",
+      "posielanie cez WebSocket",
+      "ťahanie pomocou udalostí ukazovateľa",
+      "kreslené tieňovanie v three.js",
+      "Web Audio",
+      "prístupné alternatívy (ťuknutie, klávesnica)"
+    ],
+    "commands": {
+      "0": {
+        "does": "Nahrá firmvér kamarátov. Používa webové knižnice z R7 a sieť Wi-Fi uloženú v W1/W2.",
+        "see": "<b>FRIENDS stage</b>, pulzujúci obrys karty a „Tap a card!“, po pripojení Wi-Fi dole <code>http://bench.local</code>.",
+        "fix": "„no Wi-Fi saved: run W1 once“: nahraj W1, daj <code>join</code> a potom znova R8."
+      },
+      "1": {
+        "does": "Vypíše token správcu (rovnaký ako vo W2 a R7). Treba ho na priradenie kamaráta ku karte.",
+        "see": "<code>Admin token: 3f…</code>",
+        "fix": "Nedávaj ho do četov ani do gitu."
+      },
+      "2": {
+        "does": "<code>BENCH_URL=http://bench.local</code> (alebo IP z príkazu <code>status</code>), <code>BENCH_TOKEN=</code> s tokenom.",
+        "see": "Súbor .env vedľa package.json, git ho ignoruje."
+      },
+      "3": {
+        "does": "Spustí aplikáciu na porte 5175 (môže bežať vedľa door-app). Vite posiela /api a /ws na dosku a pridáva token. Tablet na tej istej Wi-Fi ju otvorí na adrese počítača.",
+        "see": "<code>http://localhost:5175</code>: karty Play a Setup, hore „board live“.",
+        "fix": "Nemáš dosku poruke? Setup → <b>Pretend board</b> hrá v prehliadači podľa rovnakých pravidiel."
+      },
+      "4": {
+        "does": "Doska ju pridá ako ďalšiu kartu (najviac 12), zatiaľ na nej nikto nebýva.",
+        "see": "Displej: karta s kývajúcim sa ?, „New card! Give it a friend“. Aplikácia: nová dlaždica, ktorá volá po kamarátovi.",
+        "fix": "„12 cards!“: na niektorú zabudni v Setup alebo sériovo <code>forget 3</code>."
+      },
+      "5": {
+        "does": "Alebo ťukni na kamaráta a potom na kartu (s klávesnicou Enter, Enter). Pošle <code>PUT /api/card?uid=… {\"character\":\"robot\"}</code> a ukáže ho. Sériovo: <code>give 2 robot</code>.",
+        "see": "Kamarát vyskočí na displeji aj na 3D javisku, dlaždica ukáže jeho tvár.",
+        "fix": "401: BENCH_TOKEN chýba alebo je starý, po zmene .env reštartuj <code>pnpm dev</code>."
+      },
+      "6": {
+        "does": "Pri každom priložení: pohyb kamaráta, iskry, obloha a melódia. Dve karty do 30 s sa hrajú spolu, najviac tri.",
+        "see": "Dvaja kamaráti na javisku, každý na svojej očíslovanej karte.",
+        "fix": "Bez zvuku: raz sa dotkni stránky (prehliadače to vyžadujú) alebo pozri Setup → Sound."
+      },
+      "7": {
+        "does": "Meno kamaráta na tejto karte (najviac 15 obyčajných znakov). Sériovo: <code>name 1 Rusty</code>, <code>name 1 -</code> vráti pôvodné.",
+        "see": "„Hi again! Rusty“ na displeji aj v bubline."
+      },
+      "8": {
+        "does": "Vypíše každú kartu s kamarátom a počtom návštev a kamarátov, ktorých tento firmvér pozná.",
+        "see": "<code>1  9C4F2A1B  fox  Foxy  taps 5</code>"
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Zoznám sa s partiou",
+        "intro": "Osem kamarátov nakreslených tak, ako ich kreslí doska (kruhy a trojuholníky, vo flash nie sú žiadne obrázky). Stlač niektorého a uvidíš, čo robí. Doska má uložené len jeho id, pohyb, iskry, oblohu a melódiu pozná aplikácia."
+      },
+      "1": {
+        "title": "Sleduj jedno priloženie a novú kartu, ktorá dostane kamaráta",
+        "intro": "Karta prinesie len svoje UID. Doska rozhodne, kto tam býva, ukáže ho na svojom displeji a povie to všetkým aplikáciám."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v R1. Nahraj <code>rfid-lab-r8</code>. Doska potrebuje sieť Wi-Fi uloženú v W1/W2.",
+      "V monitore: <code>token</code>, vlož ho do <code>esp-labs/apps/friends-app/.env</code> ako <code>BENCH_TOKEN=</code>.",
+      "<code>pnpm install</code> a <code>pnpm dev</code> v esp-labs/apps/friends-app, otvor <code>http://localhost:5175</code>. <b>Kontrolný bod:</b> Setup hlási live, čip B2h.",
+      "Raz prilož bielu kartu a raz prívesok. <b>Kontrolný bod:</b> v Play sú dve dlaždice a každá sa pýta „Who lives here?“.",
+      "Na každú kartu pretiahni kamaráta. Sleduj naraz displej dosky aj 3D javisko.",
+      "Prilož kartu 1, potom kartu 2: dvaja rôzni kamaráti sa hrajú spolu. Jedného na javisku štuchni.",
+      "Vyskúšaj Setup → Calm motion a Night a potom podaj tablet dieťaťu."
+    ],
+    "note": "Kamarát nie je na karte: doska má v NVS zoznam (UID → id kamaráta) v priestore friends, oddelený od zoznamu dverí z R7. Preto funguje každá karta, aj taká, na ktorú nemôžeš zapisovať, a presun kamaráta je okamžitý. Je to tá istá myšlienka ako v R7 (karta prinesie len UID) v milšom kostýme. 3D postavičky vznikajú v kóde z gúľ, kužeľov a kvádrov s kresleným tieňovaním, takže tu nie sú žiadne súbory s modelmi, a displej dosky kreslí tie isté tvary v 2D."
+  }
+}
