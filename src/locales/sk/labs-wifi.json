@@ -1,0 +1,318 @@
+{
+  "terminal": {
+    "expected": "{{command}}   (očakávaný výstup)",
+    "expectedNetworks": "{{command}}   (očakávaný výstup, vymyslené siete)",
+    "expectedData": "{{command}}   (očakávaný výstup, vymyslené údaje)"
+  },
+  "views": {
+    "networks": "siete",
+    "channels": "kanály",
+    "radar": "radar",
+    "status": "stav",
+    "message": "správa",
+    "now": "teraz",
+    "forecast": "predpoveď",
+    "week": "týždeň",
+    "oracle": "veštec"
+  },
+  "preview": {
+    "views": "Obrazovky",
+    "viewChoice": "{{n}} {{view}}",
+    "scannerScreen": "Simulovaný displej skenera",
+    "scannerButton": "Tlačidlo: klik ďalšia obrazovka, dvojklik hľadať, podržanie automatické hľadanie",
+    "join": "{{command}} (príklad)",
+    "autoOn": "automatické hľadanie zapnuté · každých 10 s",
+    "autoOff": "automatické hľadanie vypnuté",
+    "scannerCaption": "Siete a adresy sú vymyslené, nie tvoje. Klik = ďalšia obrazovka, dvojklik = hľadať hneď, podržanie 0,6 s = automatické hľadanie zapnúť/vypnúť. „{{join}}“ ukáže, ako vyzerá pripojenie. Tvoja doska ukáže skutočné siete v okolí."
+  },
+  "phone": {
+    "page": "Simulovaná stránka v telefóne",
+    "screen": "Simulovaný displej dosky",
+    "caption": "Farbu LED ukazuje aj doska vľavo na tejto stránke. Tvoja skutočná doska to všetko robí cez Wi-Fi."
+  },
+  "weather": {
+    "screen": "Simulovaná obrazovka počasia a veštca, vymyslené údaje",
+    "button": "Tlačidlo: klik ďalšia obrazovka, dvojklik obnoviť alebo nové haiku",
+    "umbrella": "otázka: dáždnik? (príklad)",
+    "caption": "Mesto, počasie aj odpovede veštca sú vymyslené. Klik = ďalšia obrazovka, dvojklik = obnoviť (pri veštcovi nové haiku). Tvoja doska ukáže tvoje mesto a skutočné odpovede vybraného modelu."
+  },
+  "scan": {
+    "goal": "Rádio postupne navštívi každý kanál v pásme 2,4 GHz, spýta sa „kto je tu?“ (probe request) a počúva odpovede aj majáky, ktoré každý router vysiela asi 10-krát za sekundu. Celý prechod trvá 2 až 3 sekundy.",
+    "channels": "Kanály 1 až 13, práve prehľadávaný je zvýraznený",
+    "channel": "Kanál {{channel}}",
+    "channelClean": "Kanál {{channel}} · jeden z troch, ktoré sa neprekrývajú",
+    "heard_one": "zachytená {{count}} sieť: {{names}}",
+    "heard_few": "zachytené {{count}} siete: {{names}}",
+    "heard_many": "zachytených {{count}} sietí: {{names}}",
+    "heard_other": "zachytených {{count}} sietí: {{names}}",
+    "nothing": "nič nepočuť",
+    "hidden": "(skrytá)",
+    "example": "(vymyslené siete)",
+    "scale": "Stupnica sily signálu v dBm",
+    "scaleTitle": "Sila signálu (RSSI)",
+    "ticks": {
+      "excellent": "výborný",
+      "veryGood": "veľmi dobrý",
+      "good": "dobrý",
+      "weak": "slabý",
+      "barely": "takmer žiadny"
+    },
+    "caption": "dBm je logaritmická mierka: o 3 dB menej znamená polovičný výkon. −90 je miliónkrát slabšie ako −30."
+  },
+  "web": {
+    "drawing": "Schéma usporiadania",
+    "drawingAlt": "Telefón hovorí priamo s doskou. Aplikácia v Reacte hovorí so serverom Node a ten s doskou. Doska posiela živé zmeny späť cez WebSocket.",
+    "phone": "Telefón",
+    "phoneSub": "stránka bench.local",
+    "react": "Aplikácia React",
+    "reactSub": "prehliadač v počítači",
+    "node": "Server Node",
+    "nodeSub": "má ESP_TOKEN",
+    "adminWire": "REST + WebSocket (pre správu sa pridá token)",
+    "api": "Webové API dosky",
+    "rows": {
+      "status": "čo doska robí, posledné hľadanie",
+      "scan": "hľadať hneď",
+      "view": "obrazovka, automatické hľadanie, jas",
+      "led": "farba LED, text na displeji",
+      "wifi": "uložiť sieť (pri nastavovaní voľné, potom <adm>admin</adm>)",
+      "admin": "<adm>admin</adm>: zabudnúť, reštart, aktualizácia firmvéru",
+      "ws": "každú sekundu posiela stav, hľadania, stlačenia tlačidla, priebeh aktualizácie"
+    }
+  },
+  "remote": {
+    "drawing": "Schéma vzdialeného ovládania",
+    "drawingAlt": "Telefón sa cez HTTPS dostane na verejnú adresu tunela. Tvoj počítač aj doska sa k tunelu pripájajú smerom von, preto sa na routeri nič neotvára. Tunel odovzdá požiadavky telefónu aj spojenie dosky serveru Node v tvojom počítači.",
+    "home": "tvoj domov · router: nič otvorené, nič presmerované",
+    "phone": "Telefón · notebook",
+    "phoneSub": "odkiaľkoľvek",
+    "public": "Verejná adresa https",
+    "publicSub": "alebo tvoj hosting",
+    "mac": "Tvoj počítač",
+    "macSub": "má kľúč + token",
+    "boardOut": "pripája sa von: wss /device",
+    "boardToken": "prihlási sa tokenom",
+    "https": "HTTPS + kľúč",
+    "tunnel": "tunel (počítač ide von)",
+    "wss": "wss (doska ide von)",
+    "caption": "Hosting namiesto tunela? Server Node beží tam (VPS, Fly.io, Render…) za svojím HTTPS a doska sa pripája priamo naň, tunel aj počítač odpadnú. Rovnaký firmvér, rovnaké <code>relay wss://…</code>.",
+    "compare": "Porovnanie variantu 1 a variantu 2",
+    "lan": "Variant 1 · na tvojej Wi-Fi",
+    "remote": "Variant 2 · odkiaľkoľvek",
+    "rows": {
+      "who": {
+        "what": "Kto sa pripája",
+        "lan": "telefón → doska",
+        "remote": "doska → tvoj server (smerom von)"
+      },
+      "away": {
+        "what": "Funguje mimo domova",
+        "lan": "nie",
+        "remote": "áno, cez tunel"
+      },
+      "router": {
+        "what": "Záleží na nastavení routera",
+        "lan": "áno (izolácia Wi-Fi)",
+        "remote": "nie"
+      },
+      "signIn": {
+        "what": "Kto sa prihlasuje",
+        "lan": "nikto (domáca sieť)",
+        "remote": "ty: DASHBOARD_KEY · doska: svoj token"
+      },
+      "ota": {
+        "what": "Aktualizácia firmvéru",
+        "lan": "áno",
+        "remote": "zatiaľ cez variant 1"
+      }
+    }
+  },
+  "roadmap": {
+    "lessons": "Lekcie Wi-Fi",
+    "lesson": "Lekcia",
+    "capability": "Čo pribudne",
+    "needs": "Čo treba",
+    "rows": {
+      "W1": {
+        "title": "Nájdi a pripoj",
+        "capability": "obrazovky skenera, pripojenie k sieti, heslo uložené v čipe, samočinné opätovné pripojenie, stav s hodinami, IP a grafom signálu, bench.local",
+        "needs": "nič"
+      },
+      "W2": {
+        "title": "Ovládanie telefónom",
+        "capability": "REST API + WebSocket, stránka pre telefón na bench.local, nastavovacia sieť, aktualizácia firmvéru cez HTTP, prehľad React + Node v počítači",
+        "needs": "W1"
+      },
+      "W3": {
+        "title": "Internet a AI",
+        "capability": "HTTPS + JSON z internetu (počasie Open-Meteo), veštec: ľubovoľný model AI cez bránu LiteLLM, odpovede ako štruktúrovaný JSON",
+        "needs": "W1 a pre veštca brána LiteLLM a kľúč poskytovateľa"
+      },
+      "W4": {
+        "title": "Rádiové laboratórium (bonus)",
+        "capability": "vyťaženie kanálov podľa počtu paketov, správy medzi doskami cez ESP-NOW",
+        "needs": "druhé ESP32 pre ESP-NOW"
+      },
+      "W5": {
+        "title": "Denník hardvéru",
+        "capability": "zápisky a fotky tvojich stavieb posielané do API tohto repozitára",
+        "needs": "W3 a spustené API"
+      }
+    },
+    "caption": "Každá úloha má vlastný firmvér a príkaz (<code>wifi-lab-w1</code>, <code>wifi-lab-w2</code>, …). Spoločné časti sú v <code>kit/lib/wifi-kit</code>, takže každá úloha pridáva nové veci a nezačína odznova.",
+    "parts": "Súčiastky, ktoré otvoria viac možností",
+    "part": "Súčiastka",
+    "about": "Orientačne",
+    "adds": "Čo pridá",
+    "partRows": {
+      "bme280": {
+        "name": "BME280",
+        "about": "3–10 € · I2C, 4 vodiče",
+        "adds": "Teplota, vlhkosť, tlak (BME680 pridá kvalitu vzduchu): skutočné údaje pre prehľad v telefóne a denník hardvéru"
+      },
+      "esp32": {
+        "name": "Druhé ESP32",
+        "about": "3–8 € · ľubovoľné C3 alebo S3",
+        "adds": "ESP-NOW bez routera, bezdrôtový ovládač, jedna doska ako prístupový bod a druhá pripojená k nej"
+      },
+      "powerBank": {
+        "name": "Powerbanka",
+        "about": "asi už máš",
+        "adds": "Prenosný skener: prejdi byt a zmapuj signál miestnosť po miestnosti"
+      },
+      "encoder": {
+        "name": "Rotačný enkodér",
+        "about": "1–2 € · KY-040",
+        "adds": "Posúvanie a výber v ponukách: výber siete, nastavenia"
+      },
+      "ring": {
+        "name": "Krúžok WS2812",
+        "about": "2–5 € · 1 dátový vodič",
+        "adds": "Farebný ukazovateľ signálu, farby sa vyberajú v telefóne"
+      },
+      "ina219": {
+        "name": "INA219",
+        "about": "2–4 € · I2C",
+        "adds": "Meranie odberu Wi-Fi (špičky okolo 300 mA) a úspory v režimoch spánku"
+      },
+      "buzzer": {
+        "name": "Pasívny bzučiak",
+        "about": "1 €",
+        "adds": "Zvukové upozornenia: strata siete, prekročená hodnota"
+      }
+    }
+  },
+  "https": {
+    "legend": {
+      "msg": "správa (oranžová: aktuálny krok)",
+      "wait": "pracovná úloha čaká na sieť",
+      "loop": "loop() kreslí snímky ďalej"
+    },
+    "weather": {
+      "label": "Počasie · Open-Meteo",
+      "lanes": {
+        "loop": {
+          "sub": "kreslí na displej"
+        },
+        "worker": {
+          "name": "pracovná úloha",
+          "sub": "stará sa o sieť"
+        },
+        "server": {
+          "sub": "služba počasia"
+        }
+      },
+      "steps": {
+        "job": {
+          "title": "loop() odovzdá prácu",
+          "text": "Každých 15 minút (alebo po dvojkliku) vloží loop() do schránky pracovnej úlohy jednu požiadavku a hneď kreslí ďalej. Na sieť nikdy nečaká."
+        },
+        "connect": {
+          "title": "Nájsť server a pripojiť sa",
+          "text": "DNS premení meno na IP adresu a doska otvorí TCP spojenie na port 443, čo je port HTTPS."
+        },
+        "tls": {
+          "title": "TLS: je to naozaj Open-Meteo?",
+          "text": "Server pošle svoj certifikát. Doska overí, že vedie k jednému z koreňových certifikátov zabudovaných vo firmvéri a že je vydaný pre toto meno. Potom sa obe strany dohodnú na šifrovacích kľúčoch: odteraz nikto po ceste nemôže dáta čítať ani zmeniť."
+        },
+        "get": {
+          "title": "Vyžiadať predpoveď",
+          "text": "Jedna požiadavka GET so súradnicami a zoznamom hodnôt: teraz, najbližších 24 hodín, 7 dní."
+        },
+        "json": {
+          "title": "Odpoveď: JSON",
+          "text": "Asi 1,7 KB textu vo formáte JSON. Takmer tretinu tvoria časové značky, ktoré displej nikdy neukáže."
+        },
+        "filter": {
+          "title": "Nechať len to, čo sa kreslí",
+          "text": "Filter knižnice ArduinoJson funguje ako šablóna: polia, ktoré v ňom nie sú, sa pri čítaní preskočia a nezaberú pamäť."
+        },
+        "back": {
+          "title": "Vrátiť výsledok",
+          "text": "Pracovná úloha vloží do schránky malú štruktúru (pod mutexom, aby na ňu obe úlohy nesiahli naraz) a zvýši číslo verzie."
+        },
+        "draw": {
+          "title": "Ukáže ho ďalšia snímka",
+          "text": "loop() zbadá novú verziu, skopíruje štruktúru a ďalšia snímka nakreslí novú oblohu. Počítadlo snímok vľavo sa celý čas nezastavilo."
+        }
+      }
+    },
+    "oracle": {
+      "label": "Veštec · LiteLLM",
+      "lanes": {
+        "loop": {
+          "sub": "kreslí na displej"
+        },
+        "worker": {
+          "name": "pracovná úloha",
+          "sub": "stará sa o sieť"
+        },
+        "gateway": {
+          "sub": "brána v tvojom počítači"
+        },
+        "provider": {
+          "name": "poskytovateľ AI",
+          "sub": "ľubovoľný"
+        }
+      },
+      "steps": {
+        "job": {
+          "title": "loop() opíše túto chvíľu",
+          "text": "loop() zapíše, čo doska vie, ako krátky JSON a odovzdá ho pracovnej úlohe s adresou brány, jej kľúčom a menom modelu."
+        },
+        "request": {
+          "title": "Jedna štandardná požiadavka",
+          "text": "Doska posiela vždy rovnakú požiadavku v štýle OpenAI, nech je za ňou akýkoľvek model. Ponúkne jedinú funkciu, show_on_bench, a prinúti model zavolať ju."
+        },
+        "route": {
+          "title": "LiteLLM vyberie skutočný model",
+          "text": "config.yaml priradí menu, ktoré doska žiada, poskytovateľa a model a z .env pridá jeho kľúč. Zmeň priradenie a doska použije iný model bez nového nahrávania."
+        },
+        "translate": {
+          "title": "Preklad pre poskytovateľa",
+          "text": "LiteLLM prepíše požiadavku do formátu poskytovateľa (pri Anthropic je to Messages API s vynúteným nástrojom) a pošle ju cez HTTPS."
+        },
+        "writing": {
+          "title": "Model píše",
+          "text": "Pár sekúnd. Pracovná úloha čaká na sieť, loop() nie: počítadlo snímok beží ďalej a displej sa stále animuje."
+        },
+        "call": {
+          "title": "Odpoveď v dohodnutom tvare",
+          "text": "Keďže funkcia bola vynútená, odpoveď nie je voľný text, ale volanie show_on_bench s argumentmi v JSON."
+        },
+        "standard": {
+          "title": "Späť do štandardného formátu",
+          "text": "LiteLLM prevedie odpoveď späť do formátu OpenAI, takže doska spracúva pre všetkých poskytovateľov rovnaký tvar. Príde aj počet tokenov."
+        },
+        "parse": {
+          "title": "JSON v JSON-e",
+          "text": "Argumenty prídu ako reťazec JSON vnútri odpovede JSON, preto ich doska spracuje dvakrát. Potom text zjednoduší na čisté ASCII (písma displeja nemajú é ani —) a z #5fa8ff spraví červenú, zelenú a modrú."
+        },
+        "show": {
+          "title": "Displej a LED",
+          "text": "loop() prevezme odpoveď: nadpis vo svojej farbe, riadky sa vypisujú po písmenách, svieti LED, pod tým je čas a počet tokenov."
+        }
+      }
+    }
+  }
+}

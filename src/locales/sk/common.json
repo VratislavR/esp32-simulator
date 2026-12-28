@@ -1,0 +1,251 @@
+{
+  "app": {
+    "title": "Laboratórium ESP32-S3",
+    "description": "Nauč sa ESP32-S3 prakticky: úlohy, ktoré zapojíš a nahráš, živé simulátory, 3D doska a zapojenie pinov, firmvér vysvetlený riadok po riadku a zrozumiteľný datasheet.",
+    "loading": "Načítavam laboratórium…",
+    "loadingSettings": "Načítavam nastavenia…"
+  },
+  "language": {
+    "label": "Jazyk",
+    "auto": "Automaticky",
+    "autoHint": "Podľa prehliadača: {{name}}",
+    "button": "Jazyk: {{name}}. Zmeniť jazyk"
+  },
+  "layout": {
+    "skip": "Prejsť na obsah",
+    "loading": "Načítavam",
+    "brand": "ESP32-S3 <part>laboratórium</part>",
+    "sections": "Sekcie",
+    "nav": {
+      "labs": "Úlohy",
+      "chip": "Datasheet",
+      "settings": "Nastavenia"
+    },
+    "footnote": "Rozloženie pinov je podľa dosky Espressif DevKitC-1 v1.0. Klony sú takmer rovnaké, ale vždy platí to, čo je vytlačené na tvojej doske. Splnené kroky sa ukladajú len v tomto prehliadači.",
+    "partsLink": "Knižnica súčiastok",
+    "new": "Nové"
+  },
+  "titles": {
+    "home": "Laboratórium ESP32-S3 · Praktické úlohy, simulátory a piny",
+    "lesson": "{{id}} · {{title}} · Laboratórium ESP32-S3",
+    "code": "Kód {{id}} · {{title}} · Laboratórium ESP32-S3",
+    "parts": "Knižnica súčiastok · Laboratórium ESP32-S3",
+    "settings": "Nastavenia · Laboratórium ESP32-S3",
+    "chip": "{{page}} · Datasheet · Laboratórium ESP32-S3"
+  },
+  "routeError": {
+    "code": "Chyba",
+    "notFound": "Na tomto pine nič nie je.",
+    "failed": "Táto stránka prestala fungovať.",
+    "unknown": "Niečo sa pokazilo.",
+    "back": "Späť k lekcii",
+    "reasons": {
+      "noPage": "Taká stránka neexistuje",
+      "noTheme": "Téma „{{id}}“ neexistuje",
+      "noLesson": "Lekcia „{{id}}“ neexistuje",
+      "plannedLesson": "Lekcia {{id}} je len naplánovaná, ešte nie je napísaná",
+      "noBlock": "Blok „{{id}}“ neexistuje"
+    }
+  },
+  "codeRoute": {
+    "none": "V tejto lekcii si pripravíš nástroje, program pre dosku v nej ešte nie je. Prvý kód nájdeš v lekcii 01."
+  },
+  "tracks": {
+    "intro": {
+      "title": "Úvod",
+      "blurb": "Nástroje, prvý program, prvý obvod"
+    },
+    "display": {
+      "title": "Displej a vstupy",
+      "blurb": "1,9″ displej a tlačidlá"
+    },
+    "wifi": {
+      "title": "Wi-Fi",
+      "blurb": "Hľadanie sietí, pripojenie, webové stránky, aktualizácia vzduchom"
+    },
+    "rfid": {
+      "title": "RFID a NFC",
+      "blurb": "Karty, prívesky a pole 13,56 MHz"
+    },
+    "sensors": {
+      "title": "Senzory",
+      "blurb": "Teplota, vzduch a pohyb cez I2C"
+    },
+    "ble": {
+      "title": "Bluetooth LE",
+      "blurb": "Počúvanie, párovanie, ovládanie: telefóny, klávesnice, hudba"
+    },
+    "sound": {
+      "title": "Zvuk",
+      "blurb": "Počúvanie, meranie, tlesknutie, nahrávanie, výška tónu, prehrávanie"
+    }
+  },
+  "states": {
+    "legend": "Čo znamenajú značky",
+    "done": {
+      "label": "máš hotové",
+      "hint": "všetky kroky sú odškrtnuté"
+    },
+    "works": {
+      "label": "beží na doske",
+      "hint": "overené na skutočnej doske"
+    },
+    "built": {
+      "label": "zostavené, nenahrané",
+      "hint": "firmvér sa skompiluje, vyskúšaj ho na svojej doske"
+    },
+    "planned": {
+      "label": "plánované",
+      "hint": "je v pláne, ešte nie je napísané"
+    }
+  },
+  "stepper": {
+    "label": "Lekcie v tejto téme",
+    "state": ", {{state}}"
+  },
+  "trackNav": {
+    "label": "Témy",
+    "soon": "čoskoro",
+    "count": "{{working}}/{{total}}",
+    "plannedTitle": "{{title}}: {{blurb}} (plánované)",
+    "working": "{{title}}: funguje {{working}} z {{total}}",
+    "loading": "{{title}}: načítavam"
+  },
+  "theme": {
+    "label": "Farebný motív",
+    "system": "Automaticky",
+    "light": "Svetlý",
+    "dark": "Tmavý"
+  },
+  "board": {
+    "label": "Piny na doske",
+    "legend": {
+      "label": "Legenda",
+      "used": "používa táto lekcia",
+      "safe": "bezpečný GPIO",
+      "avoid": "radšej nepoužívať",
+      "power": "napájanie",
+      "ground": "zem",
+      "button": "vstup z tlačidla",
+      "rfid": "RC522"
+    },
+    "between": {
+      "title": "Medzi lekciami",
+      "close": "<code>Ctrl+C</code> zatvorí len monitor v počítači. Doska beží ďalej.",
+      "unplug": "Odpoj USB: až to zastaví program aj displej",
+      "rewire": "Prepájaj len bez napájania",
+      "check": "Skontroluj, že VCC ide na 3V3 a žiadny vodič nie je voľný",
+      "flash": "Pripoj dosku a nahraj ďalšiu lekciu",
+      "warning": "Nikdy neodpájaj dosku počas <code>Writing at 0x…</code>. Mení sa pin z výstupu na vstup? Najprv nahraj program, potom zapájaj."
+    },
+    "pinout": {
+      "title": "Piny dosky ESP32-S3 DevKitC",
+      "use": "{{role}} na {{pin}}",
+      "uses": "Táto lekcia používa: {{uses}}.",
+      "none": "Táto lekcia nepoužíva žiadne piny na lištách."
+    }
+  },
+  "ui": {
+    "backToTop": "Späť hore",
+    "copy": {
+      "label": "Kopírovať príkaz: {{command}}",
+      "idle": "Kopírovať",
+      "copied": "Skopírované",
+      "selected": "Označené"
+    },
+    "errorBoundary": {
+      "message": "<b>{{name}}</b> prestalo fungovať: {{message}}",
+      "retry": "Skúsiť znova"
+    },
+    "terminal": {
+      "label": "Simulovaný sériový monitor",
+      "placeholder": "napíš príkaz a stlač Enter",
+      "command": "Príkaz"
+    },
+    "stage": {
+      "toolbar": "Otáčanie a priblíženie 3D pohľadu",
+      "turnLeft": "Otočiť doľava",
+      "turnRight": "Otočiť doprava",
+      "zoomOut": "Oddialiť",
+      "zoomIn": "Priblížiť",
+      "recenter": "Späť na začiatočný pohľad",
+      "hint": "otáčaj ťahaním · približuj dvoma prstami",
+      "loading": "Načítavam 3D pohľad…",
+      "failed": "3D pohľad sa v tomto prehliadači nespustil (potrebuje WebGL). {{fallback}}"
+    },
+    "sequence": {
+      "flow": "Ktorý priebeh",
+      "playback": "Prehrávanie",
+      "back": "◀ Späť",
+      "play": "▶ Spustiť",
+      "pause": "❚❚ Pozastaviť",
+      "next": "Ďalej ▶",
+      "frame": "snímka {{frame}}",
+      "label_one": "Sekvenčný diagram: {{lanes}}. {{count}} krok, text pod ním vysvetľuje ten aktuálny.",
+      "label_few": "Sekvenčný diagram: {{lanes}}. {{count}} kroky, text pod ním vysvetľuje ten aktuálny.",
+      "label_many": "Sekvenčný diagram: {{lanes}}. {{count}} krokov, text pod ním vysvetľuje ten aktuálny.",
+      "label_other": "Sekvenčný diagram: {{lanes}}. {{count}} krokov, text pod ním vysvetľuje ten aktuálny.",
+      "step": {
+        "self": "Krok {{step}} z {{total}} · {{from}}",
+        "call": "Krok {{step}} z {{total}} · {{from}} → {{to}}",
+        "selfTimed": "Krok {{step}} z {{total}} · {{from}} · približne {{duration}}",
+        "callTimed": "Krok {{step}} z {{total}} · {{from}} → {{to}} · približne {{duration}}"
+      }
+    }
+  },
+  "charts": {
+    "showTable": "Zobraziť ako tabuľku",
+    "hideTable": "Skryť tabuľku",
+    "item": "Položka",
+    "value": "Hodnota",
+    "valueIn": "Hodnota ({{unit}})",
+    "min": "Min.",
+    "typical": "Typicky",
+    "max": "Max.",
+    "start": "Začiatok",
+    "end": "Koniec",
+    "size": "Veľkosť",
+    "region": "Oblasť",
+    "from": "Od",
+    "to": "Do",
+    "via": "Cez",
+    "state": "Stav",
+    "count": "Počet",
+    "keeps": "Ostáva zapnuté",
+    "gain": "×{{ratio}} menej",
+    "none": "Zatiaľ nepoužité",
+    "highlight": "Zvýraznené",
+    "warn": "Pozor",
+    "yes": "Áno",
+    "outOf": "{{value}} z {{max}}"
+  },
+  "offline": {
+    "ready": "Laboratórium je uložené v tomto zariadení a funguje už aj bez internetu.",
+    "offline": "Si bez internetu. Všetky lekcie fungujú ďalej, len obrázky z datasheetu, ktoré ešte neboli otvorené, potrebujú pripojenie.",
+    "update": "Je pripravená nová verzia laboratória.",
+    "reload": "Obnoviť",
+    "later": "Neskôr",
+    "dismiss": "OK"
+  },
+  "about": {
+    "button": "O projekte",
+    "open": "O tomto projekte",
+    "title": "O projekte",
+    "close": "Zavrieť",
+    "tagline": "Čo to je a čo to nie je.",
+    "intro": "Voľný a otvorený sprievodca čipom <b>ESP32-S3</b>: praktické úlohy, ktoré zapojíš a nahráš na skutočnú dosku DevKitC-1, simulátory na vyskúšanie bez dosky, 3D doska a piny, firmvér vysvetlený riadok po riadku a zrozumiteľný datasheet čipu.",
+    "disclaimer": "Toto je neoficiálny nezávislý projekt, ktorý nie je spojený s firmou Espressif ani ňou schválený. Zapojenia, piny a čísla sú skontrolované, ale bez záruky: vždy platí to, čo je vytlačené na tvojej doske, a dokumenty firmy Espressif.",
+    "feedback": "Je tu chyba alebo ti chýba úloha? Najrýchlejšie je <issues>napísať to na GitHube</issues>.",
+    "madeBy": "Autor pôvodného projektu esp-labs-web: <b>Abderrahmen Gharsallah (Abdu)</b>. Slovenská verzia: Vratislav Režo.",
+    "thanks": "Na GitHube pomohli:",
+    "allContributors": "Všetci, ktorí prispeli",
+    "connect": "Kontakt na autora pôvodného projektu:",
+    "links": {
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "x": "X",
+      "coffee": "Kúpiť autorovi kávu"
+    },
+    "newTab": "(otvorí sa v novej karte)"
+  }
+}

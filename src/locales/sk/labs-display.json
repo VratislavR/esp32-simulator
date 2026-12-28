@@ -1,0 +1,217 @@
+{
+  "press": {
+    "label": "STLAČ",
+    "aria": "Stlačiť nakreslené tlačidlo"
+  },
+  "preview": {
+    "aria": "Simulovaný displej 320 × 170: kontrola farieb, potom pohyblivá sínusovka",
+    "captions": {
+      "check": "Krok 1: kontrola farieb (2,5 s). Zľava doprava má byť červená, zelená, modrá.",
+      "scope": "Krok 2: osciloskop. Skutočný displej ho kreslí rýchlosťou 22 snímok za sekundu."
+    }
+  },
+  "wiring": {
+    "prev": "◀ Späť",
+    "play": "Spustiť",
+    "pause": "Pozastaviť",
+    "next": "Ďalej ▶",
+    "showAll": "Zobraziť všetko",
+    "signals": "Signály",
+    "count_one": "{{step}} / {{count}} vodič",
+    "count_few": "{{step}} / {{count}} vodiče",
+    "count_many": "{{step}} / {{count}} vodičov",
+    "count_other": "{{step}} / {{count}} vodičov",
+    "aria": "Schéma zapojenia: 8 vodičov z displeja na ľavú lištu ESP32",
+    "displayModule": "MODUL DISPLEJA 1,9″",
+    "leftHeader": "ESP32-S3 · ĽAVÁ LIŠTA",
+    "start": {
+      "title": "Najprv odpoj USB",
+      "text": "Potom stlač Spustiť, alebo pridávaj vodiče po jednom tlačidlom Ďalej."
+    },
+    "done": {
+      "title_one": "{{count}} vodič je zapojený",
+      "title_few": "Všetky {{count}} vodiče sú zapojené",
+      "title_many": "Všetkých {{count}} vodičov je zapojených",
+      "title_other": "Všetkých {{count}} vodičov je zapojených",
+      "text": "Ešte raz skontroluj, že VCC je na 3V3. Tlačidlo Signály ukáže, čo ide po ktorom vodiči."
+    },
+    "wire": "Vodič {{step}}: displej {{disp}} → {{esp}}"
+  },
+  "wires": {
+    "GND": "Najprv zem. Obe dosky potrebujú rovnaký vzťažný bod 0 V, inak žiadny signál nedáva zmysel.",
+    "VCC": "Napájanie displeja. Použi 3V3, nie 5V: piny ESP32 pracujú s 3,3 V.",
+    "SCL": "Hodiny SPI. ESP na tomto vodiči tikne raz za každý bit, 40 miliónov ráz za sekundu.",
+    "SDA": "Dáta SPI (MOSI). Samotné bity: displej prečíta jeden pri každom tiku hodín.",
+    "RES": "Reset. Pri štarte sa raz stiahne na nízku úroveň a reštartuje radič displeja.",
+    "DC": "Dáta/príkaz. Nízka úroveň znamená, že bajt je príkaz, vysoká, že sú to obrazové dáta.",
+    "CS": "Výber čipu. Nízka úroveň znamená „hovorím s tebou“. Vďaka tomu môže na jednej zbernici SPI byť viac zariadení.",
+    "BLK": "Podsvietenie. Vysoká úroveň ho zapne. Bez neho vyzerá displej mŕtvy, aj keď kreslí."
+  },
+  "analyzer": {
+    "aria": "Logický analyzátor: jeden prenos cez SPI",
+    "data": "dáta",
+    "cmd": "príkaz",
+    "bitCommand": "CS nízka · DC nízka · bit {{bit}} =",
+    "bitData": "CS nízka · DC vysoká · bit {{bit}} =",
+    "notes": {
+      "command": "príkaz: „zapisuj do pamäte displeja“",
+      "high": "obrazové dáta, horný bajt",
+      "low": "obrazové dáta, dolný bajt → 0xF800 = jeden červený bod"
+    },
+    "csHigh": "CS vysoká:",
+    "ignored": "displej si zbernicu nevšíma",
+    "still": "SCL stojí, nič sa neposiela",
+    "csLow": "CS nízka:",
+    "listening": "displej počúva",
+    "switching": "DC prepína medzi príkazom a dátami"
+  },
+  "full": {
+    "show": "Zobraziť",
+    "modes": {
+      "both": "Oboje",
+      "screen": "Displej · 8 vodičov",
+      "button": "Tlačidlo · 2 vodiče"
+    },
+    "captions": {
+      "both": {
+        "title": "10 vodičov na jednej lište",
+        "text": "8 ide do displeja (výstup), 2 do tlačidla (vstup). Obe potrebujú GND, stačí ktorýkoľvek pin GND. Pin 5 je hneď vedľa pinu 4, pozri na popis."
+      },
+      "screen": {
+        "title": "Displej: výstup po 8 vodičoch",
+        "text": "Napájanie (VCC, GND), zbernica SPI (SCL, SDA) a riadiace signály (CS, DC, RES, BLK). Dáta idú z ESP32 do displeja, milióny bitov za sekundu."
+      },
+      "button": {
+        "title": "Tlačidlo: vstup po 2 vodičoch",
+        "text": "GPIO 5 a GND. Napájanie netreba: vnútorný pull-up drží GPIO 5 na úrovni HIGH a stlačenie ho spojí s GND (LOW). Stlač tlačidlo a sleduj, ako signál prichádza."
+      }
+    },
+    "aria": "Ľavá lišta ESP32 s displejom na 8 pinoch a tlačidlom na GPIO 5 a GND",
+    "screen": "DISPLEJ",
+    "output": "výstup",
+    "display": "DISPLEJ 1,9″ · VÝSTUP",
+    "button": "TLAČIDLO · VSTUP",
+    "out": "VÝSTUP → ESP32 hovorí s displejom",
+    "in": "VSTUP ← ESP32 počúva tlačidlo",
+    "gnd": "GND displeja aj tlačidla: ktorýkoľvek pin GND",
+    "pinLow": "GPIO 5 = LOW (stlačené)",
+    "pinHigh": "GPIO 5 = HIGH"
+  },
+  "button": {
+    "aria": "Vnútro tlačidla so 4 nožičkami a jeho zapojenie na nepájivom poli na GPIO 5 a GND",
+    "inside": "VNÚTRO TLAČIDLA (POHĽAD ZHORA)",
+    "joined": "A–C a B–D sú spojené stále.",
+    "pressing": "Stlačenie spojí obe strany.",
+    "breadboard": "NA NEPÁJIVOM POLI",
+    "gap": "stredná medzera",
+    "toPin": "na pin 5 ESP32",
+    "toGnd": "na GND ESP32",
+    "diagonal": "použi protiľahlé nožičky",
+    "orientation1": "A a D: funguje",
+    "orientation2": "pri každom natočení",
+    "readsLow": "GPIO 5 číta LOW (0 V)",
+    "readsHigh": "GPIO 5 číta HIGH (3,3 V)",
+    "pressed": {
+      "title": "Stlačené: GPIO 5 je spojený s GND",
+      "text": "Pin je stiahnutý na 0 V, preto číta LOW. Cez vnútorný pull-up tečie len nepatrný prúd."
+    },
+    "released": {
+      "title": "Uvoľnené: pull-up drží pin na HIGH",
+      "text": "Rezistor v čipe spája GPIO 5 s 3,3 V, preto rozpojené tlačidlo číta HIGH. Stlač a podrž tlačidlo hore."
+    },
+    "scopeAria": "Signál na GPIO 5: surový so zákmitmi a ošetrený",
+    "canvas": {
+      "raw": "SUROVÝ PIN",
+      "debounced": "BEZ ZÁKMITOV",
+      "window": "posledných 1,2 s",
+      "zoom": "DETAIL: prvých 7 ms stlačenia",
+      "spike": "každá špička = jeden zákmit",
+      "capture": "stlač a zachyť"
+    },
+    "scope": {
+      "press": "Stlač tlačidlo hore.",
+      "traces": "Žltá čiara je skutočný priebeh na pine, zelená je to, čomu program verí.",
+      "try": "Skús klik, dvojklik a dlhé stlačenie.",
+      "gesture": "gesto:",
+      "debounce": "program čaká {{ms}} ms pokoja, kým zmene uverí"
+    },
+    "gestures": {
+      "click_one": "Klik → ďalšia scéna ({{count}} zákmit odfiltrovaný)",
+      "click_few": "Klik → ďalšia scéna ({{count}} zákmity odfiltrované)",
+      "click_many": "Klik → ďalšia scéna ({{count}} zákmitov odfiltrovaných)",
+      "click_other": "Klik → ďalšia scéna ({{count}} zákmitov odfiltrovaných)",
+      "double": "Dvojklik → predchádzajúca scéna",
+      "long": "Dlhé stlačenie → automatické striedanie"
+    }
+  },
+  "compare": {
+    "aria": "Displej a tlačidlo",
+    "aspect": "Hľadisko",
+    "output": "VÝSTUP",
+    "input": "VSTUP",
+    "screen": "Displej",
+    "button": "Tlačidlo",
+    "rows": {
+      "direction": {
+        "label": "Smer",
+        "screen": "<b>Výstup.</b> ESP32 posiela, displej len počúva.",
+        "button": "<b>Vstup.</b> ESP32 počúva, tlačidlo len hlási."
+      },
+      "wires": {
+        "label": "Vodiče",
+        "screen": "8: VCC + GND na napájanie, SCL + SDA na dáta, CS, DC, RES, BLK na riadenie",
+        "button": "2: GPIO 5 a GND"
+      },
+      "power": {
+        "label": "Napájanie",
+        "screen": "Aby svietil, potrebuje z dosky 3V3",
+        "button": "Žiadne. Tlačidlo je len spínač"
+      },
+      "signal": {
+        "label": "Signál",
+        "screen": "Zbernica SPI: hodiny (SCL) a dáta (SDA), 40 miliónov bitov za sekundu",
+        "button": "Jedna úroveň: HIGH (hore) alebo LOW (stlačené), niekoľko zmien za sekundu"
+      },
+      "pins": {
+        "label": "Ktoré piny",
+        "screen": "SCL/SDA na rýchlych pinoch SPI 12/11, ostatné 4 na ľubovoľnom bezpečnom GPIO",
+        "button": "Ľubovoľný bezpečný GPIO. My sme zvolili 5"
+      },
+      "helper": {
+        "label": "Pomocník v čipe",
+        "screen": "Bity za nás posiela periféria SPI",
+        "button": "Vnútorný pull-up rezistor drží pin na HIGH, kým nestlačíš"
+      },
+      "code": {
+        "label": "Kód"
+      },
+      "wrong": {
+        "label": "Keď to nejde",
+        "screen": "Čierny alebo biely displej: skontroluj VCC, BLK, RES",
+        "button": "Stále alebo nikdy stlačené: použi protiľahlé nožičky"
+      }
+    }
+  },
+  "showcase": {
+    "scenes": {
+      "torus": "3D torus",
+      "plasma": "Plazma",
+      "fireworks": "Ohňostroj",
+      "dashboard": "Živý prehľad"
+    },
+    "choice": "{{n}} {{name}}",
+    "scenesLabel": "Scény",
+    "aria": "Simulovaný displej, scéna {{n}}: {{name}}",
+    "autoOn": "striedanie zapnuté · 12 s na scénu",
+    "autoOff": "striedanie vypnuté",
+    "terminal": "$ uv run pio device monitor   (očakávaný výstup)",
+    "boot": {
+      "aria": "Tlačidlo BOOT: klik na ďalšiu scénu, podržanie prepne striedanie",
+      "caption": "Klikni na BOOT pre ďalšiu scénu, podržaním 0,6 s prepneš automatické striedanie, rovnako ako skutočným tlačidlom. Čísla v prehľade sú tu vymyslené, tvoja doska ukáže svoju skutočnú teplotu, pamäť a časy snímok."
+    },
+    "button": {
+      "aria": "Tlačidlo: klik na ďalšiu scénu, dvojklik na predchádzajúcu, podržanie prepne striedanie",
+      "caption": "Klik na BUTTON je ďalšia scéna, dvojklik predchádzajúca, podržanie 0,6 s prepne automatické striedanie, rovnako ako tvoje tlačidlo. Čísla v prehľade sú tu vymyslené, tvoja doska ukáže svoju skutočnú teplotu, pamäť a časy snímok."
+    }
+  }
+}

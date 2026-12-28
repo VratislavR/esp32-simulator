@@ -1,0 +1,118 @@
+{
+  "hero": {
+    "kicker": "ESP32-S3 · N16R8 · laboratórium",
+    "title": "ESP32 <part>Lab</part>",
+    "motto": {
+      "wire": "Zapoj",
+      "flash": "Nahraj",
+      "watch": "Sleduj",
+      "read": "Čítaj kód"
+    }
+  },
+  "hud": {
+    "title": "Funkčné úlohy",
+    "strip": "Všetky úlohy podľa tém",
+    "works": "na doske",
+    "done": "máš hotové",
+    "built": "na vyskúšanie"
+  },
+  "continue": {
+    "resumed": "Pokračuj, kde sa naposledy skončilo",
+    "start": "Začni tu",
+    "continue": "Pokračovať v úlohe",
+    "open": "Otvoriť úlohu",
+    "code": "Čítať jej kód"
+  },
+  "kit": {
+    "title": "Čo máš na stole?",
+    "intro": "Označ súčiastky, ktoré máš, alebo ich vyhľadaj. Rozsvietia sa úlohy, ktoré môžeš zostaviť, a pri tých, kde chýba jediná súčiastka, uvidíš, čo doplniť.",
+    "basics": "Pre každú úlohu: doska a dátový kábel USB-C",
+    "search": {
+      "label": "Hľadať súčiastky",
+      "placeholder": "Hľadaj: displej, RC522, mikrofón…",
+      "none": "Výrazu „{{query}}“ nezodpovedá žiadna súčiastka."
+    },
+    "all": "Mám všetky",
+    "clear": "Vymazať",
+    "parts": "Súčiastky, ktoré možno máš",
+    "usedIn_one": "v {{count}} úlohe",
+    "usedIn_few": "v {{count}} úlohách",
+    "usedIn_many": "v {{count}} úlohách",
+    "usedIn_other": "v {{count}} úlohách",
+    "readout": "<b>{{ready}}</b><small>/{{total}}</small><span>úloh môžeš zostaviť hneď</span>",
+    "ready_one": "Môžeš zostaviť: {{count}} úloha",
+    "ready_few": "Môžeš zostaviť: {{count}} úlohy",
+    "ready_many": "Môžeš zostaviť: {{count}} úloh",
+    "ready_other": "Môžeš zostaviť: {{count}} úloh",
+    "near_one": "Chýba jedna súčiastka: {{count}} úloha",
+    "near_few": "Chýba jedna súčiastka: {{count}} úlohy",
+    "near_many": "Chýba jedna súčiastka: {{count}} úloh",
+    "near_other": "Chýba jedna súčiastka: {{count}} úloh",
+    "fewer": "Zobraziť menej",
+    "add": "pridaj {{part}}",
+    "far_one": "{{count}} ďalšia úloha potrebuje dve alebo viac súčiastok.",
+    "far_few": "{{count}} ďalšie úlohy potrebujú dve alebo viac súčiastok.",
+    "far_many": "{{count}} ďalších úloh potrebuje dve alebo viac súčiastok.",
+    "far_other": "{{count}} ďalších úloh potrebuje dve alebo viac súčiastok.",
+    "items": {
+      "led": "LED + rezistor 220–330 Ω",
+      "tft": "1,9″ displej ST7789",
+      "button": "Tlačidlo",
+      "rc522": "Čítačka kariet RC522",
+      "tags": "Karta a prívesok MIFARE",
+      "wifi": "Sieť Wi-Fi 2,4 GHz",
+      "phone": "Telefón (Bluetooth)",
+      "ky037": "Analógový mikrofón KY-037",
+      "inmp441": "Mikrofón I²S INMP441",
+      "amp": "Zosilňovač MAX98357A + reproduktor",
+      "keyboard": "Bluetooth klávesnica alebo myš"
+    }
+  },
+  "board": {
+    "title": "Spoznaj dosku",
+    "intro": "Šesť častí, ktoré budeš používať v každej ďalšej úlohe. Dosku otáčaj ťahaním. Vyber časť, rozsvieti sa a ukáže úlohy, ktoré ju používajú.",
+    "model": "3D model dosky ESP32-S3 DevKitC-1: modul s anténou, dva porty USB-C, tlačidlá BOOT a RST, RGB LED a dva rady pinov. Otáčaj ju ťahaním.",
+    "fallback": "Každá časť je opísaná v kartách.",
+    "usedIn": "Používa sa v ",
+    "more_one": "+{{count}} úloha",
+    "more_few": "+{{count}} úlohy",
+    "more_many": "+{{count}} úloh",
+    "more_other": "+{{count}} úloh",
+    "parts": {
+      "usb": {
+        "title": "Porty USB-C",
+        "text": "Cez COM nahráš program a ide cezeň sériový monitor. USB je vlastný port čipu S3."
+      },
+      "buttons": {
+        "title": "BOOT a RST",
+        "text": "RST reštartuje program. BOOT je GPIO 0: keď doska beží, je to voľné tlačidlo."
+      },
+      "rgb": {
+        "title": "RGB LED",
+        "text": "Jedna WS2812 na GPIO 48: 16 miliónov farieb cez jediný dátový pin."
+      },
+      "module": {
+        "title": "Modul ESP32-S3",
+        "text": "Dve jadrá s 240 MHz, 16 MB flash a 8 MB PSRAM pod kovovým krytom."
+      },
+      "antenna": {
+        "title": "Anténa na plošnom spoji",
+        "text": "Z tohto medeného meandra vychádza Wi-Fi 4 a Bluetooth 5. Drž ho ďalej od kovu."
+      },
+      "headers": {
+        "title": "Lišty s pinmi",
+        "text": "44 pinov: 3V3, 5V, GND a GPIO, na ktoré pripájaš displeje, čítačky a mikrofóny."
+      }
+    },
+    "goInside": "Pozrieť sa dovnútra čipu"
+  },
+  "map": {
+    "title": "Všetky úlohy"
+  },
+  "track": {
+    "planned": "plánované",
+    "working": "<b>{{working}}</b>/{{total}}<span> funguje</span>",
+    "state": ", {{state}}",
+    "loading": "Načítavam…"
+  }
+}

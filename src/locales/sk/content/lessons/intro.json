@@ -1,0 +1,89 @@
+{
+  "00": {
+    "title": "Príprava",
+    "heading": "Pripoj dosku a nájdi ju",
+    "goal": "Rozbehni nástroje, aby sa dohovorili s čipom: dátový kábel, správny port USB a názov sériového portu v počítači.",
+    "learn": [
+      "dátový a nabíjací kábel USB-C",
+      "port COM a natívne USB",
+      "sériové porty",
+      "režim nahrávania"
+    ],
+    "steps": [
+      "Zapoj <b>dátový</b> kábel USB-C do portu s označením <code>COM</code> (alebo <code>UART</code>).",
+      "Skontroluj, že svieti červená LED napájania.",
+      "Spusti príkaz vyššie. Na Macu má pribudnúť <code>/dev/cu.usbmodem…</code> alebo <code>/dev/cu.wchusbserial…</code>, vo Windows port COM v Správcovi zariadení.",
+      "Zapíš si názov portu a či má tvoja doska jeden alebo dva porty USB."
+    ],
+    "note": "Nahrávanie hlási „Failed to connect“? Podrž BOOT, ťukni na RST, pusti BOOT a nahraj znova."
+  },
+  "01": {
+    "title": "Ahoj",
+    "heading": "Zoznám sa s doskou",
+    "goal": "Nahraj svoj prvý program. Vypíše údaje o čipe a RGB LED na doske prejde všetkými farbami dúhy.",
+    "learn": [
+      "setup() a loop()",
+      "výpis cez Serial",
+      "millis()",
+      "RGB LED WS2812"
+    ],
+    "pins": {
+      "0": {
+        "role": "RGB"
+      }
+    },
+    "steps": [
+      "Nič netreba zapájať. Kábel nechaj v porte <code>COM</code>.",
+      "Spusti príkaz. Počkaj na <code>Hard resetting via RTS pin…</code>.",
+      "Prečítaj si údaje o čipe: flash má mať <b>16 MB</b>, PSRAM asi <b>8 MB</b>.",
+      "Sleduj, ako RGB LED vedľa čipu mení farby.",
+      "Monitor ukončíš klávesmi <code>Ctrl+C</code>."
+    ],
+    "note": "LED nesvieti? Niektoré dosky ju majú na GPIO 38. Zmeň PIN_RGB v súbore kit/include/pins.h."
+  },
+  "02": {
+    "title": "Prvý obvod",
+    "heading": "LED na nepájivom poli",
+    "goal": "Postav prvý obvod a ovládaj ho písanými príkazmi. LED sa animuje ďalej, aj keď doska počúva.",
+    "learn": [
+      "rady nepájivého poľa",
+      "rezistory",
+      "jas cez PWM",
+      "stavové automaty"
+    ],
+    "pins": {
+      "0": {
+        "role": "LED +"
+      },
+      "1": {
+        "role": "LED −"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 4",
+          "rezistor 220–330 Ω",
+          "prvá nožička"
+        ],
+        [
+          "rezistor",
+          "dlhá nožička LED (+)",
+          "druhá nožička, rovnaký rad"
+        ],
+        [
+          "krátka nožička LED (−)",
+          "GND",
+          "modrá lišta alebo pin GND"
+        ]
+      ]
+    },
+    "steps": [
+      "Pred zapájaním odpoj USB. Dosku osaď cez strednú medzeru nepájivého poľa.",
+      "Zapoj GPIO 4 → rezistor → dlhá nožička LED. Krátka nožička LED → GND.",
+      "Pripoj USB a spusti príkaz. LED začne plynulo pulzovať.",
+      "Napíš <code>blink 200</code>, <code>sos</code>, <code>level 30</code>, <code>on</code>, <code>off</code>."
+    ],
+    "note": "Nemáš rezistor? Kód pre istotu nastaví najslabší prúd pinu (asi 5 mA). Aj tak ho čo najskôr doplň."
+  }
+}

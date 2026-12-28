@@ -1,0 +1,241 @@
+{
+  "03": {
+    "title": "Displej",
+    "heading": "Displej IPS 1,9″",
+    "goal": "Ovládaj displej ST7789 cez SPI. Každú snímku nakresli do PSRAM a pošli naraz, aby nič neblikalo.",
+    "learn": [
+      "zbernica SPI",
+      "farby RGB565",
+      "obrazový buffer",
+      "PSRAM"
+    ],
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "head": [
+        "Pin displeja",
+        "ESP32-S3",
+        "Úloha"
+      ],
+      "rows": [
+        [
+          "GND",
+          "GND",
+          "zem (pin vľavo dole)"
+        ],
+        [
+          "VCC",
+          "3V3",
+          "napájanie (pin vľavo hore)"
+        ],
+        [
+          "SCL",
+          "GPIO 12",
+          "hodiny SPI"
+        ],
+        [
+          "SDA",
+          "GPIO 11",
+          "dáta SPI (MOSI)"
+        ],
+        [
+          "RES",
+          "GPIO 8",
+          "reset"
+        ],
+        [
+          "DC",
+          "GPIO 9",
+          "dáta / príkaz"
+        ],
+        [
+          "CS",
+          "GPIO 10",
+          "výber čipu"
+        ],
+        [
+          "BLK",
+          "GPIO 7",
+          "podsvietenie"
+        ]
+      ]
+    },
+    "panels": {
+      "0": {
+        "title": "Ako je displej zapojený"
+      }
+    },
+    "steps": [
+      "Odpoj USB. Zapoj 8 pinov displeja podľa tabuľky (vodiče samica – samec).",
+      "Ešte raz skontroluj, že VCC ide na <b>3V3</b>, nie na 5V.",
+      "Spusti príkaz. Na 2,5 s sa majú ukázať červený, zelený a modrý pruh.",
+      "Potom osciloskop: pohyblivá sínusovka, čas behu a počet snímok za sekundu.",
+      "Zapíš si počet snímok za sekundu z monitora a všetko, čo nevyzerá dobre."
+    ],
+    "note": "Celý displej je biely alebo čierny? Skontroluj BLK a RES. Farby sú obrátené? Prepni invertDisplay. Nezmysly? Zníž SPI na 20 MHz."
+  },
+  "03b": {
+    "title": "Predvádzačka",
+    "heading": "Vytiahni z displeja viac",
+    "variants": {
+      "boot": {
+        "label": "Variant 1 · Tlačidlo BOOT",
+        "short": "netreba nič zapájať",
+        "goal": "Rovnaké zapojenie ako v lekcii 03. Štyri scény ukážu, čo S3 dokáže nakresliť: 3D v reálnom čase, efekty pre každý bod, častice a živý prehľad o čipe. Scény prepína tlačidlo BOOT na doske.",
+        "learn": [
+          "3D projekcia",
+          "vyhľadávacie tabuľky",
+          "časticové systémy",
+          "vnútorná RAM a PSRAM",
+          "meranie"
+        ],
+        "pins": {
+          "0": {
+            "role": "VCC"
+          },
+          "1": {
+            "role": "BLK"
+          },
+          "2": {
+            "role": "RES"
+          },
+          "3": {
+            "role": "DC"
+          },
+          "4": {
+            "role": "CS"
+          },
+          "5": {
+            "role": "SDA"
+          },
+          "6": {
+            "role": "SCL"
+          },
+          "7": {
+            "role": "GND"
+          },
+          "8": {
+            "role": "BOOT"
+          }
+        },
+        "steps": [
+          "Displej nechaj zapojený presne ako v lekcii 03. Nič nové netreba.",
+          "Nahraj program príkazom vyššie.",
+          "Pozri si 3D torus, potom tlačidlom <b>BOOT</b> prejdi na Plazmu, Ohňostroj a Prehľad.",
+          "Dlhým stlačením BOOT (0,6 s) zastavíš alebo spustíš striedanie po 12 sekundách.",
+          "Otvor <code>uv run pio device monitor</code> a napíš <code>scene 2</code>, <code>hud</code>, <code>auto off</code>.",
+          "Zapíš si fps, čas kreslenia a čas odosielania pri každej scéne. Porovnaj, čo ich spomaľuje."
+        ],
+        "note": "BOOT má význam len pri zapnutí. Nedrž ho pri stláčaní RST ani pri pripájaní, inak čip čaká v režime nahrávania. Ak sa to stane, stlač RST."
+      },
+      "button": {
+        "label": "Variant 2 · Vlastné tlačidlo",
+        "short": "2 vodiče navyše na GPIO 5",
+        "goal": "Rovnaké štyri scény, ale ovládané tvojím tlačidlom na GPIO 5: klik, dvojklik, dlhé stlačenie. Displej je výstup s 8 vodičmi, tlačidlo je vstup s 2. Tento variant ukazuje oboje naraz.",
+        "learn": [
+          "vstupy a výstupy",
+          "pull-up rezistory",
+          "prerušenia",
+          "ošetrenie zákmitov",
+          "gestá"
+        ],
+        "pins": {
+          "0": {
+            "role": "VCC"
+          },
+          "1": {
+            "role": "BLK"
+          },
+          "2": {
+            "role": "RES"
+          },
+          "3": {
+            "role": "DC"
+          },
+          "4": {
+            "role": "CS"
+          },
+          "5": {
+            "role": "SDA"
+          },
+          "6": {
+            "role": "SCL"
+          },
+          "7": {
+            "role": "GND"
+          },
+          "8": {
+            "role": "BTN"
+          },
+          "9": {
+            "role": "BOOT"
+          }
+        },
+        "wiring": {
+          "title": "Zapojenie tlačidla (2 nové vodiče)",
+          "head": [
+            "Odkiaľ",
+            "Kam",
+            "Kde"
+          ],
+          "rows": [
+            [
+              "nožička A tlačidla (ktorýkoľvek roh)",
+              "GPIO 5",
+              "rozširujúca doska: zdierka s číslom 5 (4 a 5 sú vedľa seba, pozri na popis). Doska v nepájivom poli: voľná dierka v rade pinu 5"
+            ],
+            [
+              "nožička D (oproti A uhlopriečne)",
+              "GND",
+              "ktorákoľvek zdierka alebo svorka GND"
+            ]
+          ]
+        },
+        "panels": {
+          "0": {
+            "title": "Zapojenie na ESP32: displej + tlačidlo"
+          },
+          "1": {
+            "title": "Displej a tlačidlo"
+          },
+          "2": {
+            "title": "Ako je zapojené tlačidlo"
+          }
+        },
+        "steps": [
+          "Odpoj USB. Displej nechaj zapojený presne ako v lekcii 03.",
+          "Zatlač tlačidlo do nepájivého poľa cez strednú medzeru, ďalej od dosky.",
+          "Vodičom spoj nožičku A s <b>pinom 5</b> na ESP32. Na rozširujúcej doske je to zdierka s číslom 5, dve za vodičom BLK displeja na 7. Druhým vodičom spoj <b>uhlopriečne protiľahlú</b> nožičku D s ktorýmkoľvek <b>GND</b>. Dierky nepájivého poľa nie sú spojené s ESP32, oba vodiče preto musia končiť v zdierkach ESP32.",
+          "Pripoj dosku a nahraj program príkazom vyššie.",
+          "Stlač tlačidlo: <b>klik</b> = ďalšia scéna, <b>dvojklik</b> = predchádzajúca, <b>dlhé stlačenie</b> = striedanie zapnúť/vypnúť. BOOT robí to isté.",
+          "Otvor <code>uv run pio device monitor</code>: pri každom kliku sa vypíše, koľko zákmitov kontaktu program odfiltroval."
+        ],
+        "note": "Nereaguje? Skontroluj, že signál naozaj končí na 5, nie na susednej 4, a že oba vodiče končia na ESP32, nie v dierkach nepájivého poľa. Je stále „stlačené“? Použi uhlopriečne protiľahlé nožičky."
+      }
+    }
+  }
+}

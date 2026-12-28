@@ -1,0 +1,400 @@
+{
+  "pages": {
+    "home": "Vnútri ESP32-S3",
+    "pins": "Piny a napájanie",
+    "blocks": "Atlas periférií",
+    "inside": "Pamäť, hodiny a režimy spotreby",
+    "read": "Čítať datasheet"
+  },
+  "scenes": {
+    "descent": {
+      "model": "ESP32-S3 DevKitC od dosky až po kremík",
+      "fallback": "plochý plán nižšie",
+      "stepper": "Vrstvy",
+      "prev": "Predchádzajúca vrstva",
+      "next": "Ďalšia vrstva",
+      "layer": "Vrstva {{n}} z {{count}}: {{caption}}"
+    },
+    "die": {
+      "model": "Kremíkový čip ESP32-S3: bloky zoskupené podľa rodiny, vyššie sú tie, ktoré úlohy viac používajú",
+      "fallback": "zoznam blokov",
+      "list": "Bloky na čipe",
+      "legend": "Rodiny blokov a ich farby",
+      "pick": "{{name}}, {{coverage}}"
+    },
+    "coverage": {
+      "done": "hotové",
+      "works": "funguje",
+      "built": "zostavené",
+      "planned": "plánované",
+      "none": "zatiaľ nepoužité"
+    },
+    "families": {
+      "system": "Systém",
+      "memory": "Pamäť",
+      "security": "Bezpečnosť",
+      "connectivity": "Komunikácia",
+      "timing": "Časovanie",
+      "analog": "Analógové",
+      "radio": "Rádio"
+    },
+    "bus": {
+      "model": "CPU komunikuje s blokom {{name}} po jeho signálových vodičoch",
+      "cpu": "CPU",
+      "bus": "Zbernica",
+      "peripheral": "Periféria",
+      "fallback": "signály vypísané nižšie",
+      "lines": "Signály"
+    },
+    "flat": {
+      "label": "Plán čipu"
+    }
+  },
+  "nav": {
+    "label": "Stránky o čipe",
+    "pill": "{{title}}: úlohy používajú {{used}} z {{total}} blokov"
+  },
+  "markers": {
+    "key": "Kľúčový fakt",
+    "gotcha": "Pasca",
+    "used": "Použité v úlohách"
+  },
+  "source": {
+    "read": "Čítať celú časť",
+    "cite": "{{doc}} §{{section}}",
+    "note": "Časť dokumentácie ESP32-S3, z ktorej text vychádza",
+    "docs": {
+      "A": "Príručka k doske",
+      "M": "Datasheet modulu",
+      "C": "Datasheet čipu",
+      "T": "Technická referencia",
+      "X": "Príloha"
+    }
+  },
+  "coverage": {
+    "none": "Zatiaľ nie"
+  },
+  "gotchas": {
+    "seePin": "Pozri GPIO{{n}}",
+    "seeBlock": "Pozri blok"
+  },
+  "home": {
+    "kicker": "Čip na tvojej doske",
+    "lead": "Dvojjadrový počítač s 240 MHz, Wi-Fi a Bluetooth na doske veľkej ako prst.",
+    "numbers": "Čip v číslach",
+    "layerStep": "Vrstva {{n}} z {{count}}",
+    "layers": {
+      "board": {
+        "title": "Doska",
+        "text": "DevKitC: porty USB, tlačidlá, stabilizátor a dva rady pinov okolo jedného modulu."
+      },
+      "module": {
+        "title": "Modul",
+        "text": "Modul WROOM: čip, jeho flash a PSRAM, kryštál a anténa pod jedným kovovým krytom."
+      },
+      "can": {
+        "title": "Pod krytom",
+        "text": "Po zložení krytu vidno súčiastky: puzdro ESP32-S3 je vedľa svojej pamäte a kryštálu 40 MHz."
+      },
+      "package": {
+        "title": "Puzdro",
+        "text": "QFN 7 × 7 mm s 56 plôškami: pri jednej z nich končí každý pin, ktorý na lište zapojíš."
+      },
+      "die": {
+        "title": "Kremík",
+        "text": "Samotný čip nakreslený ako 32 blokov podľa rodín. Tie, ktoré už úlohy použili, sú vyššie."
+      }
+    },
+    "progress": "Tvoj postup čipom",
+    "ringCaption": "Bloky čipu podľa toho, ako ďaleko sú v úlohách",
+    "ringCenter": "{{used}}/{{total}}",
+    "sentence": "V úlohách sa použilo {{used}} z {{total}} blokov.",
+    "next": "Ktoré bloky odomkneš ďalej",
+    "nextLesson": "{{id}} · {{title}}",
+    "nextNone": "Všetky bloky, ktoré úlohy používajú, máš hotové. Ostatné čakajú na nové úlohy.",
+    "families": "Rodiny",
+    "familyCount_one": "{{count}} blok",
+    "familyCount_few": "{{count}} bloky",
+    "familyCount_many": "{{count}} blokov",
+    "familyCount_other": "{{count}} blokov",
+    "gotchas": "Päť vecí, na ktorých sa dá popáliť"
+  },
+  "atlas": {
+    "kicker": "Každý blok na čipe",
+    "lead": "Všetky bloky ESP32-S3 ({{count}}) podľa rodín. Vyššie dlaždice na čipe a stav na karte ukazujú, ako ďaleko sa úlohy dostali.",
+    "filters": "Filtrovať bloky",
+    "family": "Rodina",
+    "all": "Všetky",
+    "usedLabel": "Použité v úlohách",
+    "used": {
+      "all": "Všetky",
+      "yes": "Použité",
+      "no": "Zatiaľ nie"
+    },
+    "search": "Hľadať bloky",
+    "results_one": "zobrazený {{count}} blok",
+    "results_few": "zobrazené {{count}} bloky",
+    "results_many": "zobrazených {{count}} blokov",
+    "results_other": "zobrazených {{count}} blokov",
+    "count_one": "{{count}} blok",
+    "count_few": "{{count}} bloky",
+    "count_many": "{{count}} blokov",
+    "count_other": "{{count}} blokov",
+    "spark": "{{value}} {{unit}}"
+  },
+  "pins": {
+    "kicker": "Ktorý pin čo vie",
+    "lead": "Čip má {{count}} GPIO a každý z nich viac úloh. V našich úlohách sme ich zapojili {{used}}.",
+    "matrixTitle": "Funkcie pinov",
+    "legend": "Zvýraznené riadky sú piny z našich úloh, trojuholník označuje riziko.",
+    "matrix": "Všetky GPIO a druhy funkcií, ktoré môžu mať",
+    "filter": "Zobraziť piny s funkciou",
+    "all": "Všetky",
+    "kinds": {
+      "adc": "ADC",
+      "touch": "Dotyk",
+      "rtc": "RTC",
+      "uart": "UART",
+      "spi": "SPI",
+      "usb": "USB",
+      "jtag": "JTAG",
+      "clock": "Hodiny",
+      "strap": "Štartovacie"
+    },
+    "pick": "Vyber pin",
+    "pickHint": "Vyber pin a uvidíš jeho funkcie, úlohu pri štarte a riziká.",
+    "pickLegend": "Čiarka pod číslom: použitý v úlohách. Trojuholník v rohu: riziko. Čiarkovane: nie je na lište.",
+    "pin": "GPIO{{n}}",
+    "used": "Použitý v našich úlohách",
+    "offHeader": "Nie je na lište DevKitC: patrí pamäti flash alebo PSRAM modulu.",
+    "strapping": "Pri štarte:",
+    "strappingTitle": "Štartovacie piny (strapping)",
+    "strappingLead": "Tieto piny čip prečíta v okamihu, keď opustí reset. To, čo na ne pripojíš, ich pri zapnutí nesmie ťahať na nesprávnu úroveň.",
+    "gotchasTitle": "Zradné piny",
+    "gotchasLead": "Niektoré piny majú prácu ešte pred spustením tvojho kódu alebo patria niečomu inému. Ostatné pravidlá platia pre každý pin.",
+    "gotchasPins": "Konkrétne piny",
+    "gotchasChip": "Celý čip"
+  },
+  "block": {
+    "back": "Všetky bloky",
+    "facts": "Kľúčové fakty",
+    "gotchas": "Pasce",
+    "labs": "V našich úlohách",
+    "labsNone": "Tento blok zatiaľ žiadna úloha nepoužíva.",
+    "labsLead_one": "Tento blok používa {{count}} úloha, počet tém: {{tracks}}. Otvor tému a uvidíš ju.",
+    "labsLead_few": "Tento blok používajú {{count}} úlohy, počet tém: {{tracks}}. Otvor tému a uvidíš ich.",
+    "labsLead_many": "Tento blok používa {{count}} úloh, počet tém: {{tracks}}. Otvor tému a uvidíš ich.",
+    "labsLead_other": "Tento blok používa {{count}} úloh, počet tém: {{tracks}}. Otvor tému a uvidíš ich.",
+    "labsCount_one": "{{count}} úloha",
+    "labsCount_few": "{{count}} úlohy",
+    "labsCount_many": "{{count}} úloh",
+    "labsCount_other": "{{count}} úloh",
+    "registers": "Kľúčové registre",
+    "offset": "posun {{offset}}",
+    "bits": "Bity",
+    "field": "Pole",
+    "does": "Čo robí",
+    "pager": "Ďalšie bloky",
+    "prev": "Predchádzajúci blok",
+    "next": "Ďalší blok",
+    "listedNote": "Len stručne: to podstatné v pár riadkoch, celá kapitola je na jeden odkaz.",
+    "lines": {
+      "default": [
+        "Dáta",
+        "Hodiny"
+      ],
+      "gpio": [
+        "IN",
+        "OUT",
+        "OE"
+      ],
+      "uart": [
+        "TX",
+        "RX",
+        "RTS",
+        "CTS"
+      ],
+      "i2c": [
+        "SDA",
+        "SCL"
+      ],
+      "spi": [
+        "SCK",
+        "MOSI",
+        "MISO",
+        "CS"
+      ],
+      "ledc": [
+        "PWM",
+        "Časovač"
+      ],
+      "adc": [
+        "AIN",
+        "VREF"
+      ],
+      "touch": [
+        "TOUCH",
+        "Náboj"
+      ],
+      "i2s": [
+        "BCLK",
+        "WS",
+        "DIN",
+        "DOUT"
+      ],
+      "rmt": [
+        "TX",
+        "RX",
+        "Nosná"
+      ],
+      "wifi": [
+        "RF",
+        "MAC",
+        "Základné pásmo"
+      ],
+      "ble": [
+        "RF",
+        "Link",
+        "HCI"
+      ],
+      "usb-serial-jtag": [
+        "D+",
+        "D−"
+      ]
+    }
+  },
+  "inside": {
+    "kicker": "Pod kapotou",
+    "lead": "Kde je tvoj kód a dáta, ktoré hodiny čo poháňajú a koľko ušetrí každý režim spotreby.",
+    "memory": {
+      "title": "Mapa adries",
+      "lead": "CPU vidí jeden veľký adresný priestor: ROM, vnútornú SRAM, flash a PSRAM cez cache a registre periférií.",
+      "caption": "Mapa adries ESP32-S3, nízke adresy sú hore",
+      "yours": "Kde je tvoj program"
+    },
+    "clocks": {
+      "title": "Strom hodín",
+      "lead": "Jeden kryštál 40 MHz napája PLL, deličky z nej robia hodiny pre CPU, APB a periférie. Pomalé RC oscilátory udržujú RTC aj počas spánku.",
+      "caption": "Zdroje hodín, deličky a bloky, ktoré poháňajú",
+      "mhz": "{{value}} MHz"
+    },
+    "power": {
+      "title": "Režimy spotreby",
+      "lead": "Každý stupeň nižšie vypne väčšiu časť čipu a prúd klesne rádovo.",
+      "caption": "Typický prúd v jednotlivých režimoch v logaritmickej mierke a čo ostáva zapnuté",
+      "gain": "{{last}} odoberá {{gain}}-krát menej než {{first}}."
+    }
+  },
+  "reader": {
+    "dialog": "Časť dokumentácie",
+    "close": "Zavrieť dokumentáciu",
+    "loading": "Otváram časť…",
+    "missing": "Táto časť v dokumentácii nie je.",
+    "unavailable": "Dokumentácia nie je súčasťou tejto verzie.",
+    "breadcrumb": "Kde sa táto časť nachádza",
+    "minutes_one": "{{count}} min čítania",
+    "minutes_few": "{{count}} min čítania",
+    "minutes_many": "{{count}} min čítania",
+    "minutes_other": "{{count}} min čítania",
+    "related": "O bloku {{block}}",
+    "why": {
+      "title": "Prečo si tu",
+      "lead": "Sprievodca túto časť cituje pri:",
+      "highlighted": "Zodpovedajúci text je zvýraznený nižšie.",
+      "jump": "Ukáž mi"
+    },
+    "key": {
+      "title": "Kľúčové informácie",
+      "numbers": "Čísla",
+      "warnings": "Pozor",
+      "jump": "Prejsť na text: {{text}}"
+    },
+    "body": "Text časti",
+    "warning": "Upozornenie",
+    "table": {
+      "source": "Zobraziť pôvodnú tabuľku",
+      "fallback": "Tabuľka"
+    },
+    "register": {
+      "fields": "Všetky polia",
+      "bits": "Bity",
+      "field": "Pole",
+      "access": "Prístup",
+      "reset": "Po resete",
+      "description": "Opis"
+    },
+    "figure": {
+      "enlarge": "Zväčšiť: {{caption}}",
+      "close": "Zavrieť obrázok",
+      "offline": "Tento obrázok sa načíta, keď budeš prvý raz online."
+    },
+    "pins": "Otvoriť pin",
+    "chart": {
+      "untitled": "Hodnoty z tejto tabuľky",
+      "unit": "{{caption}} ({{unit}})",
+      "timing": "Časovanie v {{unit}}",
+      "parameter": "Parameter"
+    },
+    "foot": {
+      "nav": "Susedné časti",
+      "prev": "Predchádzajúca",
+      "next": "Ďalšia",
+      "children": "V tejto časti",
+      "back": "Späť na predchádzajúce miesto",
+      "pdf": "Otvoriť v PDF od Espressif",
+      "book": "Čítať ďalej v celom datasheete"
+    },
+    "cite": {
+      "open": "Otvoriť {{doc}} §{{section}} v čítačke",
+      "pdf": "PDF",
+      "pdfLabel": "Otvoriť {{doc}} na stránke Espressif (nová karta)"
+    },
+    "newTab": "(otvorí sa v novej karte)"
+  },
+  "mode": {
+    "label": "Ako prechádzať datasheet",
+    "explore": "Skúmať",
+    "read": "Čítať"
+  },
+  "book": {
+    "kicker": "Datasheet od začiatku do konca",
+    "lead": "Päť dokumentov Espressif ako jedna kniha: príručka k doske, datasheety modulu a čipu, technická referencia a jej prílohy. Kapitola za kapitolou, s rovnakými grafmi, tabuľkami, číslami a registrami ako v čítačke.",
+    "continue": "Pokračovať na",
+    "start": "Začať od začiatku",
+    "stats": {
+      "documents": "Dokumenty",
+      "chapters": "Kapitoly",
+      "reading": "Čas čítania",
+      "read": "Prečítané"
+    },
+    "hours_one": "{{count}} hodina",
+    "hours_few": "{{count}} hodiny",
+    "hours_many": "{{count}} hodín",
+    "hours_other": "{{count}} hodín",
+    "chapters_one": "{{count}} kapitola",
+    "chapters_few": "{{count}} kapitoly",
+    "chapters_many": "{{count}} kapitol",
+    "chapters_other": "{{count}} kapitol",
+    "min_one": "{{count}} min",
+    "min_few": "{{count}} min",
+    "min_many": "{{count}} min",
+    "min_other": "{{count}} min",
+    "parts": "Päť dokumentov, jedna kniha",
+    "about": {
+      "A": "Doska DevKitC-1: lišty, možnosti napájania, objednávanie.",
+      "M": "Modul WROOM-1: piny, elektrické a rádiové parametre, návrh dosky.",
+      "C": "Čip v skratke: piny, štart, funkcie, elektrické limity.",
+      "T": "Každá periféria a jej registre do hĺbky.",
+      "X": "Slovník, zápis registrov a zdroje."
+    },
+    "progress": "prečítaných {{read}} z {{total}} častí",
+    "contents": "Obsah",
+    "closeContents": "Zavrieť obsah",
+    "read": "Prečítané",
+    "link": "Odkaz na §{{section}}",
+    "explore": "Preskúmať {{block}} v 3D",
+    "prev": "Predchádzajúca kapitola",
+    "next": "Ďalšia kapitola",
+    "end": "To je celý datasheet. Dobrá práca!"
+  }
+}

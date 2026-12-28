@@ -1,0 +1,229 @@
+{
+  "W1": {
+    "title": "Nájdi a pripoj",
+    "heading": "Prehľadaj éter a pripoj sa k svojej sieti",
+    "goal": "Prvá úloha s Wi-Fi má vlastný firmvér (wifi-lab-w1), spoločný kód všetkých úloh je v kit/lib/wifi-kit. ESP32 vypíše všetky okolité siete 2,4 GHz a pripojí sa k tvojej: vyberieš ju z tabuľky a raz napíšeš heslo. Uloží sa v čipe, nikdy nie v kóde. Stavová obrazovka ukazuje hodiny (čas z internetu), IP adresu, bench.local a živý graf signálu.",
+    "learn": [
+      "režim stanice",
+      "kanály a dBm",
+      "typy zabezpečenia",
+      "úložisko NVS",
+      "udalosti Wi-Fi",
+      "čas z internetu (NTP)",
+      "mDNS"
+    ],
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Ako prebieha hľadanie sietí"
+      },
+      "1": {
+        "title": "Téma Wi-Fi"
+      }
+    },
+    "steps": [
+      "Displej nechaj zapojený ako v lekcii 03. Tlačidlo (pin 5 + GND) nie je nutné, robí presne to isté čo BOOT.",
+      "Nahraj program príkazom vyššie.",
+      "Sleduj prvé hľadanie. <b>Klikaním</b> prechádzaj obrazovky: siete, kanály, radar, stav.",
+      "Otvor <code>uv run pio device monitor</code>. V tabuľke nájdi číslo svojej siete.",
+      "Napíš <code>join 3</code> (svoje číslo) a na ďalší riadok heslo. Uloží sa v čipe, vo výpise je len jeho dĺžka.",
+      "Stavová obrazovka sa otvorí sama: hodiny, IP adresa, <code>bench.local</code>, graf signálu. Z počítača skús <code>ping bench.local</code> a v monitore napíš <code>ping</code>, čím otestuješ router zo strany dosky.",
+      "Odpoj a znova pripoj dosku: k sieti sa prihlási sama. Príkaz <code>forget</code> uloženú sieť vymaže."
+    ],
+    "note": "Siete 5 GHz sa nikdy neukážu, rádio S3 je len na 2,4 GHz. Monitor ukazuje názvy sietí susedov a všetko, čo píšeš, aj heslo. Túto časť nikam nekopíruj."
+  },
+  "W2": {
+    "title": "Ovládanie telefónom",
+    "heading": "Ovládaj dosku z telefónu a počítača",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    },
+    "variants": {
+      "lan": {
+        "label": "Variant 1 · Na tvojej Wi-Fi",
+        "short": "telefón → doska, doma",
+        "goal": "Vlastný firmvér (wifi-lab-w2): všetko z W1 a k tomu malý webový server. Ponúka REST API, živý WebSocket, stránku pre telefón na bench.local a nastavovaciu sieť, cez ktorú sa doska pripojí k Wi-Fi bez kábla. Prehľad v Reacte a Node v priečinku esp-labs/apps/dashboard dáva rovnaké ovládanie v počítači, so živými grafmi a aktualizáciou firmvéru.",
+        "learn": [
+          "REST API",
+          "WebSocket",
+          "asynchrónny webový server",
+          "captive portal",
+          "aktualizácie OTA",
+          "token správcu",
+          "React + Node"
+        ],
+        "panels": {
+          "0": {
+            "title": "Ako spolu časti komunikujú"
+          }
+        },
+        "steps": [
+          "Zapojenie ako v W1 (tlačidlo nie je nutné). Nahraj program príkazom vyššie.",
+          "Doska ešte nie je pripojená? Stavová obrazovka ukazuje nastavovaciu sieť <code>bench-setup</code> a jej heslo. Pripoj sa k nej telefónom, na otvorenej stránke vyber svoju Wi-Fi a napíš heslo.",
+          "Po pripojení otvor v telefóne <code>http://bench.local</code>. Zmeň obrazovku, pošli správu, vyber farbu LED, stlm displej.",
+          "V sériovom monitore napíš <code>token</code> a skopíruj hodnotu.",
+          "V počítači: <code>cd esp-labs/apps/dashboard</code>, <code>cp .env.example .env</code>, vlož token ako <code>ESP_TOKEN=</code>, potom <code>pnpm install</code> a <code>pnpm dev</code>. Otvor <code>http://localhost:5173</code>.",
+          "Stlač tlačidlo alebo BOOT: klik sa hneď ukáže na stránke v telefóne aj v prehľade.",
+          "Skús aktualizáciu bez kábla: <code>uv run pio run -d labs/wifi-lab-w2 -e wifi-lab-w2</code> a potom v prehľade v paneli Admin nahraj <code>.pio/build/wifi-lab-w2/firmware.bin</code>. Displej ukáže priebeh."
+        ],
+        "note": "Bežné ovládanie je prístupné každému v tvojej domácej sieti, je to hračka na stôl. Reštart, zabudnutie Wi-Fi a aktualizácia firmvéru potrebujú token. Ten je v čipe a v súbore .env prehľadu (git ho ignoruje), nikdy nie v prehliadači. Stránka sa neotvorí? Napíš aj <code>http://</code>. Na FRITZ!Boxe povoľ, aby zariadenia WLAN mohli komunikovať medzi sebou. Na Macu povoľ prehliadač v Privacy & Security → Local Network."
+      },
+      "remote": {
+        "label": "Variant 2 · Odkiaľkoľvek",
+        "short": "doska sa pripája na tvoj server",
+        "goal": "Rovnaká doska aj stránka v telefóne, navyše so vzdialeným spojením: doska sa pripája <b>von</b> na server tvojho prehľadu a drží otvorený zabezpečený WebSocket. Server potrebuje verejnú adresu https: dnes je to tvoj počítač s tunelom (cloudflared alebo ngrok), neskôr tá istá aplikácia na hostingu. Doska rozdiel nespozná. Ovládaj ju cez mobilné dáta, z práce, odkiaľkoľvek. Na routeri sa nič neotvára a na izolácii Wi-Fi prestane záležať.",
+        "learn": [
+          "odchádzajúce spojenia a NAT",
+          "tunely",
+          "TLS a koreňové certifikáty",
+          "klient WebSocket",
+          "úlohy FreeRTOS",
+          "prihlásenie a cookies"
+        ],
+        "panels": {
+          "0": {
+            "title": "Ako funguje vzdialené ovládanie"
+          }
+        },
+        "steps": [
+          "Rovnaké zapojenie (tlačidlo nie je nutné). Nahraj program príkazom vyššie. Prvý raz si stiahne jednu knižnicu: links2004/WebSockets 2.7.3.",
+          "V počítači v súbore <code>esp-labs/apps/dashboard/.env</code> nastav <code>ESP_MODE=relay</code>, <code>ESP_TOKEN=</code> na hodnotu príkazu <code>token</code> a <code>DASHBOARD_KEY=</code> na výstup príkazu <code>openssl rand -hex 16</code>.",
+          "Spusti server: <code>cd esp-labs/apps/dashboard && pnpm remote</code> (zostaví aplikáciu a spustí ju na porte 8787).",
+          "V druhom termináli otvor tunel: <code>pnpm tunnel:cloudflare</code> (bez účtu, vypíše <code>https://…trycloudflare.com</code>, zakaždým iné) alebo <code>pnpm tunnel:ngrok</code> (s účtom ngrok, pridaj <code>--url=&lt;tvoja statická doména zadarmo&gt;</code> a adresa sa nebude meniť).",
+          "V sériovom monitore povedz doske adresu: <code>relay wss://&lt;adresa tunela&gt;</code>. Uloží si ju a pripojí sa, <code>relay</code> potom vypíše <code>online</code> a okolo bodky spojenia na displeji sa objaví tyrkysový krúžok.",
+          "V telefóne vypni Wi-Fi (použi mobilné dáta), otvor adresu tunela, prihlás sa kľúčom a zmeň obrazovku alebo LED. Práve ovládaš dosku mimo svojho domova.",
+          "Odpoj a znova pripoj dosku: sama sa prihlási k Wi-Fi aj k serveru. Spojenie ukončíš príkazom <code>relay off</code>."
+        ],
+        "note": "Adresa rýchleho tunela sa zmení pri každom spustení cloudflared: novú zadaj cez <code>relay</code>, alebo raz použi statickú doménu od ngrok. Aktualizácia firmvéru zatiaľ ostáva na tvojej Wi-Fi (variant 1). Keď skončíš, zastav tunel (Ctrl+C) a verejná adresa prestane fungovať. Chceš radšej server na hostingu? Spusti tam tú istú aplikáciu (<code>pnpm build && pnpm start</code>, <code>ESP_MODE=relay</code>, <code>HOST=0.0.0.0</code>, <code>TRUST_PROXY=true</code>) a nasmeruj <code>relay</code> na jej adresu. Chceš to najprv skúsiť bez tunela? V .env nastav <code>HOST=0.0.0.0</code> a napíš <code>relay ws://&lt;IP tvojho počítača&gt;:8787</code>."
+      }
+    }
+  },
+  "W3": {
+    "title": "Internet a AI",
+    "heading": "Počasie z internetu, básnik z cloudu",
+    "goal": "Doska sa stane klientom internetu. Cez HTTPS si vo formáte JSON vyžiada počasie pre tvoje mesto (Open-Meteo, bez účtu a kľúča) a nakreslí ho: animovanú oblohu, najbližších 24 hodín, týždeň. Potom príde veštec: doska pošle modelu AI, čo práve vie (miesto, čas, počasie, vlastnú teplotu), a dostane haiku alebo odpoveď na otázku, farbu LED a scénu, všetko ako štruktúrovaný JSON. Požiadavka ide cez LiteLLM v počítači, takže funguje s ľubovoľným poskytovateľom aj modelom a jeho kľúče sa do čipu nedostanú.",
+    "learn": [
+      "klient HTTPS",
+      "certifikáty TLS",
+      "JSON a filtre",
+      "REST API",
+      "volanie funkcií z AI",
+      "brána pre LLM (LiteLLM)",
+      "pracovné úlohy"
+    ],
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Sleduj jednu požiadavku krok za krokom"
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie (tlačidlo nie je nutné). Nahraj program príkazom vyššie. Použije sieť Wi-Fi uloženú v W1 alebo W2.",
+      "Otvor <code>uv run pio device monitor</code> a napíš <code>city Bratislava</code> (svoje mesto). Doska ho vyhľadá, uloží a stiahne počasie.",
+      "<b>Klikaním</b> prechádzaj obrazovky: teraz (animovaná obloha), predpoveď (najbližších 24 h), týždeň. V pätičke je pri každej požiadavke čas a veľkosť odpovede.",
+      "V počítači spusti bránu pre AI: <code>cd esp-labs/apps/ai-gateway</code>, <code>cp .env.example .env</code> (vlož <code>LITELLM_MASTER_KEY</code> a kľúč poskytovateľa, napríklad <code>ANTHROPIC_API_KEY</code>), <code>uv sync</code> a potom <code>uv run --env-file .env litellm --config config.yaml --port 4000</code>.",
+      "V monitore povedz doske, kde brána je: <code>ai url http://&lt;IP tvojho počítača&gt;:4000</code> a <code>ai key &lt;LITELLM_MASTER_KEY&gt;</code>. Kľúče píš tam, nikdy nie do četu.",
+      "Prejdi na obrazovku veštca a sprav <b>dvojklik</b>: model napíše haiku o tejto chvíli a vyberie farbu LED. Z ktorejkoľvek obrazovky stačí tlačidlo podržať.",
+      "Pýtaj sa ho: <code>ask should I bike to work?</code> alebo <code>ask what should I build next?</code>. Pozná tvoje počasie aj stav dosky.",
+      "Model zmeníš bez nového nahrávania: <code>ai model oracle-fast</code>, alebo do <code>config.yaml</code> pridaj ľubovoľného poskytovateľa (OpenAI, Gemini, lokálny model v Ollame) a vyber jeho meno. Porovnaj čas a počet tokenov pod odpoveďami."
+    ],
+    "note": "Kľúče poskytovateľov ostávajú v .env brány v tvojom počítači. Doska má uložený len kľúč samotnej brány (v NVS, vo výpise sú len jeho posledné 4 znaky) a <code>ai key forget</code> ho vymaže. Na tvojej Wi-Fi hovorí doska s bránou cez obyčajné http. Ak ju chceš používať odkiaľkoľvek, daj bránu za https (tunel alebo server ako vo variante 2 lekcie W2). U každého poskytovateľa si nastav limit výdavkov. Doska sa pýta najviac raz za 10 s a nikdy sama od seba."
+  },
+  "W4": {
+    "title": "Rádiové laboratórium (bonus)"
+  },
+  "W5": {
+    "title": "Denník hardvéru"
+  }
+}

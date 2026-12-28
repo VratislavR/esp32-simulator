@@ -1,0 +1,111 @@
+{
+  "page": {
+    "eyebrow": "Nastavenia",
+    "heading": "Prispôsob si laboratórium",
+    "lead": "Ukladá sa len v tomto prehliadači. Každá zmena platí hneď."
+  },
+  "language": {
+    "heading": "Jazyk",
+    "hint": "Lekcie, vysvetlenia a rozhranie. Kód, príkazy a výpisy z dosky ostávajú po anglicky."
+  },
+  "levels": {
+    "heading": "Ako do hĺbky ísť",
+    "beginner": {
+      "label": "Začiatočník",
+      "blurb": "Krátka prehliadka súborov danej úlohy, jednoduché slová, nové pojmy z C++ po jednom."
+    },
+    "explorer": {
+      "label": "Prieskumník",
+      "blurb": "Všetky zastávky vo všetkých súboroch úlohy, spoločný kód je na jedno ťuknutie."
+    },
+    "deep": {
+      "label": "Do hĺbky",
+      "blurb": "Všetko vrátane presného vysvetlenia pri každej zastávke a slove: typy, časovanie, pamäť."
+    }
+  },
+  "views": {
+    "heading": "Ako vyzerá čítačka kódu",
+    "simple": {
+      "label": "Jednoduchá",
+      "blurb": "Jedna karta, jedno tlačidlo. Kód, vysvetlenie a Ďalej, nič viac."
+    },
+    "full": {
+      "label": "Úplná",
+      "blurb": "Všetky nástroje poruke: súbory, mapa, slovník, postup, karty slov, režim sústredenia."
+    }
+  },
+  "learning": {
+    "heading": "Učenie",
+    "guessFirst": "Najprv hádaj",
+    "guessFirstHint": "Každá zastávka sa najprv spýta, čo podľa teba kód robí. Kto háda, lepšie si pamätá.",
+    "hints": "Pomôcky k C++",
+    "hintsHint": "Nové slovo dostane pri prvom stretnutí kartičku, známe slová ostanú podčiarknuté.",
+    "hintChoices": {
+      "pop": "Predstaviť každé nové slovo",
+      "underline": "Len podčiarknuť",
+      "off": "Vypnuté"
+    },
+    "pace": "Tempo po riadkoch",
+    "paceHint": "Ako dlho ostane prehrávanie na jednom riadku.",
+    "paces": {
+      "slow": "Pomaly",
+      "normal": "Normálne",
+      "fast": "Rýchlo"
+    }
+  },
+  "code": {
+    "heading": "Zobrazenie kódu",
+    "size": "Veľkosť textu",
+    "sizeLabel": "Veľkosť textu kódu",
+    "sizes": {
+      "s": "Malá",
+      "m": "Stredná",
+      "l": "Veľká"
+    },
+    "lineNumbers": "Čísla riadkov",
+    "wrap": "Zalamovať dlhé riadky",
+    "wrapHint": "Hodí sa v telefóne, netreba posúvať do strán.",
+    "comments": "Stlmiť komentáre",
+    "commentsHint": "Zoslabí poznámky programátora, aby vynikol samotný kód.",
+    "fold": "Zbaliť dlhé dáta",
+    "foldHint": "Dlhé tabuľky a vložené webové stránky sa zbalia do jedného riadka, kým ich neotvoríš."
+  },
+  "look": {
+    "heading": "Vzhľad a pohyb",
+    "theme": "Farebný motív",
+    "motion": "Pohyb",
+    "motionHint": "Pokojný režim všade stlmí posúvanie a pulzovanie, aj v simulátoroch.",
+    "motions": {
+      "system": "Podľa zariadenia",
+      "calm": "Pokojný"
+    }
+  },
+  "preview": {
+    "label": "Ukážka",
+    "code": "Ukážka zobrazenia kódu"
+  },
+  "progress": {
+    "heading": "Tvoj postup",
+    "words_one": "spoznané slová C++: <b>{{met}}</b> z {{count}}",
+    "words_few": "spoznané slová C++: <b>{{met}}</b> z {{count}}",
+    "words_many": "spoznané slová C++: <b>{{met}}</b> z {{count}}",
+    "words_other": "spoznané slová C++: <b>{{met}}</b> z {{count}}",
+    "labs_one": "<b>{{count}}</b> úloha s prečítaným kódom",
+    "labs_few": "<b>{{count}}</b> úlohy s prečítaným kódom",
+    "labs_many": "<b>{{count}}</b> úloh s prečítaným kódom",
+    "labs_other": "<b>{{count}}</b> úloh s prečítaným kódom",
+    "forgetReading": {
+      "label": "Zabudnúť prečítaný kód",
+      "confirm": "Áno, zabudnúť prečítaný kód"
+    },
+    "forgetWords": {
+      "label": "Zabudnúť spoznané slová",
+      "confirm": "Áno, zabudnúť spoznané slová"
+    },
+    "reset": {
+      "label": "Obnoviť tieto nastavenia",
+      "confirm": "Áno, obnoviť nastavenia"
+    },
+    "keep": "Nechať"
+  }
+}

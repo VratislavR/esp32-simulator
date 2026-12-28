@@ -1,0 +1,13 @@
+{
+  "screen": {
+    "previewSoon": "Ukážka príde s touto úlohou.",
+    "nextView": "tlačidlo: ďalšia obrazovka",
+    "label": "Simulovaný displej lekcie {{lesson}}, obrazovky: {{views}}",
+    "withHint": "{{label}}. {{hint}}"
+  },
+  "gallery": {
+    "soon": "Príde s touto úlohou.",
+    "views": "Obrazovka displeja",
+    "example": "Príklad obrazovky {{view}}"
+  }
+}

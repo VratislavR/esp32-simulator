@@ -1,0 +1,473 @@
+{
+  "reader": {
+    "label": "Kód {{env}}",
+    "loading": "Čítam kód…",
+    "noFiles": "žiadne súbory",
+    "codeLabel_one": "{{name}}, {{count}} riadok",
+    "codeLabel_few": "{{name}}, {{count}} riadky",
+    "codeLabel_many": "{{name}}, {{count}} riadkov",
+    "codeLabel_other": "{{name}}, {{count}} riadkov"
+  },
+  "modes": {
+    "tour": {
+      "label": "Prehliadka",
+      "hint": "Súbor po súbore, vždy pár riadkov"
+    },
+    "story": {
+      "label": "Príbeh",
+      "hint": "Sleduj program tak, ako beží, naprieč súbormi"
+    },
+    "explore": {
+      "label": "Skúmanie",
+      "hint": "Ťukni na ľubovoľný riadok alebo slovo"
+    }
+  },
+  "toolbar": {
+    "back": "<wide>Späť na </wide>úlohu",
+    "howToRead": "Ako čítať",
+    "progress": "Koľko kódu tejto úlohy máš prečítaného",
+    "levelTitle": "Úroveň sa mení v nastaveniach",
+    "moreTools": "Viac nástrojov",
+    "moreToolsTitle": "Zobraziť všetky nástroje: súbory, mapu, slová, postup",
+    "simpleView": "Jednoduché zobrazenie",
+    "simpleViewTitle": "Menej ovládania: jedna karta, jedno tlačidlo",
+    "focus": "Sústredenie",
+    "focusLabel": "Sústredenie: kód vyplní obrazovku",
+    "focusTitle": "Sústredenie: kód vyplní obrazovku (skončíš klávesom Esc)",
+    "exitFocus": "Ukončiť sústredenie"
+  },
+  "ring": {
+    "label": "{{label}}: {{value, percent}}",
+    "value": "{{value, percent}}"
+  },
+  "files": {
+    "toggle": "Súbory",
+    "position": "{{index}}/{{count}}",
+    "lines_one": "{{count}} riadok",
+    "lines_few": "{{count}} riadky",
+    "lines_many": "{{count}} riadkov",
+    "lines_other": "{{count}} riadkov",
+    "linesAndStops_one": "riadkov: {{lines}} · {{done}}/{{count}} zastávka",
+    "linesAndStops_few": "riadkov: {{lines}} · {{done}}/{{count}} zastávky",
+    "linesAndStops_many": "riadkov: {{lines}} · {{done}}/{{count}} zastávok",
+    "linesAndStops_other": "riadkov: {{lines}} · {{done}}/{{count}} zastávok",
+    "thisLab": "Táto úloha",
+    "shared_one": "V zákulisí · {{count}} spoločný súbor",
+    "shared_few": "V zákulisí · {{count}} spoločné súbory",
+    "shared_many": "V zákulisí · {{count}} spoločných súborov",
+    "shared_other": "V zákulisí · {{count}} spoločných súborov",
+    "sharedNote": "Kód, ktorý používa viac úloh: displej, tlačidlá, ovládače. Prečítaj si ho, ak ťa zaujíma."
+  },
+  "side": {
+    "label": "Vysvetlenie",
+    "title": "Vysvetlenie",
+    "tabs": "Bočný panel",
+    "tab": {
+      "guide": "Sprievodca",
+      "map": "Mapa",
+      "words": "Slová"
+    },
+    "hide": "Skryť vysvetlenie",
+    "show": "Zobraziť vysvetlenie"
+  },
+  "steps": {
+    "stop": {
+      "nav": "Zastávky",
+      "mark": "Zastávka {{index}}: {{label}}",
+      "count": "Zastávka {{index}} z {{count}}"
+    },
+    "scene": {
+      "nav": "Scény",
+      "mark": "Scéna {{index}}: {{label}}",
+      "count": "Scéna {{index}} z {{count}}"
+    },
+    "back": "← Späť",
+    "next": "Ďalej →",
+    "finish": "Dokončiť",
+    "allDone": "Všetko hotové"
+  },
+  "player": {
+    "start": "Po riadkoch",
+    "startCount": "Po riadkoch ({{lines}})",
+    "label": "Po riadkoch",
+    "previous": "Predchádzajúci riadok",
+    "next": "Ďalší riadok",
+    "pause": "❚❚ Pozastaviť",
+    "play": "▶ Spustiť",
+    "line": "riadok {{line}}"
+  },
+  "lens": {
+    "label": "Riadok {{line}}",
+    "eyebrow": "Riadok {{line}}",
+    "back": "← späť na zastávku",
+    "empty": "Prázdny riadok, len sprehľadňuje kód.",
+    "readFrom": "Čítaj od riadka {{line}}, kde sa začína →",
+    "definedAt": "Pozri, kde je <code>{{name}}</code> definované ({{file}}, riadok {{line}}) →",
+    "words": "Slová v tomto riadku"
+  },
+  "term": {
+    "label": "Slovo: {{term}}",
+    "library": "knižnica",
+    "close": "Zavrieť slovo",
+    "precise": "Presné vysvetlenie"
+  },
+  "book": {
+    "met_one": "spoznané slová: <b>{{met}}</b> z {{count}}",
+    "met_few": "spoznané slová: <b>{{met}}</b> z {{count}}",
+    "met_many": "spoznané slová: <b>{{met}}</b> z {{count}}",
+    "met_other": "spoznané slová: <b>{{met}}</b> z {{count}}",
+    "find": "Nájsť slovo",
+    "scope": "Ktoré slová",
+    "here": "V tomto súbore",
+    "all": "Všetky",
+    "none": "Žiadne slovo nevyhovuje."
+  },
+  "map": {
+    "howItRuns": "Ako program beží",
+    "once": "raz, po zapnutí",
+    "forever": "stále dokola, tisíce ráz za sekundu",
+    "shared": "Práca prebieha v spoločnom kóde: <code>setup()</code> a <code>loop()</code> ju odovzdajú hotovému základu úlohy. Uvidíš ho v súboroch pod „V zákulisí“.",
+    "inFile": "V súbore {{name}}",
+    "empty": "Nie sú tu žiadne funkcie ani typy, len nastavenia a vložené súbory.",
+    "kind": {
+      "function": "funkcia",
+      "struct": "štruktúra",
+      "class": "trieda",
+      "enum": "enum"
+    },
+    "lines_one": "{{count}} riadok",
+    "lines_few": "{{count}} riadky",
+    "lines_many": "{{count}} riadkov",
+    "lines_other": "{{count}} riadkov",
+    "calls": "Volá"
+  },
+  "fold": {
+    "text_one": "⋯ {{count}} zbalený riadok textu (webová stránka alebo správa).",
+    "text_few": "⋯ {{count}} zbalené riadky textu (webová stránka alebo správa).",
+    "text_many": "⋯ {{count}} zbalených riadkov textu (webová stránka alebo správa).",
+    "text_other": "⋯ {{count}} zbalených riadkov textu (webová stránka alebo správa).",
+    "data_one": "⋯ {{count}} zbalený riadok dát.",
+    "data_few": "⋯ {{count}} zbalené riadky dát.",
+    "data_many": "⋯ {{count}} zbalených riadkov dát.",
+    "data_other": "⋯ {{count}} zbalených riadkov dát.",
+    "show": "Zobraziť"
+  },
+  "stop": {
+    "eyebrow": "Zastávka {{index}} z {{count}}",
+    "line": "riadok {{line}}",
+    "lines": "riadky {{start}}–{{end}}",
+    "guessFirst": "Najprv hádaj",
+    "yourGuess": "Tvoj tip",
+    "right": "Áno, dobrý postreh.",
+    "wrong": "Nie celkom.",
+    "readExplanation": "Čítať vysvetlenie",
+    "skip": "Preskočiť hádanie",
+    "yourTurn": "Si na rade",
+    "readLit_one": "Najprv si prečítaj zvýraznený riadok. Čo podľa teba robí?",
+    "readLit_few": "Najprv si prečítaj zvýraznené riadky. Čo podľa teba robia?",
+    "readLit_many": "Najprv si prečítaj zvýraznené riadky. Čo podľa teba robia?",
+    "readLit_other": "Najprv si prečítaj zvýraznené riadky. Čo podľa teba robia?",
+    "showMe": "Ukáž mi",
+    "note": "Poznámka programátora",
+    "precise": "Presné vysvetlenie",
+    "newWords": "Nové slová",
+    "newWordsLabel": "Nové slová na tejto zastávke"
+  },
+  "explore": {
+    "eyebrow": "Skúmanie",
+    "title": "Ťukni na ľubovoľný riadok",
+    "intro": "Každý riadok sa vie vysvetliť: ťukni naň a uvidíš, čo robí. Podčiarknuté slová sú v slovníku. Mapa ukazuje stavbu programu.",
+    "hint": "Ťukni na riadok alebo podčiarknuté slovo.",
+    "takeTour_one": "Spustiť prehliadku ({{count}} zastávka)",
+    "takeTour_few": "Spustiť prehliadku ({{count}} zastávky)",
+    "takeTour_many": "Spustiť prehliadku ({{count}} zastávok)",
+    "takeTour_other": "Spustiť prehliadku ({{count}} zastávok)"
+  },
+  "tour": {
+    "doneEyebrow": "Prehliadka hotová",
+    "doneTitle": "{{name}} máš za sebou",
+    "doneRead": "Prečítané riadky vlastného kódu tejto úlohy: <b>{{read}}</b> z <b>{{total}}</b>.",
+    "nextFile": "Ďalší súbor: {{name}} →",
+    "followStory": "Teraz sleduj príbeh →",
+    "behind": "V zákulisí: {{name}}",
+    "seeAll": "Zobraziť všetky zastávky ({{count}})",
+    "backToLab": "Späť na úlohu",
+    "emptyEyebrow": "Nie je čo prechádzať",
+    "emptyTitle": "Ťukni na ľubovoľný riadok",
+    "newWord": "Nové slovo",
+    "gotIt": "Rozumiem",
+    "tellMore": "Povedz mi viac"
+  },
+  "story": {
+    "eyebrow": "Príbeh",
+    "emptyTitle": "Tu nie je žiadny príbeh",
+    "empty": "Tento kód nemá <code>setup()</code> ani <code>loop()</code>, od ktorých by sa dalo začať. Skús prehliadku.",
+    "storyline": "Dejová línia",
+    "end_one": "To je celý príbeh: program ťa previedol cez {{count}} súbor.",
+    "end_few": "To je celý príbeh: program ťa previedol cez {{count}} súbory.",
+    "end_many": "To je celý príbeh: program ťa previedol cez {{count}} súborov.",
+    "end_other": "To je celý príbeh: program ťa previedol cez {{count}} súborov.",
+    "endAtLevel_one": "To je celý príbeh na tejto úrovni: program ťa previedol cez {{count}} súbor.",
+    "endAtLevel_few": "To je celý príbeh na tejto úrovni: program ťa previedol cez {{count}} súbory.",
+    "endAtLevel_many": "To je celý príbeh na tejto úrovni: program ťa previedol cez {{count}} súborov.",
+    "endAtLevel_other": "To je celý príbeh na tejto úrovni: program ťa previedol cez {{count}} súborov.",
+    "backToLab": "Späť na úlohu",
+    "explore": "Skúmať samostatne",
+    "acts": {
+      "start": {
+        "title": "Zapnutie",
+        "blurb": "Čo sa vykoná raz, keď doska naštartuje."
+      },
+      "forever": {
+        "title": "Stále dokola",
+        "blurb": "Čo opakuje loop(), tisíce ráz za sekundu."
+      },
+      "more": {
+        "title": "Na požiadanie",
+        "blurb": "Kód, ktorý beží, keď ho niečo zavolá: obrazovka, príkaz, obsluha udalosti."
+      }
+    },
+    "scene": {
+      "eyebrow": "Scéna {{index}} z {{count}}",
+      "trail": "Ako sa sem program dostal",
+      "shared": "spoločný kód",
+      "thisLab": "táto úloha",
+      "lines": "{{where}} · riadky {{start}}–{{end}} ({{size}})",
+      "note": "Poznámka programátora",
+      "precise": "Presné vysvetlenie",
+      "next": "Odovzdáva prácu",
+      "seen": "Volá aj to, čo už poznáš:",
+      "helpers": "Malé pomocné funkcie:",
+      "helpersMore_one": "a ešte {{count}}",
+      "helpersMore_few": "a ešte {{count}}",
+      "helpersMore_many": "a ešte {{count}}",
+      "helpersMore_other": "a ešte {{count}}"
+    },
+    "title": {
+      "setup": "Zapnutie: setup()",
+      "loop": "Stále dokola: loop()"
+    },
+    "lead": {
+      "setup": "Doska sa práve zapla. Ako prvý kód spustí <code>setup()</code>, a to raz.",
+      "loop": "Príprava je hotová. Odteraz doska spúšťa <code>loop()</code> stále dokola, tak rýchlo, ako vie.",
+      "indirect_one": "Z <code>setup()</code> ani <code>loop()</code> sa sem priamo nedostaneš: používa to {{callers}}.",
+      "indirect_few": "Z <code>setup()</code> ani <code>loop()</code> sa sem priamo nedostaneš: používajú to {{callers}}.",
+      "indirect_many": "Z <code>setup()</code> ani <code>loop()</code> sa sem priamo nedostaneš: používajú to {{callers}}.",
+      "indirect_other": "Z <code>setup()</code> ani <code>loop()</code> sa sem priamo nedostaneš: používajú to {{callers}}.",
+      "handedOver": "Nič nevolá {{name}} menom: odovzdáva sa ako hodnota (obrazovka na kreslenie, príkaz, obsluha) a spustí sa, keď príde jej chvíľa.",
+      "calls": "{{caller}} volá {{callee}}.",
+      "callsAt": "{{caller}} volá {{callee}} na riadku {{line}} v súbore {{file}}.",
+      "moved": "{{lead}} Tento kód je v inom súbore, {{file}}.",
+      "movedShared": "{{lead}} Tento kód je v inom súbore, {{file}}, ktorý používa viac úloh."
+    }
+  },
+  "autoTour": {
+    "setup": "setup(): príprava",
+    "loop": "loop(): stále dokola",
+    "destructor": "Upratovanie: ~{{name}}()",
+    "privatePart": "Súkromná časť súboru",
+    "libraries": "Použité knižnice",
+    "setupLines": "Prípravné riadky",
+    "fixedSettings": "Pevné nastavenia",
+    "moreCode": "Ďalší kód",
+    "aboutFile": "O tomto súbore",
+    "aboutSay": "Na čo súbor slúži, slovami programátora.",
+    "includes_one": "Pripája {{count}} súbor hotového kódu: {{names}}.",
+    "includes_few": "Pripája {{count}} súbory hotového kódu: {{names}}.",
+    "includes_many": "Pripája {{count}} súborov hotového kódu: {{names}}.",
+    "includes_other": "Pripája {{count}} súborov hotového kódu: {{names}}.",
+    "constants_one": "Pomenúva {{count}} pevnú hodnotu, aby sa kód nižšie čítal slovami, nie holými číslami: {{names}}.",
+    "constants_few": "Pomenúva {{count}} pevné hodnoty, aby sa kód nižšie čítal slovami, nie holými číslami: {{names}}.",
+    "constants_many": "Pomenúva {{count}} pevných hodnôt, aby sa kód nižšie čítal slovami, nie holými číslami: {{names}}.",
+    "constants_other": "Pomenúva {{count}} pevných hodnôt, aby sa kód nižšie čítal slovami, nie holými číslami: {{names}}.",
+    "alongTheWay": "{{said}} Cestou používa {{names}}."
+  },
+  "explain": {
+    "special": {
+      "setup": "Začiatok <code>setup()</code>: beží <b>raz</b>, hneď po zapnutí alebo resete dosky. Patrí sem príprava.",
+      "loop": "Začiatok <code>loop()</code>: po príprave ho doska spúšťa <b>stále dokola, donekonečna</b>. Je tu všetko, čo program robí priebežne.",
+      "main": "Začiatok <code>main()</code>: tu sa program začína."
+    },
+    "close": {
+      "setup": "Koniec <code>setup()</code>: ďalej doska spúšťa <code>loop()</code>.",
+      "loop": "Koniec <code>loop()</code>: doska skočí späť na začiatok <code>loop()</code> a spustí ho znova.",
+      "function": "Koniec {{name}}: odtiaľto sa doska vráti tam, odkiaľ bola funkcia zavolaná.",
+      "namespace": "Koniec skupiny mien {{name}}.",
+      "privateNamespace": "Koniec súkromnej časti tohto súboru.",
+      "class": "Koniec triedy {{name}}.",
+      "struct": "Koniec opisu {{name}}.",
+      "enum": "Koniec zoznamu hodnôt {{name}}.",
+      "if": "Koniec riadkov, ktoré bežia len vtedy, keď podmienka hore platila.",
+      "else": "Koniec časti <code>else</code>.",
+      "for": "Koniec cyklu: späť hore na ďalšie kolo.",
+      "while": "Koniec cyklu: späť hore, podmienka sa overí znova.",
+      "do": "Koniec tela cyklu.",
+      "switch": "Koniec <code>switch</code>.",
+      "case": "Koniec tejto možnosti.",
+      "lambda": "Koniec malej vloženej funkcie.",
+      "try": "Koniec chráneného bloku.",
+      "block": "Zatvára blok otvorený vyššie.",
+      "andVariable": "{{close}} Zároveň hneď vytvorí {{name}}, premennú tohto nového typu.",
+      "doWhile": "Koniec tela cyklu: opakuje sa, kým platí {{cond}}."
+    },
+    "params": {
+      "none": "neprijíma nič",
+      "one": "prijíma {{param}}",
+      "many_one": "prijíma {{count}} hodnotu: {{list}}",
+      "many_few": "prijíma {{count}} hodnoty: {{list}}",
+      "many_many": "prijíma {{count}} hodnôt: {{list}}",
+      "many_other": "prijíma {{count}} hodnôt: {{list}}"
+    },
+    "type": {
+      "nothing": "nič",
+      "text": "text",
+      "bool": "pravda alebo nepravda",
+      "int": "celé číslo",
+      "float": "desatinné číslo",
+      "char": "jeden znak",
+      "string": "text",
+      "auto": "hodnota, ktorej typ určí kompilátor"
+    },
+    "types": {
+      "nothing": "nič",
+      "text": "texty",
+      "bool": "hodnoty pravda/nepravda",
+      "int": "celé čísla",
+      "float": "desatinné čísla",
+      "char": "jednotlivé znaky",
+      "string": "texty",
+      "auto": "hodnoty, ktorých typ určí kompilátor"
+    },
+    "fn": {
+      "note": {
+        "const": "objekt len číta, nikdy ho nemení",
+        "static": "patrí samotnému typu, nie jednému objektu",
+        "iram": "je uložená v rýchlej vnútornej RAM, aby ju prerušenie mohlo spustiť okamžite",
+        "override": "nahrádza funkciu z rodičovskej triedy"
+      },
+      "noteSeparator": "; ",
+      "destructor": "Deštruktor {{name}}: spustí sa automaticky pri zániku {{name}} a uprace po ňom.",
+      "constructor": "Konštruktor {{name}}: beží pri vzniku nového {{name}}, {{params}}.",
+      "constructorInit": "Konštruktor {{name}}: beží pri vzniku nového {{name}}, {{params}} a naplní svoje členy hodnotami za dvojbodkou.",
+      "define": "Definuje funkciu {{name}}: {{params}}, vracia: {{returns}}.",
+      "defineNotes": "Definuje funkciu {{name}}: {{params}}, vracia: {{returns}} ({{notes}})."
+    },
+    "block": {
+      "if": "Overí {{cond}}: riadky vnútri bežia, len ak to platí.",
+      "elseIf": "Inak overí {{cond}}: riadky vnútri bežia, len ak to platí.",
+      "else": "Inak (keď podmienka hore neplatila) spustí tieto riadky.",
+      "forever": "Opakuje riadky vnútri donekonečna (kým ho niečo nepreruší).",
+      "forEach": "Zopakuje riadky vnútri raz pre každú položku v {{list}}, aktuálna sa volá {{name}}.",
+      "counting": "Cyklus s počítadlom: začne {{init}}, pokračuje, kým platí {{test}}, a po každom kole urobí {{step}}.",
+      "while": "Opakuje riadky vnútri, kým platí {{cond}}.",
+      "do": "Spustí riadky vnútri raz a potom ich opakuje, kým platí podmienka na konci.",
+      "switch": "Podľa hodnoty {{cond}} vyberie, ktorý <code>case</code> nižšie sa spustí.",
+      "namespace": "Zoskupí mená nižšie pod {{name}}, aby sa neplietli s inými.",
+      "privateNamespace": "Otvára súkromnú časť: čo je v nej definované, dá sa použiť len v tomto súbore.",
+      "structMembers": "Opisuje {{name}}, balík hodnôt: {{members}}.",
+      "struct": "Opisuje nový druh hodnoty, {{name}}: balík premenných (členov), ktoré patria spolu.",
+      "classBase": "Definuje triedu {{name}} postavenú na {{base}}: má všetko z {{base}} a k tomu, čo je pridané tu.",
+      "class": "Definuje triedu {{name}}: dáta a funkcie, ktoré s nimi pracujú, v jednom balíku.",
+      "enumList": "Vymenúva všetky možné hodnoty {{name}}: {{list}}. {{name}} môže byť len jednou z nich.",
+      "enum": "Začína zoznam všetkých možných hodnôt {{name}}.",
+      "union": "Definuje {{name}}: viac pohľadov na tie isté bajty v pamäti.",
+      "try": "Spustí riadky vnútri a zachytí chyby, ktoré vyvolajú.",
+      "other": "Otvára blok: riadky po zodpovedajúcu zátvorku patria spolu.",
+      "default": "Keď nevyhovuje žiadna možnosť, začni tu.",
+      "case": "Keď je hodnota {{value}}, začni tu."
+    },
+    "pre": {
+      "includeOwn": "Vloží náš vlastný súbor {{file}}, aby tento súbor mohol používať, čo je v ňom.",
+      "includeOwnKnown": "Vloží náš vlastný súbor {{file}}, aby tento súbor mohol používať, čo je v ňom. {{known}}",
+      "include": "Pripojí {{file}}, knižnicu dodanú s nástrojmi, aby tento súbor mohol používať, čo ponúka.",
+      "includeKnown": "Pripojí {{file}}: {{known}}",
+      "pragmaOnce": "Zaistí, že sa tento súbor pri zostavení vloží len raz, aj keď ho pripája viac súborov.",
+      "macro": "Definuje makro {{name}}: pred kompiláciou sa každé použitie nahradí za {{value}}.",
+      "define": "Dáva hodnote {{value}} meno {{name}}: pred kompiláciou sa ňou nahradí každé {{name}}.",
+      "ifdef": "Riadky po najbližšie <code>#else</code> / <code>#endif</code> sa kompilujú, len ak je definované {{name}}.",
+      "ifndef": "Riadky po najbližšie <code>#else</code> / <code>#endif</code> sa kompilujú, len ak nie je definované {{name}}.",
+      "if": "Riadky po najbližšie <code>#else</code> / <code>#endif</code> sa kompilujú, len ak platí {{cond}}.",
+      "elif": "Inak sa riadky po najbližšie <code>#else</code> / <code>#endif</code> kompilujú, len ak platí {{cond}}.",
+      "else": "Inak sa kompilujú tieto riadky.",
+      "endif": "Ukončuje časť <code>#if</code> vyššie.",
+      "error": "Ak sa sem kompilátor dostane, zastaví zostavenie s touto správou (poistka proti zlému nastaveniu).",
+      "other": "Pokyn pre preprocesor, ktorý upraví kód ešte pred kompiláciou."
+    },
+    "short": {
+      "if": "Ak platí {{cond}}: {{then}}",
+      "while": "Kým platí {{cond}}, opakuje: {{then}}",
+      "for": "Opakuje ({{cond}}), v každom kole: {{then}}",
+      "elseIf": "Inak: {{then}}",
+      "else": "Inak: {{then}}"
+    },
+    "jump": {
+      "break": "Hneď opustí aktuálny cyklus alebo <code>switch</code>.",
+      "continue": "Preskočí zvyšok tohto kola a pokračuje ďalším.",
+      "return": "Tu funkcia skončí a vráti sa tam, odkiaľ bola zavolaná.",
+      "returnChoice": "Vráti jednu z dvoch hodnôt podľa podmienky pred <code>?</code>: {{value}}.",
+      "returnValue": "Tu skončí a vráti {{value}}."
+    },
+    "misc": {
+      "public": "Všetko nižšie sa dá používať aj mimo triedy.",
+      "private": "Všetko nižšie je vnútorné: dostanú sa k tomu len funkcie triedy.",
+      "usingNamespace": "Dovolí v tomto súbore používať mená z {{name}} bez písania {{prefix}}.",
+      "using": "Dáva typu {{type}} kratšie meno: {{name}}.",
+      "typedef": "Dáva existujúcemu typu nové meno.",
+      "template": "Začína šablónu: nasledujúci kód funguje pre ľubovoľný typ, ktorý sa doplní neskôr.",
+      "staticAssert": "Kontrola počas kompilácie: ak neplatí, zostavenie skončí s touto správou.",
+      "forward": "Oznamuje, že {{name}} existuje. Úplný opis je inde.",
+      "delete": "Uvoľní pamäť, ktorá sa predtým získala cez <code>new</code>."
+    },
+    "decl": {
+      "enumValues": "Možné hodnoty {{name}}: {{values}}. Každé meno zastupuje číslo, ktoré vyberie kompilátor.",
+      "several_one": "Vytvorí {{count}} premennú, {{names}}. Typ: {{what}}.",
+      "several_few": "Vytvorí {{count}} premenné, {{names}}. Typ každej: {{what}}.",
+      "several_many": "Vytvorí {{count}} premenných, {{names}}. Typ každej: {{what}}.",
+      "several_other": "Vytvorí {{count}} premenných, {{names}}. Typ každej: {{what}}.",
+      "severalArrays_one": "Vytvorí {{count}} premennú, {{names}}: zoznam hodnôt typu {{type}}.",
+      "severalArrays_few": "Vytvorí {{count}} premenné, {{names}}: každá je zoznam hodnôt typu {{type}}.",
+      "severalArrays_many": "Vytvorí {{count}} premenných, {{names}}: každá je zoznam hodnôt typu {{type}}.",
+      "severalArrays_other": "Vytvorí {{count}} premenných, {{names}}: každá je zoznam hodnôt typu {{type}}.",
+      "arrayOf": "zoznam (pole), položky: {{items}}",
+      "memberConstant": "Pevné nastavenie {{owner}}: {{name}} = {{value}}, vypočítané pri kompilácii.",
+      "constant": "Pevná hodnota {{name}} = {{value}}, vypočítaná pri kompilácii: počas behu dosky sa nikdy nezmení.",
+      "member": "Každý {{owner}} má vlastné {{name}}: {{what}}.",
+      "const": "{{name}}: {{what}}, po tomto riadku sa už nemení.",
+      "constValue": "{{name}}: {{what}}, po tomto riadku sa už nemení, hodnota {{value}}.",
+      "make": "Vytvorí {{name}}: {{what}}.",
+      "makeFrom": "Vytvorí {{name}}: {{what}}, zostavené z {{value}}.",
+      "makeSet": "Vytvorí premennú {{name}} ({{what}}) a uloží do nej {{value}}.",
+      "staticNote": "{{text}} Keďže je <code>static</code>, medzi volaniami si pamätá hodnotu (a existuje, kým beží program)."
+    },
+    "assign": {
+      "plus": "Pripočíta {{value}} k {{target}}.",
+      "minus": "Odpočíta {{value}} od {{target}}.",
+      "times": "Vynásobí {{target}} hodnotou {{value}}.",
+      "divide": "Vydelí {{target}} hodnotou {{value}}.",
+      "mod": "Nechá len zvyšok po delení {{target}} hodnotou {{value}}.",
+      "or": "Zapne v {{target}} bity, ktoré sú zapnuté v {{value}}.",
+      "and": "Nechá v {{target}} len bity, ktoré sú zapnuté aj v {{value}}.",
+      "xor": "Preklopí v {{target}} bity, ktoré sú zapnuté v {{value}}.",
+      "shiftLeft": "Posunie bity {{target}} doľava o {{value}}.",
+      "shiftRight": "Posunie bity {{target}} doprava o {{value}}.",
+      "update": "Aktualizuje {{target}}.",
+      "store": "Uloží {{value}} do {{target}}.",
+      "increment": "Zvýši {{target}} o 1.",
+      "decrement": "Zníži {{target}} o 1."
+    },
+    "call": {
+      "knownArgs": "{{known}} Tu: {{args}}.",
+      "ask": "Požiada {{object}}, aby vykonal {{method}}.",
+      "askWith": "Požiada {{object}}, aby vykonal {{method}} s {{args}}.",
+      "own": "Spustí našu funkciu {{name}}.",
+      "ownWith": "Spustí našu funkciu {{name}} s {{args}}.",
+      "other": "Volá {{name}}.",
+      "otherWith": "Volá {{name}} s {{args}}."
+    },
+    "fallback": "Vykoná, čo je tu napísané: {{code}}. Ťukni na zvýraznené slová a zistíš viac.",
+    "then": "{{first}} Potom: {{next}}",
+    "chapter": "Nadpis ďalšej časti súboru: <b>{{chapter}}</b>.",
+    "comment": "Poznámka pre ľudí, ktorí kód čítajú. Kompilátor ju preskočí, na doske nič nemení.",
+    "continues": "Pokračovanie príkazu, ktorý sa začína na riadku {{line}}."
+  }
+}

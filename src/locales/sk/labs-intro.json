@@ -1,0 +1,16 @@
+{
+  "usb": {
+    "caption": "Skutočný výsledok. Nástroj esptool potvrdil na tomto porte ESP32-S3 rev v0.2 s 8 MB PSRAM a 16 MB flash."
+  },
+  "hello": {
+    "caption": "RGB LED na doske mení farby rovnako ako tá skutočná."
+  },
+  "led": {
+    "diagram": "Nepájivé pole: GPIO 4 cez rezistor na LED, z LED na zem",
+    "gndRail": "lišta GND",
+    "legs": "LED: dlhá nožička (+) vľavo, krátka (−) na GND",
+    "duty": "strieda {{duty}} / 255",
+    "terminal": "$ uv run pio device monitor   (skús niečo napísať)",
+    "quick": "Rýchle príkazy"
+  }
+}

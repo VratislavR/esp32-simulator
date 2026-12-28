@@ -1,0 +1,129 @@
+{
+  "sections": {
+    "goal": {
+      "title": "Cieľ",
+      "short": "Cieľ"
+    },
+    "explain": {
+      "short": "Ako to funguje",
+      "shortNumbered": "Princíp {{number}}"
+    },
+    "wiring": {
+      "title": "Zapojenie",
+      "short": "Zapojenie"
+    },
+    "commands": {
+      "title": "Príkazy v poradí",
+      "short": "Príkazy"
+    },
+    "steps": {
+      "title": "Kroky",
+      "short": "Kroky"
+    },
+    "preview": {
+      "title": "Simulátor: čo máš vidieť",
+      "short": "Simulátor"
+    },
+    "board": {
+      "short": "Piny"
+    }
+  },
+  "nav": {
+    "label": "Na tejto stránke"
+  },
+  "header": {
+    "lessonId": "Lekcia {{id}}",
+    "eyebrow": "{{track}} · lekcia {{index}} z {{total}}",
+    "goal": "Cieľ",
+    "doneWhen": "Hotovo máš, keď",
+    "onBoard": "Na doske",
+    "learn": "Naučíš sa",
+    "allTicked": "Všetky kroky sú splnené",
+    "ticked_one": "splnené {{ticked}} z {{count}} kroku",
+    "ticked_few": "splnené {{ticked}} z {{count}} krokov",
+    "ticked_many": "splnené {{ticked}} z {{count}} krokov",
+    "ticked_other": "splnené {{ticked}} z {{count}} krokov"
+  },
+  "pins": {
+    "label": "Na doske",
+    "usb": "port COM"
+  },
+  "commands": {
+    "intro": "Príkazy píš do sériového monitora (<code>uv run pio device monitor</code>), ak sivý štítok nehovorí inak. Farebný štítok hovorí, čo má byť pri doske.",
+    "does": "Čo robí",
+    "see": "Čo máš vidieť",
+    "fix": "Ak nie",
+    "place": {
+      "mac": "terminál v počítači",
+      "button": "tlačidlo / BOOT",
+      "hands": "rukami",
+      "app": "v aplikácii",
+      "phone": "v telefóne",
+      "serial": "sériový monitor"
+    },
+    "state": {
+      "off": "karta preč",
+      "any": "karta: na nej nezáleží",
+      "on": "karta na čítačke",
+      "both": "karta aj prívesok",
+      "still": "karta priložená, bez pohybu",
+      "move": "karta priložená, potom ňou hýb",
+      "bnone": "telefón netreba",
+      "bscan": "telefón: otvorený skener",
+      "bconn": "telefón pripojený",
+      "bpair": "telefón spárovaný",
+      "bhost": "spárované ako klávesnica/MIDI",
+      "bperiph": "tvoja klávesnica/myš zapnutá",
+      "squiet": "ticho v miestnosti",
+      "ssound": "urob hluk",
+      "sany": "zvuk: nezáleží na ňom",
+      "smusic": "hudba pri mikrofóne"
+    }
+  },
+  "steps": {
+    "complete": "Všetky kroky sú splnené, lekcia je hotová. Odteraz sa počíta ako funkčná na tvojej doske.",
+    "status_one": "Splnené {{ticked}} z {{count}}. Ukladá sa to v tomto prehliadači.",
+    "status_few": "Splnené {{ticked}} z {{count}}. Ukladá sa to v tomto prehliadači.",
+    "status_many": "Splnené {{ticked}} z {{count}}. Ukladá sa to v tomto prehliadači.",
+    "status_other": "Splnené {{ticked}} z {{count}}. Ukladá sa to v tomto prehliadači."
+  },
+  "wiring": {
+    "from": "Odkiaľ",
+    "to": "Kam",
+    "notes": "Poznámky"
+  },
+  "variants": {
+    "label": "Varianty"
+  },
+  "source": {
+    "title": "Otvoriť kód tejto úlohy na GitHube",
+    "newTab": " (otvorí sa v novej karte)"
+  },
+  "tabs": {
+    "label": "Pohľady na lekciu",
+    "lab": "Urob úlohu",
+    "labSub": "zapoj · nahraj · skontroluj",
+    "code": "Čítaj kód",
+    "stopsRead_one": "prečítaná {{count}} zastávka",
+    "stopsRead_few": "prečítané {{count}} zastávky",
+    "stopsRead_many": "prečítaných {{count}} zastávok",
+    "stopsRead_other": "prečítaných {{count}} zastávok",
+    "codeSub_one": "{{count}} súbor · riadkov: {{lines}} · prehliadka",
+    "codeSub_few": "{{count}} súbory · riadkov: {{lines}} · prehliadka",
+    "codeSub_many": "{{count}} súborov · riadkov: {{lines}} · prehliadka",
+    "codeSub_other": "{{count}} súborov · riadkov: {{lines}} · prehliadka",
+    "codeSubEmpty": "prehliadka · ťukni na ľubovoľný riadok"
+  },
+  "next": {
+    "label": "Ďalej",
+    "lesson": "Ďalšia lekcia",
+    "theme": "Koniec tejto témy · ďalšia téma",
+    "last": "Toto bola posledná lekcia",
+    "map": "Späť na prehľad úloh",
+    "allLabs": "Všetky úlohy",
+    "top": "Späť hore"
+  },
+  "widget": {
+    "loading": "Načítavam…"
+  }
+}
