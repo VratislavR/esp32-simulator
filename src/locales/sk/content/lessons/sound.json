@@ -1,0 +1,1934 @@
+{
+  "S1": {
+    "title": "Počúvaj",
+    "heading": "Počuj, čo mikrofóny naozaj posielajú",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span></span>Dva mikrofóny, dve cesty dnu. <b>INMP441</b> je digitálny: má vlastný zosilňovač a 24-bitový prevodník a posiela čísla cez I2S. KY-037 má dva výstupy. <b>AO</b> je samotné napätie mikrofónu: drobná vlna na stálom <i>predpätí</i>. <b>DO</b> je áno/nie z komparátora LM393, ktorý sa nastavuje modrým trimrom. S1 vzorkuje AO 16 000-krát za sekundu cez DMA prevodníka (žiadne <code>analogRead()</code> v cykle), kreslí ho ako osciloskop, ukazuje, kde v rozsahu ADC leží, a pomôže ti nastaviť trimer. Obrazovka <b>mics</b> dá oba mikrofóny vedľa seba. Na tejto úlohe stoja všetky ostatné úlohy o zvuku: vzorkovač, 4-sekundový kruhový buffer a merač úrovne sú v <code>kit/lib/sound-kit</code>.",
+    "goalLine": "Uvidíš svoj hlas a tlesknutie ako vlnu, porovnáš oba mikrofóny, odčítaš predpätie (alebo bity) a nastavíš komparátor tak, aby reagoval len na hlasné zvuky.",
+    "goalCheck": [
+      "<b>scope</b> ukazuje v tichu rovnú čiaru a pri reči vlnu, pískanie stojí na mieste (spúšťanie je zapnuté).",
+      "Obrazovka <b>bias</b> ukazuje predpätie tvojho modulu v mV a pri tlesknutí zblízka sa neobjaví CLIPPING. Vyskúšal sa aj <code>atten 6</code> a krok sa zmenšil na polovicu.",
+      "Na obrazovke <b>comparator</b> sa DO rozsvieti pri tlesknutí a pri bežnej reči ostane zhasnuté: „tuned“.",
+      "<code>status</code> vypíše <code>16000 Hz measured</code> a <code>DMA overruns 0</code>.",
+      "S oboma mikrofónmi ukáže <b>mics</b>, o koľko dB zreteľnejšie počuje slovo INMP441."
+    ],
+    "learn": [
+      "analógový a digitálny mikrofón",
+      "I2S",
+      "predpätie",
+      "útlm ADC",
+      "priebežné ADC + DMA",
+      "kruhový buffer",
+      "6 dB na bit, rezerva",
+      "komparátor a hysteréza",
+      "dBFS"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S1 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S1 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Ktorý mikrofón úloha používa. <code>auto</code> (na začiatku) po štarte 0,3 s počúva, či je pripojený INMP441. Uloží sa do NVS (priestor <code>sound</code>) a doska sa reštartuje.",
+        "see": "<code>Microphone: INMP441 (I2S, digital) (mic setting: inmp441)</code>, vpravo hore na displeji malé <b>D</b> namiesto kontrolky DO.",
+        "fix": "Ostáva pri KY-037: skontroluj SCK 40, WS 41, SD 42, L/R na GND."
+      },
+      "2": {
+        "does": "Otvorí aj druhý mikrofón a ukáže oba pod sebou, INMP441 hore: ticho každého v dBFS a o koľko si nad ním.",
+        "see": "<code>INMP441 hears it 12 dB more clearly</code> (číslo závisí od miestnosti), stopa KY-037 je zrnitejšia.",
+        "fix": "Len jedna stopa: druhý mikrofón nie je zapojený. Zapoj ho a stlač RST, S1 ho hľadá pri štarte."
+      },
+      "3": {
+        "does": "INMP441 nemá pin DO, doska porovnáva v programe. thresh je hranica v dB nad tichom (bežne 15) s hysterézou 3 dB.",
+        "see": "<code>- software comparator at 20 dB</code>, na obrazovke comparator ju prekročí len tlesknutie."
+      },
+      "4": {
+        "does": "Obrazovka <b>scope</b> kreslí posledných 20 ms. Reč spraví malú nepravidelnú vlnu, tlesknutie vyplní celé pole.",
+        "see": "Ružová vlna. Mierka vľavo narastie pri hlase na ±1 až 5 mV, pri tlesknutí na ±100 mV a viac.",
+        "fix": "Stále rovná čiara: AO nie je na GPIO 6 alebo + nie je na 3V3 (kontrolka napájania modulu musí svietiť)."
+      },
+      "5": {
+        "does": "Vzorkovač, ADC a úroveň v číslach.",
+        "see": "<code>sampler: 16000 Hz asked, 16000 Hz measured · frames dropped 0 · DMA overruns 0</code>, potom <code>ADC: attenuation 12 dB (0-3.1 V) · bias … mV</code>.",
+        "fix": "Počet overruns rastie: niečo dlho blokuje jadro 0, pozri, čo ďalšie na ňom beží."
+      },
+      "6": {
+        "does": "Pravítko 0 až 3,3 V, tvoje predpätie a rozkmit za poslednú 0,1 s.",
+        "see": "Čiara predpätia niekde okolo 1 až 2 V a rada, napríklad <code>fits in 0-1.75 V: try atten 6 (2x finer)</code>.",
+        "fix": "Predpätie blízko 0 alebo 3,3 V: modul je na 5 V alebo je uvoľnený vodič. Použi 3V3."
+      },
+      "7": {
+        "does": "Zúži rozsah ADC na 0 až 1,75 V: jeden krok bude 0,43 mV namiesto 0,76. (Dvojklik na obrazovke bias strieda 12 → 6 → 2.5 → 0.)",
+        "see": "<code>- attenuation 6 dB (0-1.75 V)</code>, na pravítku sa vyfarbený rozsah zúži a vlna na osciloskope je vyššia.",
+        "fix": "<code>CLIPPING</code>: predpätie alebo vlna sa už nezmestí. Vráť sa cez <code>atten 12</code>."
+      },
+      "8": {
+        "does": "Vypíše, ako nastaviť komparátor, a prejde na obrazovku comparator.",
+        "see": "Tri kroky: ticho → otáčaj, kým LED2 práve zhasne, tleskni → blikne, dolaď."
+      },
+      "9": {
+        "does": "Posúva prah komparátora. Sleduj kontrolku DO (vpravo hore) a pás: hore hlasitosť, dole DO.",
+        "see": "Nastavené: <code>DO follows the loud moments: tuned</code>, LED2 bliká pri tlesknutí a pri reči nesvieti.",
+        "fix": "<code>DO always on</code>: otáčaj na druhú stranu. Ktorým smerom citlivosť rastie, závisí od výrobcu."
+      },
+      "10": {
+        "does": "Každých 50 ms vypíše úroveň ako textový stĺpec (má to každá úloha o zvuku). <code>plot off</code> ho zastaví.",
+        "see": "Bežia riadky <code> 23.4 dB |#########          |   | DO 0</code>."
+      },
+      "11": {
+        "does": "Vypíše najnovších 64 vzoriek ako čísla (int16 po odčítaní predpätia, jeden krok ADC = 16).",
+        "see": "Štyri riadky po 16 čísel oddelených čiarkou, napr. <code>-32,16,48,…</code>. Vlož ich do tabuľky a nakresli čiarový graf."
+      },
+      "12": {
+        "does": "freeze podrží obraz (dvojklik na scope alebo dlhé stlačenie), span nastaví čas na šírku displeja.",
+        "see": "<code>scope frozen (freeze again to go on)</code>, pri <code>span 5</code> vidno jednotlivé vlny pískania."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Téma Zvuk, úloha po úlohe",
+        "intro": "Každá úloha má vlastný firmvér a väčšina číta ten istý mikrofón. Vyber niektorú a pozri, na čo zvuk premení."
+      },
+      "1": {
+        "title": "Od vzduchu k číslam",
+        "intro": "Osem krokov medzi tvojím hlasom a číslom, s ktorým vie kód pracovať. Krokuj, alebo ich nechaj bežať. Tlačidlá vpravo robia zvuky a každá hodnota pod obrázkom je živá."
+      },
+      "2": {
+        "title": "Analógový a digitálny mikrofón: ako I2S prenáša vzorku",
+        "intro": "KY-037 podá ESP32 napätie, ktoré treba zmerať. INMP441 si ho zmeria sám a pošle číslo. Nižšie je jeden rámec I2S na jeho troch vodičoch. Krokuj po tikoch a sleduj, ako príde 24-bitová vzorka a stane sa 16-bitovým číslom, ktoré používa každá úloha."
+      },
+      "3": {
+        "title": "Kde v rozsahu ADC leží vlna (KY-037)",
+        "intro": "Posúvaj predpätie a hlasitosť, meň útlm. ADC meria len vo vyfarbenom rozsahu, mimo neho je vlna rovno odrezaná (orezanie). Menší rozsah dáva jemnejšie kroky, kým sa doň vlna zmestí."
+      },
+      "4": {
+        "title": "Komparátor a jeho trimer",
+        "intro": "LM393 porovnáva AO s napätím nastaveným trimrom. Nad čiarou je DO na vysokej úrovni (a na module svieti LED2). Ťahaj čiarkovanú čiaru (alebo posuvník) a sleduj DO: príliš nízko sa prepína stále, príliš vysoko mu ujde aj tlesknutie."
+      },
+      "5": {
+        "title": "Čo ukazuje displej",
+        "intro": "Päť obrazoviek. Klik = ďalšia, dvojklik = akcia vľavo dole, dlhé stlačenie = podržať obraz. Vpravo hore: stĺpec úrovne, kontrolka DO (alebo <b>D</b> pri INMP441), vlnky, keď hrá reproduktor, a červená bodka vždy, keď sa nahráva (S4, S8)."
+      }
+    },
+    "steps": [
+      "Zapoj KY-037: + → 3V3 (druhý pin), G → GND, AO → GPIO 6, DO → GPIO 21. Displej ostáva ako v lekcii 03. Na module sa rozsvieti kontrolka napájania.",
+      "Nahraj <code>sound-lab-s1</code>, otvor monitor a sekundu buď ticho. <b>Kontrolný bod 1:</b> riadok <code>Mic: AO on GPIO 6 …</code> a rovná čiara na osciloskope.",
+      "Pri mikrofóne hovor, pískaj a tleskaj. <b>Kontrolný bod 2:</b> tri rôzne vlny, pískanie stojí na mieste.",
+      "Preklikni sa na <b>bias</b>, odčítaj predpätie v mV a skús útlm, ktorý ti poradí. <b>Kontrolný bod 3:</b> pri tlesknutí z 20 cm sa neobjaví CLIPPING.",
+      "Napíš <code>pot</code> a nastav komparátor. <b>Kontrolný bod 4:</b> „tuned“ na obrazovke comparator.",
+      "Napíš <code>status</code>. <b>Kontrolný bod 5:</b> 16000 Hz measured, 0 overruns."
+    ],
+    "note": "S INMP441 je mierka osciloskopu v % plného rozsahu, obrazovka bias sa zmení na rebrík jeho 24 bitov (každý bit = 6 dB, vidno, koľko ich zvuk využíva a aká ostáva rezerva), komparátor je v programe a <b>numbers</b> pridá dB SPL. Od KY-037 nečakaj zázraky: nemá zosilňovač. Na AO je surové napätie kapsuly, pri hlase pár milivoltov, takže reč využije len hŕstku zo 4096 krokov ADC. Je to preto dobrý snímač <b>hlasitosti</b> (tlesknutie, klopanie, hluk, rytmus) a len hrubý mikrofón. DO je jediný komparátor: tlesknutie na ňom spraví desiatky hrán, ako vlna prechádza cez hranicu, preto úlohy počúvajú AO a DO slúži na kontrolku a ako druhý názor. Vzorkuje sa cez ADC1, ktorý funguje aj so zapnutou Wi-Fi (ADC2 nie).",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S2": {
+    "title": "Hlasitosť",
+    "heading": "Hlukomer pre tvoju miestnosť",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span><span class=\"opt\">MAX98357A + reproduktor (nie je nutný)</span></span>Aké je to hlasné? S <b>INMP441</b> ukazuje S2 skutočné <b>dB SPL</b> (podľa datasheetu dáva −26 dBFS pri 94 dB SPL, teda RMS dBFS + 111): 30 šepot, 60 reč, 85 hranica rizika pre sluch. S KY-037 ukazuje dB nad tichom tvojej miestnosti. Vzorky premieňa na decibely tak ako hlukomer: vyhladenie <b>fast</b> (125 ms) alebo <b>slow</b> (1 s), podržanie špičky a šumové pozadie, ktoré sa naučí tvoju miestnosť. K tomu minútový graf, desaťminútový denník hluku a alarm, ktorý rozsvieti LED z lekcie 02 na GPIO 4, keď je príliš dlho príliš hlučno.",
+    "goalLine": "Odčítaš úroveň v miestnosti (s INMP441 v dB SPL), uvidíš rozdiel medzi fast a slow, povedieš denník a spustíš (aj stíšiš) alarm.",
+    "goalCheck": [
+      "<b>meter</b> ukazuje v tichu asi 0, pri reči 15 až 25, pri tlesknutí 40 a viac a napíše, čomu to zhruba zodpovedá.",
+      "So <code>speed slow</code> sa číslo upokojí, značka špičky tlesknutie stále zachytí.",
+      "Po pár minútach vypíše <code>diary</code> riadky s hodnotami low / avg / high.",
+      "Sekunda hlasnej hudby zafarbí obrazovku <b>alarm</b> na červeno a rozsvieti LED, tlačidlo ho stíši."
+    ],
+    "learn": [
+      "decibely (+6 = ×2)",
+      "RMS",
+      "dB SPL chce známu citlivosť",
+      "bez váhovania a dBA",
+      "hranica rizika 85 dB",
+      "vyhladenie fast / slow",
+      "šumové pozadie",
+      "ochrana pred ozvenou"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S2 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S2 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Obrazovka <b>meter</b>: veľké číslo sú dB nad tichom tvojej miestnosti.",
+        "see": "Pri reči asi 15 až 25 („talking“), pri tlesknutí 40 a viac („shout, clap, bang“). Biela značka je podržaná špička.",
+        "fix": "Stále 0: ticho sa učilo, kým sa hovorilo. Napíš <code>quiet</code> a pol sekundy mlč."
+      },
+      "2": {
+        "does": "Prepne merač, grafy a alarm na vyhladenie 1 s (prepína aj dvojklik na meter).",
+        "see": "<code>- slow: 1 s smoothing</code>, číslo sa hýbe pokojne a tlesknutie ho takmer nezdvihne."
+      },
+      "3": {
+        "does": "Prepína medzi dB SPL (len INMP441) a dB nad tichom.",
+        "see": "<code>- units: dB above the quiet</code>, pri KY-037 <code>units spl</code> odpovie <code>dB SPL needs the INMP441 (its sensitivity is known)</code>."
+      },
+      "4": {
+        "does": "Hranica alarmu: 30 až 120 dB SPL (bežne 80) alebo 3 až 60 dB nad tichom (bežne 35). Uloží sa do NVS (priestor <code>loud</code>).",
+        "see": "<code>- limit 75 dB SPL</code>, bodkovaná červená čiara sa posunie."
+      },
+      "5": {
+        "does": "Pri alarme zahrá reproduktor raz melódiu (tlačidlo ju tiež zastaví). Ochrana pred ozvenou nedovolí, aby S2 meral vlastnú melódiu.",
+        "see": "<code>- alarm sound off</code>."
+      },
+      "6": {
+        "does": "Prekročenie hranice počas <code>hold</code> (1 s) spustí alarm.",
+        "see": "<code>x too loud: 38 dB</code>, obrazovka <b>alarm</b> pulzuje na červeno, LED na GPIO 4 svieti (ak je zapojená).",
+        "fix": "Bez alarmu: <code>alarm on</code> alebo nižší <code>limit</code>."
+      },
+      "7": {
+        "does": "Kým alarm zvoní, stíši ho akékoľvek stlačenie. Znova sa pripraví, keď je v miestnosti pokoj (3 dB pod hranicou).",
+        "see": "<code>- alarm silenced</code>, neskôr <code>+ calm again</code>."
+      },
+      "8": {
+        "does": "Vypíše posledných desať minút, jeden riadok na 10 s: najtichšie, priemer, najhlasnejšie a ALARM.",
+        "see": "Riadky <code>  60s     2   11   34  |=====      |</code>.",
+        "fix": "Prázdny: denník pridá riadok každých 10 s. Vráť sa o pár minút."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Čo je decibel",
+        "intro": "Uši počujú pomery, nie rozdiely, preto sa hlasitosť meria v decibeloch: 20 × log10(toto ÷ ticho). Posúvaj hlasitosť a sleduj vlnu: každých +6 dB zdvojnásobí jej výšku, +20 dB je desaťkrát."
+      },
+      "1": {
+        "title": "Fast, slow a pozadie",
+        "intro": "Ten istý zvuk cez tri pohľady merača, prehrávaný dookola. Vyber scénu. Pozadie sleduje ticho: klesne hneď a stúpa len o 0,5 dB za sekundu, takže ventilátor, ktorý beží ďalej, sa stane novým tichom."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (speed, quiet, diary, alarm), dlhé stlačenie = znova sa naučiť ticho. Kým alarm zvoní, stíši ho akékoľvek stlačenie."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v S1. Voliteľne LED z lekcie 02 na GPIO 4 cez rezistor (svetlo alarmu).",
+      "Nahraj <code>sound-lab-s2</code> a sekundu buď ticho. <b>Kontrolný bod 1:</b> meter ukazuje 0 až 3 dB, „quiet“.",
+      "Hovor bežným hlasom z 30 cm. <b>Kontrolný bod 2:</b> 15 až 25 dB, „talking“.",
+      "<code>speed slow</code>, potom <code>speed fast</code>. <b>Kontrolný bod 3:</b> vieš opísať rozdiel.",
+      "Pusti pri mikrofóne hlasnú hudbu. <b>Kontrolný bod 4:</b> na obrazovke alarm je TOO LOUD, stíš ho tlačidlom.",
+      "Nechaj to desať minút a napíš <code>diary</code>. <b>Kontrolný bod 5:</b> tabuľka desiatich minút v tvojej miestnosti."
+    ],
+    "note": "dB SPL potrebuje mikrofón so známou citlivosťou: INMP441 ju má v datasheete, preto ich S2 vie ukázať (bez váhovania, asi ±2 dB. Skutočné hlukomery často ukazujú dBA, kde sú frekvencie vážené ako v uchu a hlboké bzučanie vyjde nižšie). Čísla z KY-037 sú dB nad tichom <i>tvojej</i> miestnosti, nie dB SPL z kalibrovaného prístroja: na to by bol potrebný referenčný mikrofón a citlivosť kapsuly. Pozadie sa učí prvú polsekundu po štarte alebo po <code>quiet</code>, potom ticho sleduje (nadol hneď, nahor 0,5 dB/s). Nastavenia (speed, limit, hold, alarm) prežijú reset v NVS, denník nie.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S3": {
+    "title": "Ovládanie tlesknutím",
+    "heading": "Zapínaj veci rukami",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span><span class=\"opt\">MAX98357A + reproduktor (nie je nutný)</span></span>Jedno tlesknutie prepne LED, dve zmenia farbu RGB, tri uspia displej, štyri spustia párty. Hlas, pískanie ani hudba sa nerátajú: tlesknutie nie je len hlasné, má <b>tvar</b> (skok do 4 ms, koniec do 160 ms). Tlesknutia blízko seba tvoria jeden vzor, pauza 0,65 s ho ukončí. Čo ktorý vzor robí, určuje mapa v NVS, ktorú môžeš zmeniť, a každá akcia odpovie vlastným zvukom z reproduktora.",
+    "goalLine": "1, 2, 3 a 4 tlesknutia budú robiť štyri rôzne veci, overíš, že reč ich nespustí, a naladíš detektor na svoje tlesknutie.",
+    "goalCheck": [
+      "Jedno tlesknutie prepne LED na GPIO 4 (alebo vypíše <code>LED on</code>), dve zmenia farbu RGB.",
+      "Na obrazovke <b>timeline</b> má tlesknutie tyrkysovú vlajku, vyslovené slovo žltý stĺpec <i>long</i> a nič sa nestane.",
+      "<code>learn</code> + 5 tlesknutí nastaví <code>sens</code> podľa najslabšieho z nich.",
+      "Vzor zmenený cez <code>map</code> prežije reset."
+    ],
+    "learn": [
+      "zistenie nástupu",
+      "tvar tlesknutia",
+      "hysteréza",
+      "zoskupovanie v čase",
+      "kalibrácia z dát",
+      "mapa v NVS",
+      "zvuk ako spätná väzba",
+      "ochrana pred ozvenou"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S3 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S3 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Jedno tlesknutie = <code>led</code>, dve = <code>colour</code> (tak je to na začiatku, tri = <code>screen</code>, štyri = <code>party</code>).",
+        "see": "<code>- 1 clap -> led</code>, <code>+ LED on</code>, potom <code>- 2 claps -> colour</code>, <code>+ colour: warm white</code>. Oboje ukazuje obrazovka <b>lamp</b>.",
+        "fix": "Nič: tlesknutia sú príliš slabé na <code>sens</code> 18 dB. Skús <code>learn</code>."
+      },
+      "2": {
+        "does": "Vypisuje každé tlesknutie, dlhý zvuk aj skupinu, keď nastanú.",
+        "see": "<code>  clap at 5120 ms: 31.0 dB, 48 ms long</code>, <code>  LONG (not a clap) at …: 22.0 dB, 380 ms long</code>, <code>  group of 2: gaps 290 ms</code>.",
+        "fix": "Zastavíš to cez <code>test off</code>."
+      },
+      "3": {
+        "does": "Prejde na <b>tune</b>: tleskni 5-krát, ako bežne tleskáš. sens bude 60 % najslabšieho (medzi 8 a 40 dB) a uloží sa.",
+        "see": "<code>- clap 1 of 5: 29 dB</code> … <code>+ learnt: sens 17 dB (saved)</code>, päť stĺpcov s dB a ms.",
+        "fix": "Reč počas učenia sa ráta do <i>long (voice?)</i>, nie ako tlesknutie."
+      },
+      "4": {
+        "does": "Tri tlesknutia odteraz zahrajú twinkle z reproduktora. Akcie: led colour dark screen view party tune none.",
+        "see": "<code>+ 3 claps -> tune (saved)</code>, <code>maps</code> vypíše všetky štyri."
+      },
+      "5": {
+        "does": "Každá akcia odpovie zvukom: LED hore/dole, rozložený akord pre farbu, cvaknutie pre displej a obrazovku, fanfára pre párty, hlboké Nie, keď vzor nemá akciu. <code>sound off</code> ich stíši (uloží sa).",
+        "see": "<code>+ pattern sounds off (saved)</code>."
+      },
+      "6": {
+        "does": "Vzor ukončí kratšia pauza: reaguje to rýchlejšie, ale pomalé tlesknutia sa rozdelia na dva vzory.",
+        "see": "<code>+ pause 400 ms ends a pattern (saved)</code>."
+      },
+      "7": {
+        "does": "Spustí akciu bez tlesknutia (na vyskúšanie zapojenia).",
+        "see": "<code>+ party!</code>, 2 s dúhy na RGB LED."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Je to tlesknutie? Detektor po 4 ms",
+        "intro": "Rovnaké pravidlá ako v kit/lib/sound-kit/src/onsets.h, spustené na zvuku podľa tvojho výberu. Krokuj po jednej snímke alebo ho pusti, posúvaj hranice nástupu a uvoľnenia. Pripravený → hlasno (ONSET) → ticho (CLAP, ak to bolo krátke, inak LONG) → po 40 ms ticha znova pripravený."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (test, colour, maps, learn), dlhé stlačenie = learn."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v S1. Voliteľne LED z lekcie 02 na GPIO 4.",
+      "Nahraj <code>sound-lab-s3</code> a sekundu buď ticho. <b>Kontrolný bod 1:</b> <b>timeline</b> ukazuje rovnú čiaru s hranicami nástupu a uvoľnenia.",
+      "Tleskni raz, potom dvakrát. <b>Kontrolný bod 2:</b> LED sa prepne, RGB zmení farbu.",
+      "Hovor pri mikrofóne normálne. <b>Kontrolný bod 3:</b> žlté stĺpce <i>long</i>, žiadna akcia.",
+      "<code>learn</code> a 5 tlesknutí. <b>Kontrolný bod 4:</b> nová hodnota <code>sens</code>, uložená.",
+      "<code>map 1 party</code>, tleskni raz, resetuj dosku a tleskni znova. <b>Kontrolný bod 5:</b> stále párty."
+    ],
+    "note": "Vlastné zvuky dosky sa nikdy nerátajú ako tlesknutie: kým hrá reproduktor (a ešte 200 ms), detektor nedostáva dáta, to je ochrana pred ozvenou. Päť a viac tlesknutí za sebou je potlesk a neurobí nič. Tri tlesknutia zhasnú podsvietenie: vráti sa po 30 s alebo pri stlačení tlačidla, takže o displej neprídeš. Detektor počúva AO cez merač úrovne, nie DO: jedno tlesknutie spraví na DO desiatky hrán.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S4": {
+    "title": "Diktafón",
+    "heading": "Nahrávanie spúšťané hlasom",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span><span class=\"opt\">Wi-Fi (W1) (nie je nutná)</span><span class=\"opt\">MAX98357A + reproduktor (nie je nutný)</span></span>V pohotovosti doska čaká na zvuk hlasnejší, než je spúšťacia úroveň, a potom nahráva do PSRAM. Začína pol sekundy <i>pred</i> spustením (kruhový buffer to ešte má) a končí po 1,2 s ticha. Najviac 12 nahrávok, 6 MB, po resete zmiznú. Vypočuješ si ich v telefóne na <code>http://bench.local</code> (sieť Wi-Fi uložená v W1 a token správcu), stiahneš ako WAV cez USB pomocou <code>tools/sound_pull.py</code> alebo prehráš z reproduktora dosky (<code>play 3 0.7</code>: pomalšie a hlbšie). Kým doska nahráva, vždy ukazuje REC a svieti červená LED, nech nahrávanie spustil ktokoľvek.",
+    "goalLine": "Nahráš vetu bez dotyku, uvidíš zvuk spred spustenia, prehráš ju v telefóne a jednu nahrávku stiahneš do počítača ako súbor WAV.",
+    "goalCheck": [
+      "<code>arm</code> a hovor: obrazovka <b>recorder</b> prejde ARMED → REC → ARMED a <code>clips</code> vypíše hlasovú nahrávku.",
+      "Buchnutie dverí alebo jedno tlesknutie nahrávanie spustí, ale zahodí sa (príliš krátke).",
+      "Stránka v telefóne na <code>http://bench.local</code> sa odomkne tokenom, nakreslí nahrávku a prehrá ju.",
+      "<code>tools/sound_pull.py</code> zapísal súbor .wav, ktorý sa v počítači prehrá.",
+      "<code>play</code> (alebo dvojklik na <b>clips</b>) prehrá vybranú nahrávku z reproduktora dosky, <code>play 1 2</code> je veverička."
+    ],
+    "learn": [
+      "zvuk spred spustenia z buffera",
+      "spustenie + podržanie",
+      "úložisko nahrávok v PSRAM",
+      "formát WAV",
+      "odpoveď posielaná po častiach",
+      "base64 + CRC-32",
+      "rýchlosť prehrávania = výška",
+      "tokeny a viditeľné nahrávanie"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S4 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S4 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Spúšťanie hlasom: zvuk hlasnejší než <code>trigger</code> (15 dB nad tichom) začne nahrávku.",
+        "see": "<code>- armed: talk and it records</code>, obrazovka <b>recorder</b> ukazuje ARMED (tyrkysový krúžok)."
+      },
+      "2": {
+        "does": "Nahráva od pol sekundy pred prvým slovom do 1,2 s po poslednom hlasnom momente.",
+        "see": "<code>x REC clip 1 (voice)</code>, červené REC 2.4 s, červená bodka v hlavičke, červená RGB LED, potom <code>+ clip 1: 3.1 s</code>.",
+        "fix": "Nespustí sa: hovor bližšie alebo <code>trigger 10</code>."
+      },
+      "3": {
+        "does": "Prehrá nahrávku 1 z reproduktora dosky rýchlosťou 0,7× (hlbšie, pomalšie). Bez čísla tú, ktorá je vybraná na obrazovke <b>clips</b>. Zosilní sa ako pri stiahnutí, ale najviac 16-krát. <code>stop</code> ju zastaví, <code>rec</code> ju zastaví pred nahrávaním a počas nahrávania sa odmietne.",
+        "see": "<code>+ playing clip 1 (4.4 s) at x0.70</code>, potom <code>- clip 1 played</code>, v hlavičke vlnky.",
+        "fix": "<code>recording: stop first (the microphone would hear the speaker)</code>."
+      },
+      "4": {
+        "does": "Vypíše nahrávky: číslo, dĺžka, hlas alebo ručne, najhlasnejšie miesto, o koľko hlasnejšie sa posiela, kedy vznikla.",
+        "see": "<code>    1    3.1s  voice  -38.2 dBFS  x23.4  2026-10-14 14:02:31</code>"
+      },
+      "5": {
+        "does": "Vypíše token správcu, ktorý si stránka v telefóne pýta (spoločný s W2/R7/R8).",
+        "see": "<code>Admin token: 3f…</code> a kam ho vložiť.",
+        "fix": "Nedávaj ho do četov ani do gitu, <code>token new</code> ho nahradí."
+      },
+      "6": {
+        "does": "Vlastná stránka dosky: živá úroveň, arm / rec / stop, zoznam nahrávok s priebehom, prehratie a stiahnutie, voľba rýchlosti a pri každej nahrávke <b>Play on board</b> / <b>Stop on board</b>. Token ostáva len v tejto karte prehliadača.",
+        "see": "Karta nahrávky s jej tvarom, pri prehrávaní sa hýbe ukazovateľ.",
+        "fix": "„no Wi-Fi saved“: raz nahraj wifi-lab-w1 a pripoj sa. Stránka sa neotvorí: ste v rovnakej sieti? Skús IP z príkazu <code>wifi</code>."
+      },
+      "7": {
+        "does": "Najprv zatvor monitor. Napíše <code>send 1</code>, prečíta WAV v base64, overí CRC-32 a veľkosť a zapíše súbor.",
+        "see": "<code>Receiving clip 1: 99244 bytes as …</code>, potom <code>Saved … (3.1 s at 16000 Hz, 99244 bytes, CRC ok)</code>.",
+        "fix": "<code>Could not open … (is the serial monitor still open?)</code>: zatvor ho."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Nahrávanie spúšťané hlasom krok za krokom",
+        "intro": "Deväť sekúnd: buchnutie dverí a potom veta s pauzou. Krokuj alebo to pusti, posúvaj spúšťaciu úroveň a podržanie. Žltá = zvuk spred spustenia z buffera, červená = nahraté, sivá = zahodené."
+      },
+      "1": {
+        "title": "Ako zvuk dostať von",
+        "intro": "Tri cesty: telefón cez Wi-Fi, počítač cez sériový port USB alebo vlastný reproduktor dosky. Nižšie je 44 bajtov, ktorými sa začína každý súbor WAV (pre 3,2 s nahrávku pri 16 000 Hz)."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Tri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (arm, next, wifi), dlhé stlačenie = rec / stop."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v S1. Doska potrebuje sieť Wi-Fi uloženú v W1 (len pre stránku v telefóne).",
+      "Nahraj <code>sound-lab-s4</code>. <b>Kontrolný bod 1:</b> na obrazovke recorder je OFF a po pripojení Wi-Fi <code>page: http://bench.local</code>.",
+      "<code>arm</code> a povedz vetu. <b>Kontrolný bod 2:</b> jedna nahrávka, pred prvým slovom žltý zvuk spred spustenia.",
+      "Tleskni raz. <b>Kontrolný bod 3:</b> <code>a bang, not a voice: clip 2 dropped</code>.",
+      "Otvor stránku v telefóne a vlož <code>token</code>. <b>Kontrolný bod 4:</b> nahrávka sa prehrá.",
+      "Zatvor monitor a spusti <code>tools/sound_pull.py</code>. <b>Kontrolný bod 5:</b> súbor .wav v počítači."
+    ],
+    "note": "Súkromie je zabudované, nie voliteľné: nahrávanie sa na doske vždy ukazuje (REC, červená bodka, červená LED), nech ho spustí ktokoľvek, každý prístup k zvuku na stránke potrebuje token správcu a nahrávky sú len v RAM a po resete zmiznú. Zvuk bude tenký a so šumom: nahrávky sa pri odosielaní zosilňujú (až 64-krát) a s hlasom sa zosilní aj šum. Tento modul je najprv snímač hlasitosti a až potom mikrofón.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S5": {
+    "title": "Spektrum",
+    "heading": "Pozri sa, aké frekvencie sú vo zvuku",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span><span class=\"opt\">MAX98357A + reproduktor (nie je nutný)</span></span>Naša vlastná FFT (bez knižnice) spracuje najnovších 512 vzoriek asi 25-krát za sekundu: stĺpce od 100 Hz do 8 kHz, bežiaci vodopád, ladička, ktorá pomenuje tón, čo pískaš alebo hmkáš, a hra ovládaná výškou pískania. S reproduktorom sa doska overí sama: <code>ref</code> zahrá referenčný tón pre ladičku, <code>sweep</code> prejde stĺpcami od 100 Hz do 8 kHz.",
+    "goalLine": "Zistíš frekvenciu svojho pískania, uvidíš, prečo sú jemnejšie pásma pomalšie, a získaš body v hre steer.",
+    "goalCheck": [
+      "<b>bars</b> ukazuje pri pískaní jeden vysoký stĺpec a pri reči veľa nízkych.",
+      "<b>tuner</b> pomenuje tvoj tón a ručička do ±5 centov zozelenie do tyrkysova.",
+      "<code>fft 1024</code> a <code>fft 256</code>: vieš povedať, čo sa zmenilo (Hz na pásmo, rýchlosť reakcie).",
+      "<b>steer</b>: máš aspoň 3 zasiahnuté ciele."
+    ],
+    "learn": [
+      "pásma FFT",
+      "Hannovo okno a presakovanie",
+      "Nyquist (8 kHz)",
+      "rozlíšenie a rýchlosť",
+      "logaritmická frekvencia",
+      "tóny a centy",
+      "referenčné tóny",
+      "logaritmický prechod"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S5 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S5 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Obrazovka <b>bars</b>: pri pískaní jeden vysoký stĺpec (1 až 3 kHz), pri hmkaní nižšie a širšie.",
+        "see": "Hore <code>loudest 1.76 kHz (A6)</code>, vpravo <code>N 512 - 31 Hz/bin - … us</code>.",
+        "fix": "Nič sa nehýbe: pískaj na šírku dlane od mikrofónu (modul nemá zosilňovač)."
+      },
+      "2": {
+        "does": "Vypíše 5 najsilnejších frekvencií s ich tónmi.",
+        "see": "<code>   1765.6 Hz   -31.2 dBFS  A6   +2 cents</code> …"
+      },
+      "3": {
+        "does": "Dvojnásobok vzoriek: pásma po 15,6 Hz, ale každá odpoveď sa pozerá na 64 ms. <code>fft 256</code>: pásma 62,5 Hz, 16 ms.",
+        "see": "<code>- FFT 1024: 15.6 Hz per bin, 64 ms window</code>."
+      },
+      "4": {
+        "does": "1 s sínusu z reproduktora: tón najbližší tomu, čo sa za posledné 2 s pískalo, inak A4. S5 číta buffer priamo, takže svoj tón počuje zámerne. To isté robí dvojklik na <b>tuner</b>.",
+        "see": "<code>- reference A4 = 440.0 Hz, 1 s</code>, ladička ukáže A4 s ručičkou blízko 0.",
+        "fix": "Odchýlka mnoho centov: reproduktor aj mikrofón sú v poriadku, pozri <code>a4</code>."
+      },
+      "5": {
+        "does": "4 s tónu od 100 Hz do 8 kHz v logaritmickej mierke, displej prejde na vodopád.",
+        "see": "Šikmá čiara, ktorá vodopádom stúpa rovnomerne: logaritmická frekvencia ako pri stĺpcoch."
+      },
+      "6": {
+        "does": "Naladí mená tónov na A4 = 442 Hz (robia to niektoré orchestre).",
+        "see": "<code>- A4 = 442.0 Hz</code>, centy na ladičke sa posunú asi o 8."
+      },
+      "7": {
+        "does": "Bodka sleduje výšku tvojho tónu v logaritmickej mierke (600 až 2500 Hz). Bod získaš, keď ju v krúžku udržíš 1 s. RGB LED má farbu bodky.",
+        "see": "<code>+ target 1!</code> a nový krúžok inde.",
+        "fix": "Nedosiahneš hore: <code>range 500 2000</code>."
+      },
+      "8": {
+        "does": "Čo táto FFT vidí a čo nie.",
+        "see": "Do 8000 Hz (Nyquist), pásma po 31,2 Hz, 32 ms na odpoveď a upozornenie na chýbajúci zosilňovač."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Poskladaj zvuk a pozri jeho spektrum",
+        "intro": "Najviac tri tóny a šum, hore vzorky a pod nimi pásma FFT. Vypni okno a uvidíš presakovanie, zmeň N a vymeníš ostré pásma za pomalšiu odpoveď."
+      },
+      "1": {
+        "title": "Od pískania k tónu",
+        "intro": "Šesť krokov, presne tých, ktoré obrazovka tuner robí 25-krát za sekundu. Posúvaj frekvenciu pískania a sleduj, ako parabola nájde výšku medzi dvoma pásmami."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (hold, hold, peaks, target), dlhé stlačenie = podržať."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v S1.",
+      "Nahraj <code>sound-lab-s5</code>. <b>Kontrolný bod 1:</b> pri štarte sa vypíšu limity.",
+      "Pískaj stály tón na obrazovke <b>bars</b>, potom <b>waterfall</b>. <b>Kontrolný bod 2:</b> na vodopáde je jedna jasná čiara.",
+      "<b>tuner</b>: pískaj, kým ručička nie je tyrkysová. <b>Kontrolný bod 3:</b> meno tónu, ktoré vieš zopakovať.",
+      "<code>fft 256</code>, <code>fft 1024</code>, späť na <code>fft 512</code>. <b>Kontrolný bod 4:</b> rozdiel je viditeľný.",
+      "<b>steer</b>: získaj 3 body. <b>Kontrolný bod 5:</b> <code>target 3!</code>."
+    ],
+    "note": "Limity, ktoré sa oplatí poznať: pri 16 000 vzorkách za sekundu nevidno nič nad 8 kHz (Nyquist) a vyššie zvuky sa preložia späť ako falošné. Každé pásmo sa učí vlastné ticho (ventilátor bzučí nízko, notebook píska vysoko), preto obrazovky ukazujú dB nad pozadím daného pásma. Reč má veľa harmonických a žiadnu jasnú špičku, preto ladička chce čistotu ≥ 12 dB: pískaj alebo hmkaj.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S6": {
+    "title": "Zvukové hry",
+    "heading": "Hraj sa s tým, čo mikrofón počuje",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">KY-037 alebo INMP441</span><span class=\"opt\">MAX98357A + reproduktor (nie je nutný)</span></span>Tri hry na jeden mikrofón, každá počúva, len kým je na displeji. <b>knock</b>: zámok, ktorý sa otvorí na tvoj tajný rytmus klopania, rýchly aj pomalý. <b>bird</b>: Clap Bird, každé tlesknutie je mávnutie krídel. <b>party</b>: doska nájde v hudbe rytmus a svieti podľa neho. S reproduktorom: pípnutia, cinknutia a náraz v Clap Bird, prehratie tajného klopania a melódia pri otvorení.",
+    "goalLine": "Otvoríš zámok tajným klopaním (a nesprávnym nie), v Clap Bird prejdeš cez 5 stĺpov a párty sa chytí tempa skladby.",
+    "goalCheck": [
+      "<code>knock set</code> + rytmus uložil tajomstvo, ten istý rytmus pomalšie stále otvorí (LED na GPIO 4, na 5 s zelená RGB).",
+      "Iný rytmus zámkom zatrasie: <code>locked: the rhythm is off</code>.",
+      "Clap Bird: skóre 5 alebo viac a <code>best</code> prežije reset.",
+      "<b>party</b> ukazuje BPM blízke tempu skladby."
+    ],
+    "learn": [
+      "rytmus nezávislý od tempa",
+      "tolerancia",
+      "fyzika hry s pevným krokom",
+      "oneskorenie (nástup a tlesknutie)",
+      "zistenie rytmu",
+      "tempo ako medián",
+      "jeden snímač, veľa použití"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S6 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S6 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Ďalší vzor sa stane tajomstvom (2 až 12 klopnutí, ukončí ho 1,5 s ticha). Uloží sa do NVS.",
+        "see": "<code>- knock your new secret, then wait 1.5 s</code>, potom <code>+ secret saved: 5 knocks, 1.2 s</code>.",
+        "fix": "<code>a secret needs 2 knocks or more</code>."
+      },
+      "2": {
+        "does": "Každý dokončený vzor sa porovná s tajomstvom.",
+        "see": "<code>+ OPEN (score 92)</code>: oblúk zámku sa zdvihne, LED na GPIO 4 a RGB LED svietia 5 s na zeleno. Nesprávne: <code>x locked: the rhythm is off</code>.",
+        "fix": "Klopnutia chýbajú: klop pevne a blízko mikrofónu, <code>knock show</code> vypíše oba rytmy."
+      },
+      "3": {
+        "does": "Prehrá tajomstvo ako cvaknutia v presných časoch klopnutí (esp_timer to kontroluje každé 2 ms).",
+        "see": "<code>- playing the secret: 5 knocks</code> a tvoj rytmus z reproduktora.",
+        "fix": "<code>sound is off: sound on</code>."
+      },
+      "4": {
+        "does": "Každá medzera sa môže líšiť o 20 % vzoru (bežne 12).",
+        "see": "<code>- tolerance 20%</code>."
+      },
+      "5": {
+        "does": "Clap Bird: nové kolo. Začne sa tlesknutím a každé tlesknutie je mávnutie.",
+        "see": "<code>clap to fly!</code>, neskôr <code>+ new best: 6</code>.",
+        "fix": "Máva neskoro: najrýchlejšie sa zachytia krátke a ostré tlesknutia ako klopnutie."
+      },
+      "6": {
+        "does": "Vypne zvuky hier z reproduktora (uloží sa do NVS, priestor <code>games</code>).",
+        "see": "<code>- game sounds off</code>."
+      },
+      "7": {
+        "does": "Tik pri každom údere. Doska po každom asi 200 ms nepočuje (ochrana pred ozvenou), údery v tom čase sa vynechajú. Na začiatku je vypnuté.",
+        "see": "<code>- a tick on every beat (the board can't hear for ~200 ms after it)</code>."
+      },
+      "8": {
+        "does": "Na obrazovke <b>party</b> každý úder blikne farbou, vyšle krúžok a rozsvieti RGB LED.",
+        "see": "Po niekoľkých úderoch číslo BPM (napr. 120).",
+        "fix": "Priveľa úderov: <code>party sens 2.0</code>. Primálo: <code>party sens 1.3</code>."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Ako zámok porovnáva klopanie",
+        "intro": "Klop tlačidlom (alebo medzerníkom). Prvý vzor sa stane tajomstvom, ďalšie sa porovnávajú medzeru po medzere ako podiel celého vzoru, takže na rýchlosti nezáleží. Posúvaj toleranciu."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Tri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (knock set, bird, party reset), dlhé stlačenie = knock show. V tejto ukážke je klik na displej (alebo medzerník) tlesknutie: Clap Bird sa dá hrať."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v S1. Voliteľne LED z lekcie 02 na GPIO 4 ako závora zámku.",
+      "Nahraj <code>sound-lab-s6</code>. Na obrazovke <b>knock</b>: <code>knock set</code> a vyklop rytmus. <b>Kontrolný bod 1:</b> tajomstvo je uložené.",
+      "Vyklop ho znova, trochu pomalšie. <b>Kontrolný bod 2:</b> OPEN. Potom nesprávny: zamknuté.",
+      "Preklikni sa na <b>bird</b> a tleskaj. <b>Kontrolný bod 3:</b> cez 5 stĺpov.",
+      "Preklikni sa na <b>party</b> a pusti skladbu. <b>Kontrolný bod 4:</b> BPM sa ustáli."
+    ],
+    "note": "Klopnutia sú pre detektor tlesknutia (krátke rany, tu najviac 200 ms). Zámok porovnáva rytmus, nie hlasitosť ani rýchlosť, je to teda hračka, nie zabezpečenie: skopíruje ho každý, kto ťa počuje klopať. Fyzika Clap Bird beží v pevných krokoch 1/60 s, nech displej robí čokoľvek, takže hra je rovnaká pri každej snímkovej frekvencii. Mávne už pri nástupe zvuku (hneď), nie až pri dokončenom tlesknutí (o 160 ms neskôr).",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S7": {
+    "title": "Reproduktor",
+    "heading": "Rozohraj dosku: syntetizátor na jednom reproduktore",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">MAX98357A + reproduktor</span></span>Čísla idú cez I2S do <b>MAX98357A</b>, čo je zosilňovač triedy D: asi 300 000-krát za sekundu reproduktor úplne zapne a vypne a dĺžka každého impulzu sleduje číslo. Membrána je na to príliš pomalá, preto sa hýbe podľa priemeru, a to je vlna. S7 robí tóny v piatich farbách, akordy, obálky, melódie a zvuky do hier a kreslí, čo počuješ.",
+    "goalLine": "Budeš počuť rozdiel medzi piatimi vlnami, zahráš akord a melódiu, zmeníš obálku tak, že tón zaznie ako struna, a spustíš všetky zvuky do hier.",
+    "goalCheck": [
+      "Pri <code>vol 20</code> počuť z reproduktora <code>beep</code> aj uvítací pozdrav.",
+      "Na obrazovke <b>wave</b> má spektrum pri sine jednu čiaru, pri square nepárne harmonické, pri saw všetky.",
+      "S <code>adsr 1 300 0 50</code> znie <code>note A4 600</code> ako struna, s <code>adsr 300 80 65 300</code> mäkko.",
+      "<code>tune korobeiniki</code> hrá a zápis melódie sa posúva, <code>fx explosion</code> duní."
+    ],
+    "learn": [
+      "výstup I2S",
+      "zosilňovač triedy D",
+      "farba tónu = harmonické",
+      "aliasing pri 16 kHz",
+      "ADSR a cvaknutie",
+      "poltóny a akordy",
+      "tempo",
+      "generované zvuky",
+      "hlasitosť na druhú"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S7 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S7 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Začni potichu: hlasitosť je umocnená na druhú, 20 = 4 % plného rozkmitu. Uloží sa do NVS (bežne 40).",
+        "see": "<code>- volume 20</code>, potom <code>beep</code> zahrá 440 Hz.",
+        "fix": "Ticho: VIN na 5V, DIN na 47, BCLK 39, LRC 38, reproduktor vo svorke."
+      },
+      "2": {
+        "does": "Farba tónu: sine (sínus), square (obdĺžnik), triangle (trojuholník), saw (píla), noise (šum). Ďalšiu dá <code>wave next</code> alebo dvojklik na <b>wave</b>.",
+        "see": "<code>- wave square</code>, čiary spektra na 1, 3, 5… násobku tónu."
+      },
+      "3": {
+        "does": "Jeden tón (meno alebo Hz) na 600 ms. To isté robí dvojklik na <b>envelope</b>.",
+        "see": "Bodka ide po krivke ADSR.",
+        "fix": "Nad 7 kHz <code>close to 8 kHz: the limit at 16 kHz</code>."
+      },
+      "4": {
+        "does": "Obálka: nábeh v ms, pokles v ms, držanie v %, doznenie v ms (bežne 6 80 65 90). Nábeh 0 spraví cvaknutie.",
+        "see": "<code>- adsr 1 300 0 50</code>: brnknutá struna."
+      },
+      "5": {
+        "does": "Viac tónov naraz na reproduktore s jedným hlasom: doska ich sčíta do jedného buffera (30 s v PSRAM).",
+        "see": "<code>- Am = A4 C5 E5</code>, na obrazovke <b>keys</b> svietia tri klávesy."
+      },
+      "6": {
+        "does": "Tóny za sebou v tempe <code>bpm</code> (bežne 120): /4 štvrťová, /8 osminová, r pauza, . predĺžená bodkou.",
+        "see": "Klávesy sa postupne rozsvecujú."
+      },
+      "7": {
+        "does": "twinkle ode happy korobeiniki scale arpeggio. Dvojklik na <b>tunes</b> zahrá vybranú, dlhé stlačenie vyberie ďalšiu.",
+        "see": "Zápis melódie sa posúva popri žltom ukazovateli."
+      },
+      "8": {
+        "does": "Zvuky do hier podľa receptov: prechody, šum, zatvárajúci sa filter.",
+        "see": "Na obrazovke <b>fx</b> celý priebeh a cez neho ide ukazovateľ."
+      },
+      "9": {
+        "does": "Ticho.",
+        "see": "Vlnky v hlavičke zastanú."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Od čísel k pohybu membrány",
+        "intro": "Čo sa stane so vzorkou po tom, ako ju doska vypočíta, prečo je hlasitosť umocnená na druhú a ako ochrana pred ozvenou bráni, aby mikrofón bral reproduktor ako tlesknutie."
+      },
+      "1": {
+        "title": "Syntetizátor na hranie",
+        "intro": "Rovnaké vlny a obálka ako na doske. Vyber vlnu, stlač kláves a počuješ ju v prehliadači (potichu, kým nestlačíš, nič nehrá). Úchytky obálky sa dajú ťahať. Červené stĺpce sú harmonické, ktoré doska pri 16 kHz nedokáže vytvoriť: preložia sa späť ako falošné tóny."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Päť obrazoviek. Klik = ďalšia, dvojklik = akcia vľavo dole. Keys: dlhé stlačenie = ďalší akord. Tunes a fx: dlhé stlačenie vyberie ďalšiu položku. Inde dlhé stlačenie zvuk zastaví."
+      }
+    },
+    "steps": [
+      "Zapoj MAX98357A: VIN → 5V, GND, BCLK → 39, LRC → 38, DIN → 47, reproduktor do skrutkovacej svorky (červený na +). GAIN a SD ostávajú nezapojené. Mikrofón netreba.",
+      "Nahraj <code>sound-lab-s7</code>. <b>Kontrolný bod 1:</b> uvítací pozdrav a <code>start quiet: vol 20, then raise it</code>.",
+      "<code>vol 20</code>, potom päťkrát <code>wave next</code> a <code>note A4</code>. <b>Kontrolný bod 2:</b> päť farieb, päť spektier.",
+      "<code>adsr 1 300 0 50</code>, <code>note A4 600</code>, potom <code>adsr 0 0 100 0</code>. <b>Kontrolný bod 3:</b> počuť cvaknutie, ktoré obálka odstraňuje.",
+      "<code>chord Am</code>, <code>tune ode</code>, <code>fx coin</code>. <b>Kontrolný bod 4:</b> zahrajú všetky tri."
+    ],
+    "note": "Jeden reproduktor, jeden prúd dát: akordy a melódie sa najprv vypočítajú do PSRAM (najviac 30 s) a potom prehrajú. Pri 16 000 vzorkách za sekundu neexistuje nič nad 8 kHz, preto sa vysoké harmonické obdĺžnika a píly preložia späť ako falošné frekvencie: jemná drsnosť vysokých tónov, poctivý limit jednoduchého syntetizátora. Ostatné úlohy o zvuku používajú ten istý reproduktor na svoje znelky a ochrana pred ozvenou drží ich detektory hluché, kým hrá.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  },
+  "S8": {
+    "title": "Efekty hlasu",
+    "heading": "Papagáj, ktorý ťa opakuje, a živý hlas robota",
+    "goal": "<span class=\"snd-parts\"><span class=\"need\">INMP441</span><span class=\"need\">MAX98357A + reproduktor</span></span>Mikrofón dnu, reproduktor von. Povedz niečo a papagáj to zopakuje: normálne, ako <b>chipmunk</b> (veverička, 1,5× rýchlejšie), <b>giant</b> (obor, 0,7×), <b>robot</b> (kruhový modulátor + zhrubnutie na 6 bitov), s ozvenou <b>echo</b> alebo odzadu <b>reverse</b>. Potom živé efekty: ozvena, do ktorej hovoríš, a hlas robota. Papagája spúšťa hlas ako v S4 (12 dB, 0,3 s spred spustenia, podržanie 0,7 s, najviac 6 s) a sám seba nikdy nepočuje.",
+    "goalLine": "Papagáj ťa zopakuje tromi hlasmi, prehovoríš cez živú ozvenu bez pískania a vysvetlíš, prečo veverička hovorí rýchlo.",
+    "goalCheck": [
+      "Na tvoje slovo papagáj odpovedal hlasom veveričky, <code>fx giant</code> + <code>again</code> odpovedalo hlboko a pomaly.",
+      "Obrazovka <b>echo</b>: <code>echo on</code>, tlesknutie sa vracia ako slabnúce opakovania, oneskorenie asi 60 až 80 ms.",
+      "Reproduktor namierený na mikrofón vyvolal pískanie a poistka ho zastavila: <code>Howl! Move the speaker away or turn it down</code>."
+    ],
+    "learn": [
+      "prevzorkovanie = výška + rýchlosť",
+      "kruhová modulácia f±c",
+      "zníženie počtu bitov",
+      "oneskorenie + spätná väzba",
+      "zisk slučky < 1",
+      "zistenie pískania",
+      "rozpočet oneskorenia",
+      "ochrana pred ozvenou"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu S8 a nahrá ju do dosky, potom otvor monitor príkazom <code>uv run pio device monitor</code>.",
+        "see": "<code>Listening for an INMP441 on the I2S pins...</code>, <code>Microphone: INMP441 (I2S, digital) (mic setting: auto)</code> (alebo KY-037), potom <code>Sound lab S8 …</code>, zoznam príkazov a pozdrav troma tónmi z reproduktora. Pol sekundy buď ticho: <code>- learning the quiet...</code>",
+        "fix": "Vybral sa nesprávny mikrofón: <code>mic inmp441</code> alebo <code>mic ky037</code> (uloží sa, doska sa reštartuje). Bez pozdravu: reproduktor nie je nutný, skontroluj VIN a DIN. „Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Drž ju nízko: mikrofón počuje reproduktor.",
+        "see": "<code>- volume 25</code>.",
+        "fix": "S KY-037: <code>KY-037: it works, but an INMP441 sounds much clearer</code>."
+      },
+      "2": {
+        "does": "Zvuk o 12 dB hlasnejší než ticho spustí nahrávanie s 0,3 s spred spustenia, 0,7 s ticha ho ukončí a potom sa prehrá zvoleným hlasom.",
+        "see": "Bublina: <code>I'm listening...</code>, REC, potom <code>Squawk!</code> s hýbajúcim sa zobákom, <code>+ chipmunk, 1.4 s, x9 louder</code>.",
+        "fix": "<code>too short: a bang, not a word</code>: hovor trochu dlhšie. Nespustí sa: <code>trigger 8</code>."
+      },
+      "3": {
+        "does": "Hlas papagája: normal chipmunk giant robot echo reverse. Alebo dvojklik na <b>parrot</b>.",
+        "see": "<code>- voice: robot (ring modulator + bitcrush)</code>."
+      },
+      "4": {
+        "does": "Zopakuje poslednú nahrávku aktuálnym hlasom (dvojklik na <b>scope</b>).",
+        "see": "Rovnaké slová, iný hlas.",
+        "fix": "<code>nothing recorded yet: say something first</code>."
+      },
+      "5": {
+        "does": "Naživo: mikrofón → oneskorovacia linka → reproduktor. <code>delay 120</code> (20 až 500 ms), <code>feedback 60</code> (0 až 70 %). Mikrofón musí bežať na 16 000 Hz.",
+        "see": "<code>! live echo: speaker away from the mic, volume low</code>, na obrazovke <b>echo</b> opakovania jedného tlesknutia a oneskorenie ~60 až 80 ms.",
+        "fix": "Pískanie: poistka ho zastaví hlbokým Nie. Otoč reproduktor preč, zníž <code>vol</code> alebo <code>feedback</code>."
+      },
+      "6": {
+        "does": "Naživo: tvoj hlas × pomalý sínus (<code>carrier 50</code>, 10 až 300 Hz) + zhrubnutie. Z každej frekvencie f sa stane f − c a f + c.",
+        "see": "Ústa robota svietia podľa toho, čo ide von. <code>carrier 200</code> znie ako zvon."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Papagáj v tvojom prehliadači",
+        "intro": "Rovnaké efekty ako v fx.h, priamo na tejto stránke. Pripravený je ukážkový hlas. Vlastná nahrávka nie je nutná a začne sa, až keď stlačíš tlačidlo (3 s, počas nej svieti červená kontrolka, nič neopustí stránku)."
+      },
+      "1": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik = ďalšia, dvojklik = akcia vľavo dole (fx next, echo, robot, again), dlhé stlačenie = nahrávať ručne / zastaviť."
+      }
+    },
+    "steps": [
+      "Zapoj INMP441 (VDD 3V3, GND, L/R → GND, SCK 40, WS 41, SD 42) a MAX98357A s reproduktorom ako v S7. Reproduktor otoč od mikrofónu.",
+      "Nahraj <code>sound-lab-s8</code>, <code>vol 25</code>. <b>Kontrolný bod 1:</b> <code>Microphone: INMP441</code> a papagáj hovorí „Say something!“.",
+      "Povedz krátku vetu. <b>Kontrolný bod 2:</b> odpovie veverička.",
+      "<code>fx giant</code>, <code>again</code>, potom <code>fx reverse</code>, <code>again</code>. <b>Kontrolný bod 3:</b> vieš povedať, prečo je obor pomalý.",
+      "<code>echo on</code>, tleskni. <b>Kontrolný bod 4:</b> slabnúce opakovania, potom <code>echo off</code>.",
+      "<code>robot on</code>, hovor. <b>Kontrolný bod 5:</b> hlas robota, potom <code>robot off</code>."
+    ],
+    "note": "Zmena rýchlosti nahrávky mení naraz výšku aj dĺžku, preto veverička hovorí rýchlo. Posunúť výšku a rýchlosť zachovať chce oveľa viac spracovania signálu (zrnká alebo fázový vokodér). Spätná väzba: ak sa to, čo mikrofón počuje, vráti hlasnejšie, než vyšlo (zisk slučky nad 1), ide to dookola a vznikne pískanie. Poistka vypne živý efekt, keď úroveň stále rastie (9 dB za 300 ms) alebo ostáva nad −12 dBFS. Oneskorenie = jedna snímka spracovania + front reproduktora + jeho 16 ms blok DMA.",
+    "wiring": {
+      "title": "Zapojenie: mikrofóny a reproduktor (zapoj, čo úloha potrebuje, displej ostáva ako v lekcii 03)",
+      "head": [
+        "Pin modulu",
+        "ESP32-S3",
+        "Poznámky"
+      ],
+      "rows": [
+        [
+          "KY-037 + · G",
+          "3V3",
+          "Analógový mikrofón. + na druhý pin 3V3 (prvý má displej), G na GND. <b>Nikdy nie 5 V</b>: AO a DO vystúpia až na napájanie modulu a piny ESP32-S3 znesú najviac 3,3 V."
+        ],
+        [
+          "KY-037 AO",
+          "GPIO 6",
+          "Analógový výstup: napätie mikrofónu. GPIO 6 je kanál 5 prevodníka ADC1: ADC1 funguje aj so zapnutou Wi-Fi, ADC2 nie."
+        ],
+        [
+          "KY-037 DO",
+          "GPIO 21",
+          "Digitálny výstup: komparátor LM393 dá vysokú úroveň, keď je zvuk hlasnejší, než je nastavené modrým trimrom."
+        ],
+        [
+          "INMP441 VDD · GND",
+          "3V3",
+          "Digitálny mikrofón (I2S). VDD na 3V3 (lištu nepájivého poľa má spoločnú s KY-037), GND na GND. Len 3,3 V."
+        ],
+        [
+          "INMP441 L/R",
+          "GND",
+          "Nízka úroveň = hovorí v ľavom slote, ktorý doska číta."
+        ],
+        [
+          "INMP441 SCK",
+          "GPIO 40",
+          "Bitové hodiny. Riadi ich ESP32: 16 000 × 64 = 1,024 MHz."
+        ],
+        [
+          "INMP441 WS",
+          "GPIO 41",
+          "Výber slova: ľavý / pravý slot, prepína sa každých 32 tikov hodín."
+        ],
+        [
+          "INMP441 SD",
+          "GPIO 42",
+          "Dáta, najprv najvyšší bit. Pin je stiahnutý nadol, takže chýbajúci mikrofón sa číta ako nuly."
+        ],
+        [
+          "MAX98357A VIN · GND",
+          "5V",
+          "Zosilňovač reproduktora. Z 5V dá najviac (asi 3 W do 4 Ω), funguje aj z 3V3, len tichšie."
+        ],
+        [
+          "MAX98357A BCLK",
+          "GPIO 39",
+          "Bitové hodiny druhého portu I2S (I2S1, mikrofón používa I2S0, takže bežia oba naraz)."
+        ],
+        [
+          "MAX98357A LRC",
+          "GPIO 38",
+          "Výber slova (ľavý/pravý)."
+        ],
+        [
+          "MAX98357A DIN",
+          "GPIO 47",
+          "Vzorky, 16-bitové."
+        ],
+        [
+          "MAX98357A GAIN · SD",
+          "nič",
+          "Oba nechaj nezapojené: zisk 9 dB a hrá (ľavý + pravý) / 2."
+        ],
+        [
+          "reproduktor (4 Ω, 3 W)",
+          "zosilňovač + / −",
+          "Do skrutkovacej svorky zosilňovača: dva vodiče kábla JST-PH2.0, červený na +."
+        ],
+        [
+          "displej (8 vodičov)",
+          "ako v lekcii 03",
+          "Bez zmeny. Tlačidlo na GPIO 5 nie je nutné, robí to isté čo BOOT."
+        ]
+      ]
+    },
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "MICS +"
+      },
+      "2": {
+        "role": "AO"
+      },
+      "3": {
+        "role": "BLK"
+      },
+      "4": {
+        "role": "RES"
+      },
+      "5": {
+        "role": "DC"
+      },
+      "6": {
+        "role": "CS"
+      },
+      "7": {
+        "role": "SDA"
+      },
+      "8": {
+        "role": "SCL"
+      },
+      "9": {
+        "role": "AMP VIN"
+      },
+      "10": {
+        "role": "GND"
+      },
+      "11": {
+        "role": "BTN"
+      },
+      "12": {
+        "role": "MICS G"
+      },
+      "13": {
+        "role": "SD"
+      },
+      "14": {
+        "role": "WS"
+      },
+      "15": {
+        "role": "SCK"
+      },
+      "16": {
+        "role": "BCLK"
+      },
+      "17": {
+        "role": "LRC"
+      },
+      "18": {
+        "role": "BOOT"
+      },
+      "19": {
+        "role": "DIN"
+      },
+      "20": {
+        "role": "DO"
+      },
+      "21": {
+        "role": "AMP G"
+      }
+    }
+  }
+}

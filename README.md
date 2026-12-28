@@ -9,8 +9,8 @@ Praktický sprievodca a simulátor pre dosku **ESP32-S3 DevKitC-1** v slovenčin
 | Časť | Slovenčina |
 |---|---|
 | Celé rozhranie, nastavenia, čítačka kódu, stránky o čipe (ovládanie) | áno |
-| Úvod (00 – 02), Displej (03, 03b), Wi-Fi (W1 – W3), RFID a NFC (R1 – R8): lekcie aj simulátory | áno |
-| Bluetooth LE, Zvuk: lekcie aj simulátory | zatiaľ po anglicky |
+| Úvod (00 – 02), Displej (03, 03b), Wi-Fi (W1 – W3), RFID a NFC (R1 – R8), Zvuk (S1 – S8): lekcie aj simulátory | áno |
+| Bluetooth LE: lekcie aj simulátory | zatiaľ po anglicky |
 | Slovník C++, texty prehliadok kódu, opisy blokov čipu | zatiaľ po anglicky |
 
 Čo nie je preložené, zobrazí sa automaticky po anglicky. Kód, príkazy a výpisy z dosky ostávajú po anglicky zámerne, rovnako ako na skutočnej doske.

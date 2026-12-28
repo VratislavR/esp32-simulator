@@ -1,0 +1,727 @@
+{
+  "journey": {
+    "canvasLabel": "Cesta signálu: zvuk príde k mikrofónu (napätie KY-037 do ADC alebo čísla INMP441 cez I2S), ESP32-S3 ho spracuje a úloha z neho spraví niečo iné, často zvuk z reproduktora.",
+    "optional": "{{part}} (nie je nutné)",
+    "output": "→ {{out}}",
+    "path": {
+      "noMic": "(bez mikrofónu)",
+      "adcOrI2s": "ADC alebo I2S0",
+      "withSpeaker": "16 000/s · výstup I2S1"
+    },
+    "parts": {
+      "ky": "KY-037",
+      "inmp": "INMP441",
+      "mic": "KY-037 alebo INMP441",
+      "spk": "MAX98357A + reproduktor",
+      "wifi": "Wi-Fi (W1)"
+    },
+    "labs": {
+      "S1": {
+        "title": "Počúvaj",
+        "what": "surový signál: osciloskop, oba mikrofóny vedľa seba, predpätie alebo bity, komparátor",
+        "out": "displej"
+      },
+      "S2": {
+        "title": "Hlasitosť",
+        "what": "hlukomer (s INMP441 v dB SPL), 10-minútový denník, alarm",
+        "out": "LED · melódia"
+      },
+      "S3": {
+        "title": "Ovládanie tlesknutím",
+        "what": "tlesknutia (nie hlas) vo vzoroch po 1 až 4 prepínajú veci",
+        "out": "LED · RGB · zvuky"
+      },
+      "S4": {
+        "title": "Diktafón",
+        "what": "nahrávanie spúšťané hlasom, vypočuješ ho v telefóne alebo z dosky",
+        "out": "Wi-Fi · WAV · reproduktor"
+      },
+      "S5": {
+        "title": "Spektrum",
+        "what": "vlastná FFT: pásma, vodopád, ladička s referenčným tónom",
+        "out": "výška tónu"
+      },
+      "S6": {
+        "title": "Zvukové hry",
+        "what": "zámok na klopanie, Clap Bird, párty podľa rytmu",
+        "out": "hry · zvuky"
+      },
+      "S7": {
+        "title": "Reproduktor",
+        "what": "syntetizátor: vlny, tóny, akordy, obálky, melódie, zvuky do hier",
+        "out": "reproduktor"
+      },
+      "S8": {
+        "title": "Efekty hlasu",
+        "what": "papagáj, ktorý ťa opakuje ako veverička alebo robot, živá ozvena",
+        "out": "reproduktor"
+      }
+    }
+  },
+  "controls": {
+    "play": "▶ Spustiť",
+    "pause": "❚❚ Pozastaviť",
+    "speed": "rýchlosť ×{{speed}}",
+    "restart": "↺ odznova"
+  },
+  "sounds": {
+    "talk": "🗣 reč",
+    "whistle": "〰 pískanie",
+    "clap": "👏 tlesknutie",
+    "quiet": "🤫 ticho"
+  },
+  "chain": {
+    "label": "Reťazec ôsmich krokov od tlaku vzduchu po decibely, vybraný krok je nakreslený naživo pod ním.",
+    "previous": "Predchádzajúci krok",
+    "next": "Ďalší krok",
+    "position": "{{at}} / {{total}}",
+    "steps": {
+      "air": {
+        "box": "vzduch",
+        "title": "1 · Zvuk je pohyb vzduchu",
+        "text": "Tvoj hlas stovky ráz za sekundu stláča molekuly vzduchu k sebe a odťahuje ich. Pri reči z 30 cm sa tlak mení asi o 0,02 Pa okolo stálych 101 325 Pa, ktoré vzduch má vždy. Mikrofón nedostane nič viac než túto drobnú zmenu."
+      },
+      "capsule": {
+        "box": "kapsula",
+        "title": "2 · Kapsula z nej spraví napätie",
+        "text": "Strieborná plechovka na KY-037 je elektretová kapsula: tenká nabitá fólia (membrána) pred kovovou doštičkou. Vzduch fóliou hýbe, medzera sa mení a náboj z toho spraví napätie niekoľko milivoltov. Modul nemá zosilňovač, viac z neho nedostaneš."
+      },
+      "ao": {
+        "box": "pin AO",
+        "title": "3 · Na pine AO: malá vlna na veľkom stálom napätí",
+        "text": "Kapsula potrebuje napájanie, preto jej výstup sedí na stálom napätí, <b>predpätí</b> (tu asi 1,5 V, to tvoje ukáže obrazovka bias v S1). Zvuk je na ňom len vlnenie s pár mV. V skutočnej mierke ho nevidno, výrez ho zväčšuje 100-krát."
+      },
+      "adc": {
+        "box": "ADC",
+        "title": "4 · ADC ho meria 16 000-krát za sekundu",
+        "text": "ADC premení napätie na číslo od 0 do 4095. S útlmom 12 dB je rozsah 0 až 3,1 V, jeden krok je teda asi 0,76 mV a šepot má výšku len pár krokov. Menší útlm = menší rozsah = jemnejšie kroky (<code>atten</code> v S1)."
+      },
+      "dma": {
+        "box": "DMA",
+        "title": "5 · DMA zbiera výsledky bez CPU",
+        "text": "V priebežnom režime spúšťa každý prevod vlastný časovač ADC a DMA (priamy prístup do pamäte) zapíše každý výsledok, 4 bajty, do RAM samo. Po 256 výsledkoch (1 KB, 16 ms) odovzdá rámec našej úlohe vzorkovača na jadre 0. Cyklus displeja na jadre 1 naň nikdy nečaká."
+      },
+      "ring": {
+        "box": "buffer",
+        "title": "6 · 4-sekundový kruhový buffer vzoriek",
+        "text": "Vzorkovač zapisuje každú vzorku do kruhu so 65 536 miestami v PSRAM. Vzorky sú očíslované a miesto je toto číslo modulo 65 536, takže sa kruh prepíše každých 4,1 s. Osciloskop, FFT aj diktafón si z neho podľa čísla čítajú úseky, kedy chcú."
+      },
+      "bias": {
+        "box": "− predpätie",
+        "title": "7 · Odčítať predpätie",
+        "text": "Veľmi pomalý priemer sleduje predpätie (ustáli sa asi za štvrť sekundy). Každá vzorka mínus tento priemer je samotný zvuk: vlna okolo nuly. Iný modul alebo teplá miestnosť môžu predpätie posunúť, priemer ho jednoducho nasleduje."
+      },
+      "db": {
+        "box": "int16 → dB",
+        "title": "8 · Čísla, ktorým zvukový program rozumie",
+        "text": "×16 premení kroky ADC na 16-bitové zvukové jednotky (−32 768 až 32 767 ako v súbore WAV). Každých 64 vzoriek (4 ms) zmeria vzorkovač RMS rámca, čiže priemernú silu, a merač z nej spraví decibely: voči plnému rozsahu ADC (dBFS) a voči tichu tvojej miestnosti."
+      }
+    },
+    "air": {
+      "value": "nahustené = vyšší tlak, riedke = nižší · teraz {{db, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB nad tichom"
+    },
+    "capsule": {
+      "diaphragm": "membrána",
+      "plate": "doštička",
+      "box": "výstup kapsuly, posledných 40 ms (rámček ±30 mV)",
+      "value": "kapsula teraz: {{mv, number(minimumFractionDigits: 2; maximumFractionDigits: 2; signDisplay: exceptZero)}} mV"
+    },
+    "ao": {
+      "bias": "predpätie {{v, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} V: vlna je v tejto čiare, len je príliš malá",
+      "zoom": "×100 okolo predpätia (±30 mV)",
+      "valuePlus": "AO teraz: {{v, number(minimumFractionDigits: 4; maximumFractionDigits: 4)}} V = predpätie {{bias}} mV + {{mv, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} mV zvuku",
+      "valueMinus": "AO teraz: {{v, number(minimumFractionDigits: 4; maximumFractionDigits: 4)}} V = predpätie {{bias}} mV − {{mv, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} mV zvuku"
+    },
+    "adc": {
+      "dots": "40 vzoriek = 2,5 ms · bodka každých 62,5 µs · každá čiara = jeden krok ADC = {{mv, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} mV",
+      "value": "surová hodnota teraz: {{raw}} z 0-4095 · útlm {{atten}}"
+    },
+    "dma": {
+      "frame": "rámec DMA: 256 výsledkov × 4 bajty",
+      "sampler": "vzorkovač",
+      "samplerCore": "úloha, jadro 0",
+      "loopCore": "displej, jadro 1",
+      "idle": "kým sa rámec plní, CPU nerobí nič",
+      "value": "62,5 rámca za sekundu, každý 16 ms · vzorkovač sa zobudí, až keď je plný"
+    },
+    "ring": {
+      "write": "zápis",
+      "readers": {
+        "scope": "● osciloskop: číta najnovších 20 ms",
+        "fft": "● FFT: číta najnovších 512 vzoriek",
+        "recorder": "● diktafón: číta pol sekundy dozadu"
+      },
+      "size": "65 536 miest · 128 KB PSRAM · jedno kolo = 4,1 s",
+      "value": "zapísané = {{w, number}} · miesto = zapísané & 65535 = {{slot}}"
+    },
+    "bias": {
+      "raw": "surová hodnota (kroky ADC) a jej pomalý priemer: {{dc, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}",
+      "minus": "− priemer  ↓",
+      "alone": "samotný zvuk okolo 0",
+      "value": "surová {{raw}} − priemer {{dc, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} = {{diff, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} kroku"
+    },
+    "db": {
+      "frames": "8 rámcov po 64 vzoriek (po 4 ms) · ×16 = jednotky int16",
+      "value": "fast {{fast, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dBFS · pozadie {{floor, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dBFS · {{above, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB nad tichom"
+    }
+  },
+  "mics": {
+    "label": "Hore: analógová cesta KY-037 a digitálna cesta INMP441. Dole: rámec I2S na vodičoch SCK, WS a SD, kurzor číta vzorku bit po bite a z nej vznikne 16-bitové číslo.",
+    "tickLabel": "Jeden tik hodín",
+    "tick": "tik ▶",
+    "pressure": "tlak zvuku",
+    "pressureLabel": "Hodnota vzorky ako podiel plného rozsahu",
+    "output": "{{s24}} (24 bitov)",
+    "caption": {
+      "reading": "Pri každom tiku SCK dá mikrofón na SD jeden bit a ESP32 ho prečíta pri nábežnej hrane. WS hovorí, kto je na rade: nízka úroveň = ľavý slot.",
+      "shift": "Prečo >> 6 a nie o 8 viac? Keby sa vzalo horných 16 bitov, tichá miestnosť by bola takmer nula. Ponechať 6 nižších bitov navyše je zisk 12 dB: hlas využije poriadne čísla a oreže sa len tlesknutie priamo pri mikrofóne (asi 114 dB SPL)."
+    },
+    "lane": {
+      "capsule": "kapsula",
+      "fewMv": "pár mV",
+      "plusBias": "+ predpätie",
+      "onAo": "~1,5 V na AO",
+      "adcBits": "12 bitov, 0,76 mV",
+      "minusAverage": "− priemer",
+      "dmaRing": "DMA, buffer",
+      "ownAmp": "+ zosilňovač",
+      "adc24": "24-bitový ADC",
+      "insideMic": "v mikrofóne",
+      "frames": "rámce I2S",
+      "sample24": "24-bitová vzorka"
+    },
+    "frame": {
+      "left": "ľavý slot (L/R → GND: tu hovorí mikrofón)",
+      "right": "pravý slot: nikto (nuly)",
+      "firstBit": "najprv bit 23 (znamienko) … bit 0",
+      "padding": "8 výplňových núl"
+    },
+    "read": {
+      "soFar": "zatiaľ prečítané: {{got}} z 24 bitov",
+      "level": "to je {{dbfs, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dBFS, pre sínus ≈ {{spl, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB SPL (dBFS + 111, z údaja -26 dBFS pri 94 dB SPL v datasheete)",
+      "clock": "SCK = 16 000 vzoriek × 2 sloty × 32 bitov = 1,024 MHz, riadi ho ESP32 (I2S0), reproduktor používa I2S1"
+    }
+  },
+  "bias": {
+    "label": "Pravítko 0 až 3,3 voltu s vyfarbeným rozsahom ADC, čiarou predpätia a vlnou z mikrofónu, časti mimo rozsahu sú orezané.",
+    "bias": "predpätie",
+    "biasLabel": "Predpätie v milivoltoch",
+    "sound": "zvuk",
+    "soundLabel": "Hlasitosť: výška vlny",
+    "atten": "Útlm",
+    "attenOption": "atten {{db}} dB",
+    "caption": "Predpätie {{bias}} mV, zvuk ±{{a}} mV, útlm {{atten}}. Rovnakú radu vypíše na doske obrazovka bias v S1.",
+    "range": "ADC 0-{{v, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} V",
+    "steps": "1 krok ADC = {{mv, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} mV · táto vlna zaberá {{steps}} zo 4096 krokov",
+    "hint": {
+      "clipping": "CLIPPING: vlna naráža na okraj rozsahu. Ploché vrcholy = stratený zvuk (oranžová), červená = čo sa odrezalo.",
+      "nearTop": "predpätie je blízko vrchu: použi väčší atten",
+      "try6": "zmestí sa do 0-1,75 V: skús atten 6 (2× jemnejšie)",
+      "try25": "zmestí sa do 0-1,25 V: skús atten 2.5",
+      "good": "vlna sa do rozsahu zmestí: dobré"
+    }
+  },
+  "comparator": {
+    "label": "Vlna AO za posledné dve sekundy s prahom trimra a pod ňou výstup DO: na vysokej úrovni všade, kde je vlna nad čiarou.",
+    "potRange": "trimer: prah nad predpätím",
+    "potLabel": "Prah komparátora v milivoltoch nad predpätím",
+    "drag": "čiarkovaná čiara sa dá aj ťahať",
+    "caption": "Prah {{pot}} mV nad predpätím. Každý vrchol vlny nad čiarkovanou čiarou je jedna nábežná hrana na DO (žltá). Tlesknutie ich spraví desiatky, preto S3 počúva AO a nie DO.",
+    "axis": "AO mínus predpätie, posledné 4 s (odmocninová mierka)",
+    "pot": "prah {{mv}} mV",
+    "perSecond": "{{n}}/s",
+    "hint": {
+      "alwaysOn": "DO je stále zapnuté: otáčaj trimrom na druhú stranu",
+      "underLine": "pod čiarou ostane aj tlesknutie: otoč trimer späť",
+      "waiting": "zatiaľ nič hlasné, tlesknutie príde",
+      "tuned": "DO sleduje hlasné momenty: nastavené"
+    }
+  },
+  "ballistics": {
+    "label": "Prehrávanie zvukovej scény: okamžitá úroveň, merače fast a slow, podržaná špička a šumové pozadie v čase.",
+    "scene": "Scéna",
+    "scenes": {
+      "talk": "reč, potom tlesknutie",
+      "fan": "na 30 s sa zapne ventilátor"
+    },
+    "legend": {
+      "inst": "okamžitá (4 ms)",
+      "fast": "fast 125 ms",
+      "slow": "slow 1 s",
+      "floor": "pozadie",
+      "peak": "podržaná špička"
+    },
+    "now": "{{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s · {{db, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB nad tichom",
+    "caption": {
+      "fan": "Ventilátor pridá stále bzučanie. Pozadie (tyrkysové) stúpa o 0,5 dB za sekundu, až sa bzučanie stane novým tichom a S2 ho prestane pokladať za hlasné. Keď ventilátor zastane, pozadie hneď klesne. Tlesknutie na konci stále vyčnieva.",
+      "talk": "Fast (ružová) sleduje slabiky, slow (žltá) ukazuje priemernú hlasitosť reči. Okamžitá úroveň tlesknutia je vysoko nad oboma: rana dlhá 4 ms s priemerom za 1 s takmer nepohne. Podržaná špička (biele značky) ju drží 1,5 s a potom klesá o 20 dB za sekundu."
+    }
+  },
+  "decibels": {
+    "label": "Dve vlny: ticho miestnosti a hlasnejší zvuk podľa tvojho výberu, s pravítkom v decibeloch, ktoré ukazuje, že +6 dB zdvojnásobí výšku a +20 dB je desaťkrát.",
+    "howLoud": "ako hlasno",
+    "howLoudLabel": "Decibely nad tichom, krát desať",
+    "tooTall": "(na nakreslenie príliš vysoké: v skutočnosti {{px}} px)",
+    "legend": "sivá = ticho tvojej miestnosti · ružová = tento zvuk",
+    "marks": {
+      "quiet": "ticho",
+      "rustle": "šuchot",
+      "talking": "reč",
+      "clap": "tlesknutie"
+    },
+    "caption": "{{db, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dB nad tichom: vlna je {{ratio, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}-krát vyššia (výkon ×{{power, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}}). S2 to nazve „{{like}}“. Každých +6 dB zdvojnásobí výšku, +20 dB je desaťkrát.",
+    "captionBig": "{{db, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dB nad tichom: vlna je {{ratio, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}}-krát vyššia (výkon ×{{power, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}}). S2 to nazve „{{like}}“. Každých +6 dB zdvojnásobí výšku, +20 dB je desaťkrát."
+  },
+  "clapMachine": {
+    "label": "Priebeh hlasitosti počas 1,2 sekundy s hranicami nástupu a uvoľnenia, kurzorom a tromi stavmi detektora s doterajšími udalosťami.",
+    "which": "Ktorý zvuk",
+    "back": "O snímku späť",
+    "on": "O snímku ďalej",
+    "rise": "nástup",
+    "riseLabel": "Hranica nástupu v dB",
+    "release": "uvoľnenie",
+    "releaseLabel": "Hranica uvoľnenia v dB",
+    "sounds": {
+      "clap": "tlesknutie",
+      "double": "dve tlesknutia",
+      "soft": "slabé tlesknutie",
+      "word": "slovo („ahoj“)",
+      "whistle": "pískanie"
+    },
+    "result": {
+      "clap": "CLAP ({{ms}} ms, {{db, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB)",
+      "long": "LONG {{ms}} ms: nie je to tlesknutie"
+    },
+    "caption": {
+      "done": "{{sound}}: {{results}}. Tlesknutie skončí do 160 ms, hlas alebo pískanie ostanú hlasné dlhšie.",
+      "loud": "Hlasné už {{ms}} ms: nástup sa ohlásil (hry ho použijú hneď). Je dosť krátke na tlesknutie? Počkaj, kým klesne pod uvoľnenie.",
+      "soft": "{{sound}}: zatiaľ nič, na hranicu nástupu nikdy nedosiahne. Zníž nástup (alebo to nechaj na learn v S3 podľa vlastných tlesknutí).",
+      "nothing": "{{sound}}: zatiaľ nič."
+    },
+    "states": {
+      "armed": "pripravený",
+      "loud": "hlasno",
+      "quiet": "ticho"
+    },
+    "arrows": {
+      "onset": "≥ nástup: ONSET",
+      "end": "< uvoľnenie: CLAP alebo LONG",
+      "rearm": "40 ms ticha: znova pripravený"
+    }
+  },
+  "recorder": {
+    "label": "Deväť sekúnd zvuku: buchnutie dverí a veta, čiary spustenia a podržania a stav diktafónu podľa kurzora: pohotovosť, nahrávanie, zvuk spred spustenia a nahrávka, ktorá sa uloží alebo zahodí.",
+    "back": "O 0,1 sekundy späť",
+    "on": "O 0,1 sekundy ďalej",
+    "trigger": "spustenie",
+    "triggerLabel": "Spúšťacia úroveň v dB nad tichom",
+    "hold": "podržanie",
+    "holdLabel": "Čas podržania v milisekundách",
+    "start": "štart",
+    "quiet": "ticho",
+    "ring": "buffer: posledné 4 s sú v ňom vždy (zvuk spred spustenia je teda zadarmo)",
+    "holding": "ticho {{quiet, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} z {{hold, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s: podržanie",
+    "loud": "hlasno: podržanie sa ráta odznova",
+    "saved": "nahrávka {{n}} uložená: {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s",
+    "dropped": "buchnutie v čase {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s zahodené (príliš krátke)",
+    "caption": {
+      "rec": "Nahráva sa. Začiatok je pol sekundy pred spustením (žltá): kruhový buffer to ešte mal. Pauza kratšia než podržanie nechá vetu v jednej nahrávke.",
+      "saved": "Uložené: nahrávka končí pol sekundy po poslednom hlasnom momente, nie po celom podržaní. Aj buchnutie dverí bolo hlasné, ale trvalo menej než 0,4 s: zahodené.",
+      "armed": "Pohotovosť: počúva a neuchováva nič okrem buffera. Nahrávku začne zvuk nad čiarou štartu."
+    }
+  },
+  "getOut": {
+    "paths": {
+      "phone": {
+        "1": {
+          "title": "Otvor stránku",
+          "text": "Telefón otvorí <code>http://bench.local/</code>. Samotná stránka je voľná, ale nie je v nej žiadny zvuk. Vlož token správcu (sériovo <code>token</code>), ostane len v sessionStorage tejto karty."
+        },
+        "2": {
+          "title": "Zoznam nahrávok",
+          "text": "<code>GET /api/clips</code> s <code>Authorization: Bearer …</code>. Bez tokenu: 401. Kontroluje ho každý prístup k zvuku."
+        },
+        "3": {
+          "title": "Pošli jednu nahrávku",
+          "text": "<code>GET /api/clip?n=3</code>: doska pošle 44-bajtovú hlavičku a potom vzorky po častiach priamo z PSRAM, cestou zosilnené (najviac ×64). Nikdy nie ako jeden veľký reťazec v RAM."
+        },
+        "4": {
+          "title": "Nakresli a prehraj",
+          "text": "Stránka dekóduje WAV (WebAudio), nakreslí jeho tvar a prehrá ho s pohyblivým ukazovateľom. Živá úroveň a stav prichádzajú cez WebSocket <code>/ws</code>."
+        }
+      },
+      "board": {
+        "1": {
+          "title": "Vyber nahrávku",
+          "text": "Na obrazovke <b>clips</b> dlhé stlačenie vyberie ďalšiu nahrávku. Alebo napíš <code>play 3</code> (ľubovoľné číslo), <code>play 3 0.7</code> hrá pomalšie a hlbšie."
+        },
+        "2": {
+          "title": "Hlasnejšie, ale nie priveľmi",
+          "text": "Nahrávka sa zosilní ako pri stiahnutí, ale najviac ×16: šepot z KY-037 by sa inak vrátil hlavne ako šum v plnej hlasitosti."
+        },
+        "3": {
+          "title": "Von cez I2S1",
+          "text": "Vzorky idú do MAX98357A rýchlosťou <code>speed</code> × pôvodná: 0,5 = polovičná rýchlosť, o oktávu nižšie. Kým hrá, detektory sú hluché (ochrana pred ozvenou), <code>rec</code> najprv zastaví prehrávanie a <code>play</code> sa počas nahrávania odmietne."
+        },
+        "4": {
+          "title": "Aj z telefónu",
+          "text": "Stránka má pri každej nahrávke <b>Play on board</b> a <b>Stop on board</b> a voľbu rýchlosti: <code>POST /api/play?n=3&speed=0.7</code> s tokenom, <code>/api/status</code> ukazuje <code>playing</code> a <code>playProgress</code>."
+        }
+      },
+      "usb": {
+        "1": {
+          "title": "Zatvor monitor",
+          "text": "Sériový port môže držať len jeden program. Najprv zatvor <code>pio device monitor</code>."
+        },
+        "2": {
+          "title": "Vyžiadaj nahrávku n",
+          "text": "<code>uv run python tools/sound_pull.py /dev/cu.usbserial-A5069RR4 3</code> otvorí port bez resetu dosky a napíše <code>send 3</code>."
+        },
+        "3": {
+          "title": "Riadky v base64",
+          "text": "Doska odpovie <code>WAV-BEGIN 3 102444 clip-3.wav</code>, potom pošle celý WAV ako text base64 po 76 znakov na riadok (sériová linka prenáša text) a nakoniec <code>WAV-END &lt;crc32&gt;</code>. Medzitým sa nevypisuje nič iné."
+        },
+        "4": {
+          "title": "Over a ulož",
+          "text": "Nástroj dáta dekóduje, porovná počet bajtov a CRC-32 a zapíše <code>clip-3.wav</code>. 100 kB trvá pri 115 200 baudoch asi 12 s."
+        }
+      }
+    },
+    "label": "Doska, telefón a počítač, medzi nimi putuje správa aktuálneho kroku.",
+    "path": "Cesta",
+    "choices": {
+      "phone": "📱 telefón (Wi-Fi)",
+      "usb": "🔌 USB (sériovo)",
+      "board": "🔈 reproduktor dosky"
+    },
+    "previous": "Predchádzajúci krok",
+    "next": "Ďalší krok",
+    "position": "{{at}} / {{total}}",
+    "caption": "<b>{{n}}. {{title}}</b> {{text}}",
+    "msg": {
+      "chunks": "WAV po častiach",
+      "cone": "I2S1 → trieda D → membrána"
+    },
+    "boxes": {
+      "clips": "nahrávky v PSRAM",
+      "you": "ty",
+      "serialOrButton": "sériovo alebo tlačidlom",
+      "speaker": "+ reproduktor",
+      "phone": "telefón",
+      "browser": "prehliadač"
+    },
+    "headline": {
+      "phone": "Každý prístup k zvuku chce token · doska ukazuje REC, nech ju spustí ktokoľvek",
+      "board": "Doska hrá sama: bez telefónu, bez kábla",
+      "usb": "Wi-Fi netreba · sériový port USB dosky, 115 200 baudov"
+    },
+    "wavLabel": "44-bajtová hlavička WAV",
+    "wav": {
+      "riff": "typ súboru",
+      "size": "102 436 = všetko za týmto miestom",
+      "wave": "zvukový súbor wave",
+      "fmt": "časť s formátom",
+      "fmtLen": "jej dĺžka",
+      "pcm": "PCM: obyčajné vzorky",
+      "channels": "jeden kanál (mono)",
+      "rate": "vzoriek za sekundu",
+      "byteRate": "bajtov za sekundu",
+      "align": "bajtov na vzorku",
+      "bits": "bitov na vzorku",
+      "data": "nasledujú vzorky",
+      "dataSize": "102 400 bajtov = 3,2 s"
+    }
+  },
+  "whistle": {
+    "label": "Šesť krokov od vzoriek k menu tónu: vzorky, okno, pásma FFT, najvyššie pásmo, parabola medzi pásmami a tón s centmi.",
+    "previous": "Predchádzajúci krok",
+    "next": "Ďalší krok",
+    "position": "{{at}} / {{total}}",
+    "whistle": "pískanie",
+    "whistleLabel": "Frekvencia pískania v Hz",
+    "title": "{{n}} · {{title}}",
+    "hump": "oblúk: na oboch koncoch 0",
+    "allBins": "všetkých 256 pásiem, 0-8 kHz · dole: 25 okolo špičky",
+    "peakBin": "pásmo {{k}} = {{hz, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} Hz · čistota {{clarity, number(minimumFractionDigits: 0; maximumFractionDigits: 0)}} dB",
+    "steps": {
+      "samples": {
+        "title": "512 vzoriek",
+        "text": "Najnovších 512 vzoriek z buffera: 32 ms pískania blízko 1 760 Hz, asi 56 vĺn."
+      },
+      "window": {
+        "title": "× okno",
+        "text": "Vynásobené Hannovým oblúkom: na oboch koncoch nula, takže FFT nevidí skok tam, kde sa blok opakuje."
+      },
+      "fft": {
+        "title": "FFT",
+        "text": "256 pásiem po 31,25 Hz. Väčšina je blízko pozadia, niekoľko okolo 1 760 Hz vyčnieva."
+      },
+      "peak": {
+        "title": "najvyššie pásmo",
+        "text": "Najvyššie pásmo medzi 80 Hz a 4 kHz. Jeho čistota (o koľko prevyšuje priemer) je vysoko nad 12 dB: tón, nie šum. Reč týmto testom neprejde."
+      },
+      "parabola": {
+        "title": "parabola",
+        "text": "Skutočná výška leží medzi pásmami. Parabola cez špičku a jej dvoch susedov ju medzi ne umiestni oveľa jemnejšie než na 31 Hz."
+      },
+      "note": {
+        "title": "Hz → tón",
+        "text": "midi = 69 + 12 × log2(Hz / 440). Najbližšie celé číslo je tón, zvyšok × 100 sú centy. ±5 centov ukáže ladička na zeleno."
+      }
+    }
+  },
+  "knock": {
+    "label": "Tajný rytmus a tvoj pokus nakreslené ako klopnutia na dvoch čiarach natiahnutých na rovnakú dĺžku s porovnaním medzier.",
+    "intro": "Vyklop rytmus z 2 až 12 klopnutí (tlačidlom, alebo medzerníkom, keď je obrázok vybraný). Počkaj 1,5 s: stane sa tajomstvom. Potom ho vyklop znova, rýchlejšie alebo pomalšie.",
+    "recording": "nahráva sa: tajomstvo",
+    "trying": "skúša sa otvoriť",
+    "knock": "👊 klopni (alebo medzerník)",
+    "startOver": "↺ začať znova",
+    "tolerance": "tolerancia",
+    "toleranceLabel": "Tolerancia v percentách",
+    "saved_one": "Tajomstvo uložené: {{count}} klopnutie za {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s. Teraz ho vyklop znova, trochu rýchlejšie alebo pomalšie.",
+    "saved_few": "Tajomstvo uložené: {{count}} klopnutia za {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s. Teraz ho vyklop znova, trochu rýchlejšie alebo pomalšie.",
+    "saved_many": "Tajomstvo uložené: {{count}} klopnutí za {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s. Teraz ho vyklop znova, trochu rýchlejšie alebo pomalšie.",
+    "saved_other": "Tajomstvo uložené: {{count}} klopnutí za {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s. Teraz ho vyklop znova, trochu rýchlejšie alebo pomalšie.",
+    "needTwo": "Tajomstvo potrebuje aspoň 2 klopnutia.",
+    "open": "OTVORENÉ, skóre {{score}}: každá medzera je do {{pct}} % od podielu v tajomstve, nech je rýchlosť akákoľvek.",
+    "locked": "Zamknuté: {{why}}.",
+    "lockedWorst": "Zamknuté: {{why}} (najhoršia medzera sa líši o {{worst}} %).",
+    "why": {
+      "noSecret": "zatiaľ bez tajomstva",
+      "tooFew": "málo klopnutí",
+      "tooMany": "priveľa klopnutí",
+      "off": "rytmus nesedí"
+    },
+    "long": "dĺžka {{s, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} s",
+    "secret": "tajomstvo",
+    "noSecret": "zatiaľ bez tajomstva: nejaké vyklop",
+    "newSecret": "nové tajomstvo…",
+    "knocking": "klope sa…",
+    "pause": "vzor ukončí 1,5 s ticha",
+    "yours": "tvoje klopanie"
+  },
+  "fft": {
+    "label": "Zvuk zložený najviac z troch sínusov a šumu: hore jeho vzorky, dole pásma FFT s ich frekvenciami.",
+    "tone": "tón {{n}}",
+    "toneLabel": "Frekvencia tónu {{n}} v Hz (0 = vypnutý)",
+    "off": "vypnutý",
+    "noise": "šum",
+    "noiseLabel": "Množstvo šumu",
+    "size": "Veľkosť FFT",
+    "hann": "Hannovo okno",
+    "caption": {
+      "windowed": "S oknom je každý tón úzka špička a pozadie ostáva nízko. Skús dva tóny vzdialené 40 Hz pri N = 256 a potom pri 1024: jemnejšie pásma ich rozlíšia, ale každá odpoveď potrebuje 64 ms zvuku namiesto 16.",
+      "raw": "Bez okna sa konce vzoriek nestretnú a tento skok rozmaže každý tón do všetkých pásiem (presakovanie). Zapni Hannovo okno znova."
+    },
+    "samples": "{{n}} vzoriek = {{ms}} ms zvuku",
+    "samplesWindowed": "{{n}} vzoriek = {{ms}} ms zvuku × Hannovo okno (čiarkovane)",
+    "bins": "pásma po {{apart, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} Hz · {{bins}} pásiem do 8 kHz (Nyquist: polovica zo 16 000) · najsilnejšie {{hz, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} Hz = {{note}} {{cents}} centov"
+  },
+  "speaker": {
+    "label": "Vzorky idú cez I2S do MAX98357A, šírka jeho rýchlych impulzov sleduje každú vzorku a membrána reproduktora ich priemer. K tomu krivka hlasitosti a časová os ochrany pred ozvenou, ktorá stíši detektory, kým reproduktor hrá.",
+    "volume": "hlasitosť",
+    "volumeLabel": "Hlasitosť 0 až 100",
+    "output": "{{vol}} → ×{{gain, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} ({{db, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} dB)",
+    "outputSilent": "{{vol}} → ×{{gain, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} (ticho)",
+    "hear": "🔈 vypočuť 440 Hz v tejto hlasitosti",
+    "caption": "Hlasitosť {{vol}}: každá vzorka sa pred odoslaním násobí {{gain, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}}. Impulzy zosilňovača sú pre membránu príliš rýchle, preto sleduje ich priemer: vlnu.",
+    "samples": "vzorky (16-bitové)",
+    "classD": "MAX98357A: zapne/vypne ~300 000× za sekundu",
+    "cone": "membrána",
+    "squared": "vol → hlasitosť (na druhú: 50 = štvrtina)",
+    "whySquared": "Hlasitosť je umocnená na druhú, lebo uši počujú pomery: 100 → 50 je −12 dB, z rozkmitu ostane štvrtina.",
+    "whyGuard": "Mikrofón a reproduktor sú v jednej miestnosti: kým reproduktor hrá (a ešte 200 ms), detektory nedostanú dáta. Pípnutie nikdy nie je tlesknutie. Živé efekty v S8 čítajú priamo buffer.",
+    "guard": {
+      "title": "ochrana pred ozvenou: mikrofón počuje pípnutie dosky",
+      "speaker": "reproduktor",
+      "mic": "mikrofón",
+      "lab": "do úlohy",
+      "muted": "stíšené: pípnutie + 200 ms",
+      "clap": "✓ tlesknutie"
+    }
+  },
+  "synth": {
+    "label": "Tvar vlny, jej harmonické do 8 kHz, červenou tie, ktoré sa pri 16 kHz preložia späť, a obálka ADSR so štyrmi úchytkami.",
+    "wave": "Vlna",
+    "waves": {
+      "sine": "sínus",
+      "square": "obdĺžnik",
+      "triangle": "trojuholník",
+      "saw": "píla"
+    },
+    "keys": "Klávesy: zahraj tón",
+    "periods": "štyri periódy",
+    "harmonics": "harmonické, 0-8 kHz (limit dosky pri 16 kHz)",
+    "adsr": "ADSR: nábeh, pokles, držanie, doznenie",
+    "click": "tón, ktorý sa začne alebo skončí v plnej výške, membránou trhne: cvaknutie. Obálka ho plynulo zosilní aj zoslabí. Ťahaj úchytky →",
+    "what": {
+      "sine": "sínus: jediná frekvencia, čistý tón",
+      "square": "obdĺžnik: nepárne harmonické 1, 3, 5…: dutý zvuk ako klarinet alebo stará hra",
+      "triangle": "trojuholník: nepárne harmonické, rýchlo slabnú: mäkký zvuk ako flauta",
+      "saw": "píla: všetky harmonické: jasný, bzučivý zvuk"
+    },
+    "caption": "{{what}}.",
+    "captionAliased_one": "{{what}}. Na doske je {{count}} harmonická nad 8 kHz a preloží sa späť ako falošný tón (červená): drsnosť jednoduchého syntetizátora so 16 kHz.",
+    "captionAliased_few": "{{what}}. Na doske sú {{count}} harmonické nad 8 kHz a preložia sa späť ako falošné tóny (červená): drsnosť jednoduchého syntetizátora so 16 kHz.",
+    "captionAliased_many": "{{what}}. Na doske je {{count}} harmonických nad 8 kHz a preložia sa späť ako falošné tóny (červená): drsnosť jednoduchého syntetizátora so 16 kHz.",
+    "captionAliased_other": "{{what}}. Na doske je {{count}} harmonických nad 8 kHz a preložia sa späť ako falošné tóny (červená): drsnosť jednoduchého syntetizátora so 16 kHz."
+  },
+  "parrot": {
+    "label": "Hore nahrávka, dole to, čo papagáj prehrá, s ukazovateľom.",
+    "voice": "Hlas",
+    "fx": {
+      "normal": "normálny",
+      "chipmunk": "veverička",
+      "giant": "obor",
+      "robot": "robot",
+      "echo": "ozvena",
+      "reverse": "odzadu"
+    },
+    "play": "▶ papagáj to zopakuje",
+    "record": "🎙 nahrať 3 s mojím mikrofónom",
+    "useExample": "použiť ukážkový hlas",
+    "intro": "Pripravený je ukážkový hlas. Vlastný nie je nutný: mikrofón sa zapne, až keď stlačíš nahrávanie, po 3 s sa vypne a zvuk túto stránku nikdy neopustí.",
+    "noAudio": "Tento prehliadač nemá Web Audio.",
+    "recording": "Nahráva sa 3 s z tvojho mikrofónu… (ukazuje to červená bodka)",
+    "recorded": "Nahraté {{s, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} s, ostáva len na tejto stránke (zosilnené ako na doske). Vyber hlas a stlač ▶.",
+    "example": "Ukážkový hlas: dve slabiky z harmonických tvarovaných ako samohlásky.",
+    "failed": {
+      "unsupported": "Tento prehliadač nemá prístup k mikrofónu: ukážkový hlas funguje rovnako.",
+      "denied": "Mikrofón nie je povolený (tebou, prehliadačom alebo stránkou). Ukážkový hlas funguje rovnako.",
+      "unreadable": "Nahrávka sa nedala prečítať: ukážkový hlas je stále tu."
+    },
+    "heard": "čo počul",
+    "says": "čo papagáj povie ({{fx}})",
+    "saysSpeed": "čo papagáj povie ({{fx}}, rýchlosť ×{{speed}})"
+  },
+  "kit": {
+    "hands": {
+      "clap": "👏 tlesknutie",
+      "twoClaps": "👏👏 dve tlesknutia",
+      "talk": "🗣 reč 3 s",
+      "whistle": "〰 pískanie 3 s",
+      "silence": "🤫 ticho"
+    },
+    "previewCaption": "Predstieraný mikrofón a reproduktor, kreslené tak ako na doske. Tlačidlá nahrádzajú tvoje ruky, hlas, tlačidlo na doske aj sériový monitor, klik na displej je tlesknutie. Zvuk v prehliadači je vypnutý, kým ho nezapneš.",
+    "micToKy": "mikrofón: INMP441 → KY-037",
+    "micToInmp": "mikrofón: KY-037 → INMP441",
+    "browserOn": "🔈 zvuk v prehliadači: zapnutý",
+    "browserOff": "🔈 zvuk v prehliadači: vypnutý",
+    "tapHint": "Tleskni kliknutím alebo medzerníkom",
+    "previewSoon": "Simulátor príde s touto úlohou.",
+    "screensSoon": "Príde s touto úlohou."
+  },
+  "s1": {
+    "captions": {
+      "scope": "scope: posledných 20 ms zvuku zarovnaných na prechod nulou nahor, takže stály tón stojí na mieste. Mierka sa prispôsobí vlne a je v milivoltoch na pine AO.",
+      "mics": "mics: oba mikrofóny pod sebou (INMP441 hore): ticho každého v dBFS, o koľko je zvuk práve nad ním a o koľko dB zreteľnejšie ho počuje INMP441. Je zapojený len jeden? Ukáže, ako zapojiť druhý (potom stlač RST).",
+      "bias": "bias (KY-037): pravítko 0 až 3,3 V. Vyfarbený je rozsah ADC pri tomto útlme, čiara je predpätie a pás ukazuje rozkmit vlny za poslednú 0,1 s. Rada povie, či by stačil menší rozsah. S INMP441 je to rebrík jeho 24 bitov: koľko ich zvuk využíva (po 6 dB) a aká ostáva rezerva.",
+      "comparator": "comparator: kontrolka DO (ako LED2 na module), nábežné hrany za sekundu a 6 s hlasitosti (hore) proti DO (dole). Nastav trimer tak, aby DO svietilo len pri hlasných momentoch. INMP441 nemá DO: doska porovnáva v programe (thresh, hysteréza 3 dB).",
+      "numbers": "numbers: zdroj, skutočná rýchlosť vzorkovania, stratené vzorky, úroveň v dBFS (s INMP441 aj v dB SPL), ticho, dB nad ním, voľná PSRAM."
+    },
+    "actions": {
+      "attenNext": "ďalší útlm (atten next)",
+      "freeze": "podržať obraz (freeze)",
+      "potMoreSensitive": "trimer: citlivejšie",
+      "potLessSensitive": "trimer: menej citlivo"
+    }
+  },
+  "s2": {
+    "captions": {
+      "meter": "meter: s INMP441 veľké dB SPL (bez váhovania, ±2 dB) v rozsahu 30 až 110: 30 šepot, 60 reč, 85 riziko pre sluch, 100 hlasno. S KY-037 dB nad tichom miestnosti, čomu to zhruba zodpovedá, a stĺpec s podržanou špičkou (biela značka) a hranicou alarmu (červená bodkovaná).",
+      "minute": "minute: najhlasnejší moment každej štvrťsekundy za posledných 60 s, farba podľa hlasitosti. Bodkovaná čiara je hranica alarmu.",
+      "diary": "diary: desať minút v 60 políčkach po 10 s: tenká čiara od najtichšieho po najhlasnejší moment, kocka v priemere, červený vrchol tam, kde zaznel alarm. História je vymyslená a pridáva sa k nej, čo robíš teraz.",
+      "alarm": "alarm: v pohotovosti alebo zvoní, zápalná šnúra sa plní, kým je príliš hlasno (bežne 1 s), počet alarmov a najhlasnejší z nich. Stíši ho akékoľvek stlačenie tlačidla."
+    },
+    "actions": {
+      "loudMusic3S": "📢 hlasná hudba 3 s",
+      "speedFastSlow": "speed fast/slow",
+      "buttonSilences": "tlačidlo (stíši)"
+    }
+  },
+  "s3": {
+    "captions": {
+      "timeline": "timeline: posledné 4 s hlasitosti s hranicou nástupu (biela bodkovaná) a uvoľnenia (sivá bodkovaná). Tlesknutie dostane tyrkysovú vlajku, dlhý zvuk (slovo, pískanie) žltý stĺpec s označením long. Vľavo hore sa tvorí vzor a potom je tam, čo urobil.",
+      "lamp": "lamp: LED na GPIO 4 ako žiarovka a RGB LED ako guľa vo svojej farbe. Na párty tleskni 4-krát.",
+      "patterns": "patterns: 1 až 4 tlesknutia ako dvojice rúk a akcia, ktorú spustia. Posledný rozpoznaný vzor svieti 3 s.",
+      "tune": "tune: dvojklikni a potom 5-krát tleskni, ako bežne tleskáš. Každý stĺpec je jedno tlesknutie (dB nad tichom a ako dlho znelo), sens bude 60 % najslabšieho."
+    },
+    "actions": {
+      "threeClaps": "👏👏👏 tri tlesknutia",
+      "n4Party": "👏×4 párty",
+      "learn2xOnTune": "learn (dvojklik na tune)"
+    }
+  },
+  "s4": {
+    "captions": {
+      "recorder": "recorder: veľké OFF, ARMED alebo REC so sekundami. Posledné 3 s hlasitosti s čiarou štartu: žltá = zvuk spred spustenia, ktorý si nahrávka vzala z buffera, červená = čo sa nahralo.",
+      "clips": "clips: najviac štyri riadky s tvarom, dĺžkou a druhom nahrávky (voice alebo hand). Vpravo najhlasnejší moment vybranej nahrávky, o koľko hlasnejšie sa posiela a kedy vznikla. Dvojklik ju prehrá z reproduktora dosky, dlhé stlačenie tu vyberie ďalšiu.",
+      "web": "web: adresa stránky (http://bench.local), IP, signál, počet otvorených stránok a ako získať token. Bez uloženej Wi-Fi odkáže na W1 alebo sound_pull.py."
+    },
+    "actions": {
+      "armOnOff": "arm zapnúť/vypnúť",
+      "recStopLongPress": "rec / stop (dlhé stlačenie)",
+      "playPicked2xOn": "▶ prehrať vybranú (dvojklik na clips)",
+      "talk2S": "🗣 reč 2 s"
+    }
+  },
+  "s5": {
+    "captions": {
+      "bars": "bars: 24 pásiem od 100 Hz do 8 kHz v logaritmickej mierke (ako klavír), v dB nad tichom daného pásma, s padajúcimi značkami špičiek. Hore najsilnejšia frekvencia a jej tón, vpravo N, Hz na pásmo a čas FFT.",
+      "waterfall": "waterfall: asi 6 s spektra, ktoré sa posúva doľava, nízke tóny sú dole. Tmavá → ružová → biela = 0 → 40 dB nad tichom. Kĺzavé pískanie nakreslí čiaru.",
+      "tuner": "tuner: pískaj alebo hmkaj: veľké meno tónu (tyrkysové do ±5 centov), frekvencia, ručička od nízkeho po vysoké a 5 s stopa výšky okolo tónu.",
+      "steer": "steer: vyšším pískaním žiariacu bodku zdvihneš, nižším spustíš (600 až 2500 Hz, logaritmická mierka). Bod získaš, keď ju sekundu udržíš v krúžku. RGB LED má pri pískaní farbu bodky."
+    },
+    "actions": {
+      "slideWhistle4S": "〰 kĺzavé pískanie 4 s",
+      "music3S": "🎵 hudba 3 s",
+      "hold": "podržať (hold)",
+      "ref2xOnTuner": "ref (dvojklik na tuner)",
+      "sweep": "sweep"
+    }
+  },
+  "s6": {
+    "captions": {
+      "knock": "knock: zámok, hore rytmus tajomstva a pod ním tvoje posledné klopanie s farebnými medzerami (tyrkysová blízko, žltá takmer, červená mimo). Dvojklikni, vyklop rytmus, počkaj 1,5 s: to je tajomstvo. Pri otvorení sa zdvihne oblúk a na 5 s svieti LED na GPIO 4 a zelená RGB.",
+      "bird": "bird: Clap Bird. Každé tlesknutie je mávnutie, leť cez medzery. V tejto ukážke tleskneš medzerníkom alebo klikom na displej.",
+      "party": "party: pusti hudbu pri mikrofóne (tu tlačidlom 🎵). Každý úder blikne novou farbou, vyšle krúžok a rozsvieti RGB LED. Tempo je medián medzier posledných 8 úderov."
+    },
+    "actions": {
+      "music6S": "🎵 hudba 6 s",
+      "knockSet": "knock set",
+      "knockTheSecret": "vyklopať tajomstvo (✊ ✊ ✊ … ✊ ✊)",
+      "knockPlay": "knock play"
+    }
+  },
+  "s7": {
+    "captions": {
+      "wave": "wave: priebeh jedného tónu (štyri periódy) a jeho spektrum 0 až 8 kHz. Rovnaký tón, iná vlna = iná farba, riadok pod tým hovorí prečo.",
+      "keys": "keys: dve oktávy, C4 až B5. Klávesy svietia, kým znejú. Dvojklik = ďalší tón stupnice, dlhé stlačenie = ďalší akord.",
+      "envelope": "envelope: krivka ADSR (nábeh, pokles, držanie, doznenie), kým hrá jeden tón, ide po nej bodka.",
+      "tunes": "tunes: vľavo zoznam, vpravo zápis melódie, ktorý sa posúva popri žltom ukazovateli. Dvojklik zahrá vybranú, dlhé stlačenie vyberie ďalšiu.",
+      "fx": "fx: zvuky do hier podľa receptov (prechody, šum, filtre), celý priebeh posledného s ukazovateľom."
+    },
+    "actions": {
+      "waveNext": "ďalšia vlna (wave next)",
+      "tunePicked": "▶ vybraná melódia",
+      "fxPicked": "▶ vybraný zvuk",
+      "longPressNext": "dlhé stlačenie (ďalšie)"
+    }
+  },
+  "s8": {
+    "captions": {
+      "parrot": "parrot: povedz niečo a on to zopakuje zvoleným hlasom. Počúva (oblúky idú dnu), nahráva (veľké oko, REC), hovorí (zobák sa hýbe s reproduktorom). Dole tvoja úroveň proti čiare štartu.",
+      "echo": "echo: naživo mikrofón → oneskorovacia linka → reproduktor. Stĺpce ukazujú, čo sa stane z jedného tlesknutia: každé opakovanie je feedback-krát tichšie a o delay neskôr. Dole úrovne dnu a von a oneskorenie.",
+      "robot": "robot: naživo tvoj hlas krát pomalý sínus (carrier) a zhrubnutie na 8 bitov, ústa svietia podľa toho, čo ide von.",
+      "scope": "scope: reťazec mikrofón → efekt → reproduktor, čo ide dnu (tyrkysová) a čo von (ružová)."
+    },
+    "actions": {
+      "saySomething2S": "🗣 povedz niečo (2 s)",
+      "fxNext": "ďalší hlas (fx next)",
+      "again": "znova (again)",
+      "echoOnOff": "echo zapnúť/vypnúť",
+      "robotOnOff": "robot zapnúť/vypnúť"
+    }
+  }
+}
