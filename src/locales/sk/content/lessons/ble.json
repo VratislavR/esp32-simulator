@@ -1,0 +1,1018 @@
+{
+  "B1": {
+    "title": "Počúvaj",
+    "heading": "Počuj každé zariadenie Bluetooth okolo seba",
+    "goal": "Telefóny, hodinky, slúchadlá, reproduktory, klávesnice a majáky sa ohlasujú celý deň: krátke pakety <b>advertising</b> (ohlásenia) na troch rádiových kanáloch, mnohokrát za sekundu, či niekto počúva, alebo nie. B1 spraví z dosky poslucháča. Kreslí ich na radar, háda, čo je ktoré zač, a rozoberie paket bajt po bajte. Rádio používa NimBLE, úsporný stack pre Bluetooth, firmvér je vlastný (<code>ble-lab-b1</code>) so spoločným kódom v <code>kit/lib/ble-kit</code>.",
+    "goalLine": "Nájdi medzi zariadeniami vlastný telefón, prečítaj jeho pakety bajt po bajte a zmeraj, ako často sa ohlasuje.",
+    "goalCheck": [
+      "Obrazovka <b>radar</b> ukazuje body a príkaz <code>list</code> v monitore vypíše tabuľku zariadení s druhom (phone, audio, keyboard…).",
+      "Tvoj telefón je vybraný (priblíž ho, bude najsilnejší) a <code>bytes</code> ukazuje jeho štruktúry AD: Flags a potom údaje výrobcu (Apple, Samsung, Google…).",
+      "<code>watch</code> vypisuje jeden riadok na každý paket telefónu a z medzier <code>+… ms</code> vyčítaš interval ohlasovania.",
+      "Po <code>mode passive</code> zmiznú odpovede na hľadanie (a niektoré mená), <code>mode active</code> ich vráti."
+    ],
+    "learn": [
+      "ohlasovanie (advertising)",
+      "kanály 37 · 38 · 39",
+      "štruktúry AD",
+      "aktívne a pasívne hľadanie",
+      "RSSI → vzdialenosť",
+      "súkromné adresy",
+      "podiel času počúvania"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B1 a nahrá ju do dosky. Pri prvom zostavení sa stiahne NimBLE-Arduino 2.5.1 (stack pre Bluetooth).",
+        "see": "<code>Hard resetting via RTS pin…</code>. Displej ukáže radar s otáčajúcou sa čiarou.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor (doska sa reštartuje).",
+        "see": "<code>ble-lab-b1: NimBLE 2.5.1 up, address …</code>, <code>+ active scan, 100/100 ms (100% listening)</code>, potom zoznam príkazov.",
+        "fix": "Chýba riadok <code>NimBLE … up</code>: stack sa nespustil, odpoj a znova pripoj dosku."
+      },
+      "2": {
+        "does": "Vypíše každé zariadenie počuté za posledných 30 s od najsilnejšieho: RSSI, odhad vzdialenosti, druh, adresu a jej typ, počet paketov, meno alebo výrobcu.",
+        "see": "Tabuľka, napríklad <code>1  -46  0.6  phone  5A:3C:…  private (RPA)  412  Apple</code>. V byte desať až päťdesiat riadkov, v dome menej.",
+        "fix": "Prázdna: je v okolí zapnuté Bluetooth? Telefóny sa často ohlasujú len so zapnutou obrazovkou alebo keď to chce aplikácia."
+      },
+      "3": {
+        "does": "Tvoj telefón sa stane najsilnejším zariadením. Odomkni ho: iPhone sa so zapnutou obrazovkou ohlasuje častejšie.",
+        "see": "Na obrazovke <b>radar</b> sa jeden bod posunie do stredu, na <b>list</b> vyskočí do 1. riadka asi s −40 dBm.",
+        "fix": "Telefóny s Androidom môžu mlčať: otvor nRF Connect a jeho kartu Advertiser, alebo na chvíľu zapni Nearby Share / Quick Share."
+      },
+      "4": {
+        "does": "Vyberie 1. riadok pre obrazovku <b>inspect</b> a vypíše jeho ohlásenie a odpoveď na hľadanie po štruktúrach.",
+        "see": "<code>[02 01 | 1A] Flags</code>, <code>[0A FF | 4C 00 10 …] Manufacturer data</code> (Apple: Nearby info), možno aj <code>[02 0A | 0C] TX power</code>.",
+        "fix": "<code>no scan response</code>: niektoré zariadenia ju neposielajú a v pasívnom režime si ju nikto nepýta."
+      },
+      "5": {
+        "does": "Vypisuje jeden riadok na každý paket vybraného zariadenia s časom od predchádzajúceho.",
+        "see": "Riadky <code>&lt; +  182 ms  -47 dBm  31 B</code>. Niektoré medzery sú zmeškané pakety (telefón ich poslal na kanáli, ktorý doska práve nepočúvala). Najkratšia opakujúca sa medzera je interval.",
+        "fix": "Zastaví to <code>watch off</code>. Priveľa riadkov: najprv <code>near -60</code>."
+      },
+      "6": {
+        "does": "Pasívne: doska len počúva. Aktívne: každému zariadeniu, ktoré to dovolí, pošle aj žiadosť a dostane druhý paket, odpoveď na hľadanie.",
+        "see": "V pasívnom režime zmizne z obrazovky <b>inspect</b> riadok <i>scan rsp</i> a z niektorých mien ostane len výrobca. Režim ukazuje obrazovka air."
+      },
+      "7": {
+        "does": "Počúva 30 ms z každých 100 (podiel 30 %) namiesto celého času.",
+        "see": "Počet paketov za sekundu na obrazovke <b>air</b> klesne asi na tretinu. Takto hľadajú telefóny, aby šetrili batériu. Späť cez <code>timing 100 100</code>.",
+        "fix": "Okno musí byť ≤ interval."
+      },
+      "8": {
+        "does": "Priemerné RSSI vybraného zariadenia použije ako hodnotu v 1 m, z ktorej sa odhaduje vzdialenosť.",
+        "see": "<code>+ 1 m = -58 dBm now: distances use it</code>. Vzdiaľ sa: bod sa posúva von.",
+        "fix": "Vzdialenosť skáče o ±1 m: také je RSSI. Telá, steny a natočenie telefónu ho menia o 5 až 10 dB."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Téma Bluetooth, od počúvania po hostiteľa",
+        "intro": "Osem úloh, každá s vlastným firmvérom. Doska začína ako obyčajný poslucháč a skončí ako hostiteľ tvojej klávesnice. Vyber úlohu a uvidíš rolu dosky a smer dát. Zámok označuje úlohy, kde záleží na párovaní a šifrovaní."
+      },
+      "1": {
+        "title": "Tri kanály, veľa volania",
+        "intro": "Bluetooth LE delí pásmo 2,4 GHz na 40 kanálov po 2 MHz. Ohlasovanie používa len tri, 37, 38 a 39, ktoré ležia v medzerách medzi bežnými kanálmi Wi-Fi 1, 6 a 11. Každé ohlásenie pošle ten istý paket na všetkých troch za sebou. Skener počúva vždy len jeden kanál: paket sa ráta, len ak trafí okno počúvania na jeho kanáli. Posúvaj okno a sleduj, koľko paketov doska zachytí. Prepni na aktívne hľadanie a uvidíš žiadosť aj odpoveď."
+      },
+      "2": {
+        "title": "Jeden paket ohlásenia bajt po bajte",
+        "intro": "Čo rádio naozaj vysiela, od prvého bitu po kontrolný súčet. Vyber zariadenie a prechádzaj polia pomocou ◀ ▶. Štruktúry AD v strede sú presne tie, ktoré ukazuje obrazovka <b>inspect</b> a príkaz <code>bytes</code>."
+      },
+      "3": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik na tlačidlo (alebo BOOT) prejde na ďalšiu, dvojklik spustí akciu napísanú vľavo dole, dlhé stlačenie pozastaví alebo obnoví hľadanie. Ikona vpravo hore je rádio: počas hľadania sa otáča radar."
+      }
+    },
+    "steps": [
+      "Displej nechaj zapojený ako v lekcii 03 (tlačidlo nie je nutné). Nahraj <code>ble-lab-b1</code> a otvor monitor. <b>Kontrolný bod 1:</b> <code>NimBLE 2.5.1 up</code> a otáčajúci sa radar.",
+      "Napíš <code>list</code>. <b>Kontrolný bod 2:</b> tabuľka zariadení s druhmi, hľadaj <i>audio</i> (napríklad reproduktor JBL sa ohlasuje pre svoju aplikáciu), <i>keyboard/mouse</i> a výrobcov Apple alebo Microsoft.",
+      "Drž odomknutý telefón pri doske, daj <code>pick 1</code> a preklikni sa na <b>inspect</b>. <b>Kontrolný bod 3:</b> jeho bajty vo farebných štruktúrach AD, typ adresy je <i>private (RPA)</i>.",
+      "Na desať sekúnd daj <code>watch</code>, potom <code>watch off</code>. <b>Kontrolný bod 4:</b> vieš povedať interval ohlasovania svojho telefónu.",
+      "Skúšaj <code>mode passive</code> / <code>mode active</code> a <code>timing 100 30</code> / <code>timing 100 100</code> a sleduj obrazovku <b>air</b>.",
+      "Voliteľne: <code>calib</code> s telefónom vo vzdialenosti 1 m, potom prejdi na druhú stranu miestnosti a sleduj radar."
+    ],
+    "note": "Všetko tu je to, čo zariadenia vysielajú komukoľvek, doska sa k nim nikdy nepripája. Aj tak je to zoznam vecí tvojich susedov: ich adresy nikde nezverejňuj. Telefóny menia súkromnú adresu asi každých 15 minút, ten istý sa preto môže ukázať dvakrát. Vzdialenosti sú odhady zo sily signálu, presné asi na dvojnásobok. ESP32-S3 má len Bluetooth LE: Classic Bluetooth (väčšina prenosu zvuku, staršie klávesnice) preň neexistuje.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B2": {
+    "title": "Daj o sebe vedieť",
+    "heading": "Doska vysiela vlastné údaje",
+    "goal": "V B1 doska počúvala. Teraz sa stane <b>majákom</b>: živé hodnoty (stlačenia tlačidla, teplota čipu, čas behu) zabalí do vlastného 31-bajtového ohlásenia, takže ich prečíta každý telefón v okolí <i>bez pripojenia</i>. Do rovnakého priestoru sa potom zmestí <b>iBeacon</b>, <b>Eddystone-URL</b> alebo len meno. Určuješ, ako často vysiela (interval) a ako silno (vysielací výkon), a uvidíš, koľko by to stálo maják na gombíkovú batériu.",
+    "goalLine": "Doska bude vysielať živé hodnoty, ktoré telefón prečíta bez pripojenia.",
+    "goalCheck": [
+      "nRF Connect ukazuje <b>Bench B2</b> a <b>Manufacturer data 0xFFFF</b>, ktorých bajty sa menia každú sekundu (čas behu) a pri dvojkliku (stlačenia).",
+      "Obrazovka <b>packet</b> ukazuje 24 z 31 bajtov vo farebných štruktúrach a zmenené bajty bliknú na bielo.",
+      "<code>mode ibeacon</code> sa na Androide ukáže ako iBeacon (na iPhone aplikácie iBeacon nevidia: to je iOS, nie tvoja chyba), <code>mode url</code> ako Eddystone URL v nRF Connect.",
+      "S <code>connectable off</code> a <code>scanresp off</code> hlási obrazovka packet <b>ADV_NONCONN_IND</b>, nRF Connect už neponúka pripojenie a interval nejde pod 100 ms.",
+      "Z obrazovky <b>budget</b> vieš vysvetliť, prečo sa majáky ohlasujú každých 500 až 1000 ms, a nie každých 20."
+    ],
+    "learn": [
+      "rola vysielača (broadcaster)",
+      "31 bajtov miesta",
+      "štruktúry AD",
+      "údaje výrobcu",
+      "iBeacon a Eddystone",
+      "ADV_IND · SCAN_IND · NONCONN",
+      "interval a advDelay",
+      "výkon a batéria"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B2 a nahrá ju do dosky.",
+        "see": "Obrazovka <b>packet</b>: <code>bench ADV_IND every 100 ms</code> a dva riadky farebných políčok.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor.",
+        "see": "<code>+ bench ADV_IND every 100 ms, 24+7 B</code> a zoznam príkazov."
+      },
+      "2": {
+        "does": "Skenerom je teraz telefón (doska sama seba nepočuje). Ťuknutím na riadok otvoríš podrobnosti ohlásenia.",
+        "see": "Complete Local Name <code>Bench B2</code>, Manufacturer data <code>0xFFFF 0x01…</code>, posledné dva bajty (čas behu) sa menia každú sekundu. RAW ukáže všetkých 24 bajtov.",
+        "fix": "V zozname nie je: potiahni nadol a obnov, <code>adv on</code>. Na iPhone sú Manufacturer data jeden šestnástkový reťazec: tie isté bajty."
+      },
+      "3": {
+        "does": "Započíta stlačenie do paketu. Doska vymení dáta ohlásenia a rádio posiela nové bajty od najbližšieho vysielania.",
+        "see": "<code>- presses 1: in the next packet</code>, na obrazovke packet bliknú dve políčka na bielo a v nRF Connect sa bajty 4-5 údajov výrobcu zmenia na <code>01 00</code>."
+      },
+      "4": {
+        "does": "Vypíše oba pakety štruktúru po štruktúre.",
+        "see": "<code>[02 01 | 06] Flags</code>, <code>[09 09 | 42 65 6E 63 68 20 42 32] Name</code>, <code>[0A FF | FF FF 01 01 00 2E 10 2C 01] Manufacturer data</code>."
+      },
+      "5": {
+        "does": "Rozloženie od Apple: 4C 00 02 15, 16-bajtové UUID, major, minor a výkon v 1 m. 30 z 31 bajtov: meno sa presunie do odpovede na hľadanie.",
+        "see": "<code>+ ibeacon ADV_IND every 100 ms, 30+10 B</code>. nRF Connect na Androide: „iBeacon“, UUID BA5E0000-B1E5-…, Major 1, Minor 2. B1 na druhej doske by maják ukázalo fialovo.",
+        "fix": "iPhone neukáže nič zvláštne alebo maják vôbec: iOS vyfiltruje rámce iBeacon z hľadania každej aplikácie. Vidí ich len Core Location (sledovanie oblastí)."
+      },
+      "6": {
+        "does": "Eddystone-URL: údaje služby FEAA so skrátenou adresou (https:// = 1 bajt, .com/ = 1 bajt).",
+        "see": "nRF Connect ukáže <b>Eddystone URL</b> https://github.com/. Pridlhá adresa: <code>x the URL doesn't fit…</code> a ostane pôvodná.",
+        "fix": "Android ich kedysi ukazoval ako upozornenia (Physical Web), od roku 2018 už nie. Aplikácie ich stále rozoznajú."
+      },
+      "7": {
+        "does": "Najprv ADV_SCAN_IND (dá sa naň opýtať, nie pripojiť), potom ADV_NONCONN_IND: čisté vysielanie, ktoré nikomu neodpovedá.",
+        "see": "Nadpis obrazovky packet sa zmení, v nRF Connect zmizne tlačidlo pripojenia a riadok odpovede sa vyprázdni.",
+        "fix": "<code>interval</code> sa zvýšil na 100 ms: to je minimum pre ohlásenia bez pripojenia (pravidlo Bluetooth 4.x, verzia 5.0 dovolí 20, majáky ostávajú pri 100 a viac)."
+      },
+      "8": {
+        "does": "Ako často doska vysiela. Pri každej hodnote sa pozri na obrazovky <b>air</b> a <b>budget</b>.",
+        "see": "<code>+ … every 1000 ms</code>, stĺpec s intervalom (Android) alebo graf RSSI v nRF Connect sa obnovuje pomalšie, životnosť gombíkovej batérie vyskočí z týždňov na roky.",
+        "fix": "<code>interval 20</code> sa pri connectable off odmietne: najprv zapni connectable."
+      },
+      "9": {
+        "does": "Vysielací výkon v dBm (vstavaný príkaz). Nižší = kratší dosah a menší prúd.",
+        "see": "RSSI v nRF Connect v rovnakej vzdialenosti klesne asi o 20 dB, v režime name sa zmení aj pole TX power."
+      },
+      "10": {
+        "does": "Zastaví ohlasovanie. Doska je neviditeľná.",
+        "see": "<code>- advertising off: the board is invisible</code>, nRF Connect ju po pár sekundách zobrazí na sivo."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Poskladaj ohlásenie",
+        "intro": "Každé pridané pole stojí svoje dáta a 2 bajty navyše (dĺžka a typ). Daj ho do ohlásenia, do odpovede na hľadanie (posiela sa, len keď sa skener opýta), alebo ho vynechaj a sleduj, ako sa 31 bajtov plní. Štyri režimy dosky sú predvoľby."
+      },
+      "1": {
+        "title": "Kedy to skener zachytí?",
+        "intro": "Doska pošle každé ohlásenie za sebou na kanáloch 37, 38 a 39, vždy po intervale a náhodných 0 až 10 ms navyše. Telefón počúva naraz jeden kanál, a to len počas okna z každého intervalu hľadania. Posúvaj hodnoty a rátaj, čo sa zachytí. Vypni náhodné oneskorenie a uvidíš, prečo existuje."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik prejde na ďalšiu, dvojklik kdekoľvek započíta stlačenie do paketu, dlhé stlačenie zapne alebo vypne ohlasovanie."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v B1. Nahraj <code>ble-lab-b2</code> a otvor monitor. <b>Kontrolný bod 1:</b> <code>bench ADV_IND every 100 ms, 24+7 B</code>.",
+      "Nainštaluj si do telefónu nRF Connect (alebo LightBlue) a nájdi <b>Bench B2</b>. Otvor ho ťuknutím, nepripájaj sa. <b>Kontrolný bod 2:</b> Manufacturer data 0xFFFF s bajtmi, ktoré sa menia každú sekundu.",
+      "Niekoľkokrát dvojklikni na tlačidlo dosky. <b>Kontrolný bod 3:</b> počítadlo stlačení sa v telefóne mení bez pripojenia.",
+      "Skús <code>mode ibeacon</code> (ukáže ho Android) a <code>mode url</code>. Porovnaj ich so skladačkou vyššie: ktoré polia sa presunuli do odpovede a prečo?",
+      "<code>connectable off</code>, <code>scanresp off</code>. <b>Kontrolný bod 4:</b> ADV_NONCONN_IND, v telefóne chýba tlačidlo pripojenia.",
+      "Pozri si <b>air</b> a <b>budget</b> a potom skús <code>interval 1000</code> a <code>power -12</code>. <b>Kontrolný bod 5:</b> vieš povedať, čo každé z nich stojí a čo prináša."
+    ],
+    "note": "To, čo doska vysiela, prečíta každý v okolí: do ohlásenia nikdy nedávaj nič súkromné. 0xFFFF je číslo firmy, ktoré Bluetooth SIG vyhradila na testy, na stôl sa hodí, do výrobku nie. Aplikácie na iPhone rámce iBeacon vôbec nevidia (iOS ich z hľadania odstráni), tento režim preto skúšaj na Androide alebo s B1 na druhej doske. Obrazovka budget je odhad pre typický čip majáka na gombíkovú batériu s uvedenými predpokladmi: samotná doska ESP32-S3 odoberá so zapnutým displejom asi 80 mA, na gombíkovú batériu priveľa. Jediné rádio samo seba nepočuje, preto je v tejto úlohe skenerom telefón.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B3": {
+    "title": "Pripoj sa a hovor",
+    "heading": "Telefón sa pripojí, číta a zapisuje",
+    "goal": "Ohlasovanie je volanie do priestoru, <b>spojenie</b> je súkromný rozhovor. Telefón (<i>central</i>, riadiaca strana) sa pripojí k doske (<i>peripheral</i>, periféria) a odvtedy sa stretávajú v pevnom rytme, v intervale spojenia, a skáču po 37 dátových kanáloch. Na doske je malá databáza, tabuľka <b>GATT</b>: služba Bench s položkami LED, Message, Button, Temperature a Uptime. Z nRF Connect alebo LightBlue zapíšeš farbu LED, pošleš správu na displej, prečítaš teplotu čipu a prihlásiš sa na odber tlačidla.",
+    "goalLine": "Ovládaj dosku z telefónu cez Bluetooth a sleduj, ako sa každá operácia objaví na obrazovke gatt.",
+    "goalCheck": [
+      "nRF Connect (alebo LightBlue) ukazuje <b>Bench B3</b>, pripojí sa a vypíše službu Bench s piatimi pomenovanými charakteristikami a k tomu Device Information a Battery.",
+      "Zápis <code>FF5000</code> do <b>LED</b> rozsvieti LED na doske na oranžovo a jej riadok na obrazovke gatt blikne na modro.",
+      "Text zapísaný do <b>Message</b> sa ukáže veľkým písmom na obrazovke message.",
+      "Po prihlásení na odber <b>Button</b> príde každý klik na doske do telefónu ako oznámenie, Temperature sa ohlási každé 2 s.",
+      "Obrazovka <b>link</b> ukazuje interval spojenia, MTU a RSSI a <code>params slow</code> interval viditeľne zmení."
+    ],
+    "learn": [
+      "central a peripheral",
+      "GATT: služby a charakteristiky",
+      "UUID (16 a 128 bitov)",
+      "read · write · notify",
+      "CCCD (odber)",
+      "MTU",
+      "interval spojenia"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B3 a nahrá ju do dosky.",
+        "see": "Obrazovka <b>gatt</b> s piatimi riadkami, ikona rádia ukazuje krúžky: ohlasuje sa.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor.",
+        "see": "<code>- advertising as \"Bench B3\"</code>, potom zoznam príkazov."
+      },
+      "2": {
+        "does": "Telefón sa pripojí. Nainštaluj nRF Connect for Mobile (Nordic, zadarmo, iPhone aj Android) alebo LightBlue. Na iPhone sa nikdy nepripájaj cez Nastavenia → Bluetooth, robia to aplikácie.",
+        "see": "Monitor: <code>+ connected: 5A:3C:…</code> a <code>- interval 30.00 ms …</code>, čoskoro <code>- MTU 255: 252 bytes of data per packet</code>. Ikona rádia sa zmení na dva krúžky a LED svieti na modro.",
+        "fix": "Bench B3 v zozname nie je: posuň zoznam alebo filtruj podľa mena „Bench“. Stále nič: <code>adv on</code>."
+      },
+      "3": {
+        "does": "Zapíše 3 bajty: červená FF, zelená 50, modrá 00.",
+        "see": "<code>&lt; write LED FF 50 00</code>, LED na doske svieti na oranžovo, riadok LED blikne na modro a ukáže vzorku farby.",
+        "fix": "<code>LED wants 3 bytes, got 1</code>: vyber Byte Array, nie Text ani UINT8."
+      },
+      "4": {
+        "does": "Zapíše text v UTF-8 (najviac 40 bajtov).",
+        "see": "<code>&lt; write Message \"hello bench\"</code>, na obrazovke <b>message</b> je veľký text a „written 3s ago“.",
+        "fix": "Písmená s diakritikou sú rámčeky: písmo displeja je len ASCII."
+      },
+      "5": {
+        "does": "Prihlásenie na odber zapíše 01 00 do CCCD tlačidla. Každé gesto potom pošle 3-bajtovú hodnotu: gesto a počet (2 bajty).",
+        "see": "<code>&lt; subscribe Button (CCCD = 1)</code>, potom pri každom kliku <code>&gt; notify Button: click #3</code>. Telefón ukáže <code>01-03-00</code> a pri riadku Button sa objaví zvonček.",
+        "fix": "V monitore <code>(nobody subscribed)</code>: najprv sa prihlás na odber."
+      },
+      "6": {
+        "does": "Prečíta 2 bajty (°C × 100, najprv nižší bajt). Deskriptor 2904 povie aplikácii, ako ich zobraziť.",
+        "see": "nRF Connect ukáže <code>41.42 °C</code> (surovo <code>2E-10</code>), pri odbere sa hodnota mení každé 2 s."
+      },
+      "7": {
+        "does": "Požiada telefón o interval 100 až 200 ms (a aby doska mohla 4 stretnutia vynechať), potom o 15 až 30 ms. Rozhoduje telefón.",
+        "see": "<code>- new params: 112.50 ms, latency 4</code>, bodka na obrazovke <b>link</b> spomalí. Oznámenia teraz chodia v dávkach.",
+        "fix": "<code>params</code> sa odmietne alebo ignoruje: iPhone niektoré hodnoty neprijme, skús to o pár sekúnd znova."
+      },
+      "8": {
+        "does": "Zavesí. Doska sa začne znova sama ohlasovať.",
+        "see": "<code>! disconnected 0x16: we hung up</code>, dôvod ostane na obrazovke link."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Od ohlásenia k rozhovoru krok za krokom",
+        "intro": "Čo sa stane, keď v nRF Connect ťukneš na Connect, a keď zapíšeš LED alebo doska oznámi klik. Každý krok ukazuje skutočné bajty ATT: prvý je kód operácie, ďalšie dva handle (číslo riadka v tabuľke dosky), zvyšok je hodnota."
+      },
+      "1": {
+        "title": "Služba Bench naživo",
+        "intro": "Tabuľka GATT dosky tak, ako ju ukazuje nRF Connect. Stlačením operáciu odošleš: paket preletí, riadok dosky sa rozsvieti ako na obrazovke gatt a bajty sa pod ním dekódujú."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Štyri obrazovky. Klik prejde na ďalšiu a každé gesto (klik, dvojklik, dlhé stlačenie) sa zároveň pošle prihlásenému telefónu ako oznámenie Button. Dvojklik na obrazovkách gatt a message pošle klik navyše."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v B1. Nahraj <code>ble-lab-b3</code> a otvor monitor. <b>Kontrolný bod 1:</b> <code>advertising as \"Bench B3\"</code>.",
+      "Nainštaluj si do telefónu nRF Connect (alebo LightBlue), nájdi <b>Bench B3</b> a pripoj sa. <b>Kontrolný bod 2:</b> v monitore <code>connected</code> a v telefóne služba Bench s LED, Message, Button, Temperature a Uptime.",
+      "Zapíš <code>FF5000</code> do LED a text do Message. <b>Kontrolný bod 3:</b> LED je oranžová a správa na displeji.",
+      "Prihlás sa na odber Button a Temperature a potom klikaj tlačidlom dosky. <b>Kontrolný bod 4:</b> hodnoty prichádzajú do telefónu, na obrazovke gatt sú zvončeky.",
+      "Preklikni sa na <b>link</b> a skús <code>params slow</code> / <code>params fast</code> a <code>phy 2m</code>. <b>Kontrolný bod 5:</b> interval sa na displeji zmení.",
+      "Príkazom <code>led auto</code> vráť LED stavu rádia a potom daj <code>disconnect</code>."
+    ],
+    "note": "K Bench B3 sa môže pripojiť a zmeniť LED každý v okolí: párovanie tu ešte nie je a všetko ide nešifrovane. To príde v B4. iPhone si tabuľku GATT zariadenia pamätá: ak ju ďalšia úloha zmení a iPhone ukazuje staré riadky, vypni a zapni Bluetooth. ESP32-S3 má jedno rádio: B3 Wi-Fi nepoužíva, o rozdelenie sa preto netreba starať.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B4": {
+    "title": "Spáruj a ver",
+    "heading": "Sprav spojenie súkromným a zapamätaj si, kto smie dnu",
+    "goal": "V B3 sa mohol pripojiť a čítať každý bajt ktokoľvek v okolí. B4 pridáva charakteristiku <b>Vault</b> (trezor), ktorú doska vydá len cez <b>šifrované a overené</b> spojenie. Siahni na ňu z telefónu a začne sa <b>párovanie</b>: kód sa ukáže veľkým písmom na displeji, alebo obe obrazovky ukážu rovnakých šesť číslic a ty ich potvrdíš tlačidlom. Potom si doska vytvorí <b>väzbu</b> (bond): kľúče uloží do flash, spozná tvoj telefón za jeho meniacou sa súkromnou adresou a vie odmietnuť všetkých ostatných.",
+    "goalLine": "Spáruj telefón každou z troch metód, prečítaj Vault a zamkni dosku len pre svoj telefón.",
+    "goalCheck": [
+      "S <code>pair passkey</code> vyvolá čítanie Vault v telefóne výzvu na kód, displej ukáže šesť číslic a po ich zadaní telefón prečíta <b>the bench's secret: 42</b>.",
+      "Obrazovka <b>ceremony</b> sa plní fázu po fáze až po <b>bonded</b> a v hlavičke je fialový zámok a žltý kľúč.",
+      "S <code>pair justworks</code> (po <code>forget all</code> a zabudnutí dosky v telefóne) je spojenie šifrované, ale Vault sa stále odmietne: vieš vysvetliť prečo.",
+      "S <code>pair compare</code> potvrdíš zhodné čísla klikom na doske a ťuknutím v telefóne.",
+      "Po <code>allow bonded</code> sa tvoj telefón stále pripojí, ale iný telefón (alebo ten istý po zabudnutí dosky) nie."
+    ],
+    "learn": [
+      "párovanie a väzba",
+      "možnosti vstupu a výstupu",
+      "Just Works · Passkey · Numeric Comparison",
+      "LE Secure Connections (ECDH)",
+      "ochrana MITM",
+      "LTK a IRK",
+      "súkromné adresy",
+      "zoznam povolených zariadení"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B4 a nahrá ju do dosky.",
+        "see": "Obrazovka <b>ceremony</b>: „Waiting for a phone to connect...“ a osem sivých fáz.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor.",
+        "see": "<code>- pairing: Passkey · lock off · anyone may connect</code>, potom zoznam príkazov. Metóda je uložená vo flash, prežije aj nové nahratie B4."
+      },
+      "2": {
+        "does": "Vault odmietne nešifrované spojenie s „Insufficient Authentication“ a telefón preto začne párovanie.",
+        "see": "Telefón si pýta kód, displej ukáže <b>PASSKEY ENTRY</b> a šesť číslic, monitor <code>! passkey 482915: type it on the other device</code>. Na obrazovke ceremony sa vyplnia fázy 1 až 5 a „check“ pulzuje na žlto.",
+        "fix": "iPhone neukázal výzvu: prečítaj Vault znova. Na Androide môže byť výzva medzi upozorneniami."
+      },
+      "3": {
+        "does": "Obe strany overia kód bit po bite (20 kôl záväzku a náhodných čísel), potom zapnú šifrovanie a vymenia si kľúče.",
+        "see": "<code>+ secured: authenticated, bonded, key 16 B</code>, <code>- identity: 4C:…</code>, telefón prečíta <b>the bench's secret: 42</b>. V hlavičke sú ikony zámku a kľúča a dráha ceremony je úplná.",
+        "fix": "<code>x … confirm failed: wrong passkey</code>: preklep. Prečítaj Vault znova a dostaneš nový kód."
+      },
+      "4": {
+        "does": "Telefón s väzbou má kľúče: žiadna ceremónia, šifrovanie sa zapne hneď.",
+        "see": "Obrazovka ceremony hlási <b>stored keys: bonded before, no ceremony</b> a preskočí z pripojenia rovno na šifrované."
+      },
+      "5": {
+        "does": "Vypíše zariadenia s väzbou podľa trvalej adresy (IRK na ňu prevedie súkromnú adresu telefónu).",
+        "see": "<code>1 bonded device …</code> a <code>1  4C:…  random static</code> (iPhone a väčšina Androidov používa náhodnú stálu adresu). Obrazovka <b>bonds</b> ju označí „&lt;- here“."
+      },
+      "6": {
+        "does": "Zmaže väzby na doske. Telefón má stále svoju polovicu: zabudni zariadenie v nastaveniach Bluetooth (iPhone: ⓘ → Zabudnúť toto zariadenie, Android: ozubené koliesko → Zrušiť spárovanie, macOS: pravý klik → Zabudnúť).",
+        "see": "<code>! forgot every bond</code>, <code>- now forget \"Bench B4\" on the phone too</code>. Ak telefón vynecháš: <code>x ENC_CHANGE failed 0x206: key missing: one side forgot the bond</code>."
+      },
+      "7": {
+        "does": "Doska teraz hlási „žiadny vstup, žiadny výstup“: nikto nemôže nič overiť. Spojenie bude šifrované, ale nie overené.",
+        "see": "<code>+ secured: Just Works, bonded</code>, fialový zámok, no čítanie Vault znova skončí s Insufficient Authentication: Vault vyžaduje ochranu MITM.",
+        "fix": "Presne o to ide: Just Works zastaví odpočúvanie, ale nie útočníka uprostred."
+      },
+      "8": {
+        "does": "Obe obrazovky ukážu rovnakých šesť číslic. Klik na doske znamená áno, dlhé stlačenie nie, telefón má vlastné tlačidlo.",
+        "see": "Na displeji <b>NUMERIC COMPARISON</b>, v telefóne to isté číslo. Po dvoch áno <code>+ secured: authenticated, bonded</code>.",
+        "fix": "Dlhé stlačenie (nie) skončí s <code>numbers didn't match: said no</code>."
+      },
+      "9": {
+        "does": "Na zoznam povolených sa dostanú len zariadenia s väzbou. Rádio prevedie každú súkromnú adresu pomocou uložených IRK a ostatné odmietne.",
+        "see": "<code>+ only bonded phones may connect (saved)</code>. Tvoj telefón sa pripojí, iný (alebo tvoj po zabudnutí) sa nepripojí vôbec.",
+        "fix": "Doska nepustí ani teba: cez sériovú linku daj <code>allow anyone</code>."
+      },
+      "10": {
+        "does": "Aj LED a Message budú chcieť šifrované spojenie. Oprávnenia sú súčasťou tabuľky GATT, ktorá vzniká raz pri štarte, preto doska nastavenie uloží a reštartuje sa.",
+        "see": "<code>lock on saved. … the board restarts now...</code>, potom párovanie spustí aj zápis LED z nespárovaného telefónu.",
+        "fix": "iPhone ukazuje staré oprávnenia: vypni a zapni Bluetooth (tabuľku si pamätá)."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Ktorá metóda párovania? Závisí od oboch strán",
+        "intro": "Na začiatku párovania každá strana povie, čo vie: ukázať číslo, napísať ho, stlačiť áno alebo nie, alebo vôbec nič. O metóde rozhodnú obe odpovede. Vyber možnosti telefónu a dosky (tie nastavuje príkaz <code>pair</code>) a uvidíš, kto ukazuje a kto píše."
+      },
+      "1": {
+        "title": "Jedno párovanie paket po pakete",
+        "intro": "Správy protokolu SMP (Security Manager Protocol), ktoré preletia vzduchom, keď telefón číta Vault, aj so skutočnými bajtmi. Metódy sa líšia len uprostred: ako človek dokáže, že medzi zariadeniami nikto nesedí."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Päť obrazoviek. Klik prejde na ďalšiu, dvojklik spustí akciu dole (secure, bonds, press). Kým čísla čakajú na porovnanie, tlačidlo namiesto toho odpovedá: klik = áno, dlhé stlačenie = nie."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v B3. Nahraj <code>ble-lab-b4</code> a otvor monitor. <b>Kontrolný bod 1:</b> medzi úvodnými riadkami je <code>pairing: Passkey</code>.",
+      "Pripoj sa z nRF Connect a prečítaj <b>Vault</b>. Napíš šesť číslic z displeja. <b>Kontrolný bod 2:</b> telefón prečíta tajomstvo, ceremony je úplná, v hlavičke je zámok a kľúč.",
+      "Odpoj sa a znova pripoj. <b>Kontrolný bod 3:</b> „stored keys“, tentoraz bez kódu.",
+      "<code>forget all</code> a zabudni dosku aj v telefóne. <code>pair justworks</code>, prečítaj Vault. <b>Kontrolný bod 4:</b> šifrované, a predsa odmietnuté. Prečo?",
+      "Znova zabudni na oboch stranách, <code>pair compare</code>, prečítaj Vault a potvrď klikom. <b>Kontrolný bod 5:</b> overené a s väzbou.",
+      "<code>allow bonded</code>. <b>Kontrolný bod 6:</b> tvoj telefón sa pripojí, po zabudnutí dosky v telefóne už nie. Skonči príkazom <code>allow anyone</code>."
+    ],
+    "note": "Párovanie má dve polovice: vždy, keď na doske dáš <code>forget</code>, zabudni dosku aj v telefóne (iPhone: Nastavenia → Bluetooth → ⓘ → Zabudnúť toto zariadenie, Android: Bluetooth → ozubené koliesko → Zrušiť spárovanie, macOS: Nastavenia systému → Bluetooth → pravý klik → Zabudnúť), inak ďalšie pripojenie skončí s „key missing“. Ak zabudol len telefón, NimBLE prijme nové párovanie a starú väzbu nahradí samo. Nastavenia metódy, lock a allow sú vo flash (priestor b4) a prežijú reštart. NimBLE nehlási fázy možností, metódy a výmeny kľúčov po jednej: obrazovka ceremony ich kreslí ako odvodené (krúžok), keď neskoršia fáza dokáže, že prebehli. Doska má na začiatku tajomstvo „the bench's secret: 42“, <code>vault &lt;text&gt;</code> ho do ďalšieho reštartu zmení.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B5": {
+    "title": "Aplikácia v telefóne",
+    "heading": "Vlastná aplikácia, rovno do dosky",
+    "goal": "nRF Connect je skrutkovač, teraz si postavíš vlastný nástroj. <b>esp-labs/apps/ble-app</b> je malá aplikácia v Reacte, ktorá používa <b>Web Bluetooth</b>: klientom GATT sa stane samotný prehliadač, takže webová stránka v počítači alebo telefóne hovorí s doskou bez Wi-Fi, servera a obchodu s aplikáciami. Firmvér si necháva službu Bench z B3 a pridáva štyri charakteristiky: <b>Canvas</b>, na ktorý kreslíš z telefónu, <b>Sensors</b>, ktoré posielajú údaje päťkrát za sekundu, test <b>Speed</b>, ktorý posiela oznámenia tak rýchlo, ako rádio dovolí, a ovládanie <b>Link</b>, ktorým meníš spojenie a sleduješ, čo to spraví s rýchlosťou.",
+    "goalLine": "Ovládaj dosku a kresli na ňu z webovej stránky a zmeraj, koľko bajtov za sekundu tvoje spojenie naozaj prenesie.",
+    "goalCheck": [
+      "Karta Connect v aplikácii vypíše službu Bench s LED … Uptime a k tomu Canvas, Sensors, Speed a Link (ba5e0010-0013) a jej výpis bajtov ukazuje každú operáciu.",
+      "Ťah nakreslený na karte Sketch sa v zlomku sekundy objaví na obrazovke <b>sketch</b>.",
+      "Karta Live kreslí štyri čiary, dotyk vodiča na GPIO 1 zdvihne čiaru dotyku.",
+      "Test rýchlosti s 50 kB skončí číslom v kB/s v aplikácii a stĺpcom na obrazovke <b>speed</b>. Po <b>Fast interval</b> alebo <b>2M PHY</b> je ďalší beh viditeľne rýchlejší (alebo vieš povedať, prečo nie)."
+    ],
+    "learn": [
+      "Web Bluetooth",
+      "klient GATT v JavaScripte",
+      "zápis bez odpovede",
+      "binárne protokoly",
+      "prúd oznámení",
+      "rýchlosť = MTU × pakety ÷ interval",
+      "2M PHY a dlhé pakety"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B5 a nahrá ju do dosky.",
+        "see": "Obrazovka <b>sketch</b>: „Open the ble-app, connect“. Ikona rádia ukazuje krúžky: ohlasuje sa ako <b>Bench B5</b>.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Raz nainštaluje aplikáciu (React, Vite, TypeScript, presné verzie) a spustí ju na <code>http://localhost:5177</code>. Bez kódu na serveri: Vite len podá stránku prehliadaču.",
+        "see": "<code>➜ Local: http://localhost:5177/</code>",
+        "fix": "Port je obsadený: beží aplikácia inej úlohy, zastav ju alebo daj <code>pnpm dev --port 5178</code>."
+      },
+      "2": {
+        "does": "Otvorí sa výber zariadení samotného prehliadača (stránka sa sama nikdy nepripojí). Ukáže dosky so službou Bench, mená začínajúce sa na „Bench“ alebo nástroje BLE-MIDI.",
+        "see": "Vyber <b>Bench B5</b>. Karta Connect ukáže prehliadač GATT, monitor vypíše <code>+ connected: …</code>. macOS si prvý raz vypýta povolenie Bluetooth pre Chrome.",
+        "fix": "„Web Bluetooth isn't available here“: použi Chrome alebo Edge a adresu localhost (nie 127.0.0.1 ani IP počítača)."
+      },
+      "3": {
+        "does": "Každý pohyb zapíše 3 bajty do LED (najviac jeden zápis za 80 ms). Send zapíše najviac 40 bajtov UTF-8 do Message.",
+        "see": "LED sleduje tvoj prst, v monitore sú riadky <code>&lt; write LED 1F 5C 99</code> a cez pás v aplikácii letia modré pakety.",
+        "fix": "LED po <code>led auto</code> nereaguje: pohni kolieskom znova, doska si LED vzala späť."
+      },
+      "4": {
+        "does": "Ťahy idú do Canvas (ba5e0010) ako <b>zápisy bez odpovede</b>: <code>02 cc cc w n</code> a 3 bajty na bod, každých 50 ms. Doska ich v úlohe NimBLE zaradí do frontu a kreslí v loop().",
+        "see": "Rovnaké čiary na obrazovke <b>sketch</b>, dole <code>412 cmds 96 writes 9120 B</code>.",
+        "fix": "Na doske <code>DROPPED</code>: kreslenie bolo rýchlejšie než front 16 zápisov. Nič sa nepokazí, len chýba pár ťahov. <code>sketch: a command was cut off</code>: aplikácia prešla na 20-bajtové zápisy (MTU 23)."
+      },
+      "5": {
+        "does": "Prihlási sa na odber Sensors: 12 bajtov každých 200 ms (teplota, dotyk, voľná pamäť, RSSI, poradové číslo).",
+        "see": "Štyri pohyblivé čiary v aplikácii a rovnaké na obrazovke <b>live</b>, „notifying the app: 230 sent“. Dotyk voľného konca vodiča zmení hodnotu o tisíce.",
+        "fix": "Čiara dotyku je rovná: na GPIO 1 nie je vodič. Stačí ľubovoľný, snímačom je jeho holý kovový koniec."
+      },
+      "6": {
+        "does": "Prihlási sa na odber Speed a zapíše <code>01 50 C3 00 00</code>. Malá úloha na doske pošle 50 000 bajtov v paketoch po (MTU − 3) bajtov, kým nie sú buffery stacku plné, počká a pokračuje. Nakoniec 15-bajtové zhrnutie.",
+        "see": "Monitor: <code>&lt; write Speed: start 50000 bytes</code>, potom <code>+ speed: 50000 B in 2310 ms = 21.6 kB/s</code>. Aplikácia ukáže stĺpec s približne rovnakou hodnotou.",
+        "fix": "<code>speed: subscribe to Speed (ba5e0012) first</code>: pred spustením zo sériovej linky raz otvor kartu Speed."
+      },
+      "7": {
+        "does": "Zapíše do Link hodnoty 1, 3 a 5: doska požiada riadiacu stranu o interval 7,5 až 15 ms, 2M PHY a rádiové pakety po 251 bajtov.",
+        "see": "<code>- new params: 15.00 ms …</code>, <code>- PHY now 2M / 2M</code>, ďalší beh je rýchlejší. Obrazovka <b>speed</b> má pre každý beh stĺpec s MTU, intervalom a PHY.",
+        "fix": "Bez zmeny: rozhoduje riadiaca strana. macOS často ostane pri 15 ms a dovolí 2M, niektoré telefóny odmietnu 7,5 ms alebo 2M. O tom to je: periféria môže len požiadať."
+      },
+      "8": {
+        "does": "Rýchly tunel cloudflared dá aplikácii adresu <code>https://…trycloudflare.com</code>, lebo telefóny dovolia Web Bluetooth len na https.",
+        "see": "Android: otvorí ju Chrome a objaví sa rovnaký výber. iPhone: otvor ju v bezplatnom prehliadači <b>Bluefy</b> (Safari Web Bluetooth nemá).",
+        "fix": "Bluefy hlási, že stránka nie je zabezpečená: použi adresu https, nie http."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Jedna zmena farby, od JavaScriptu po LED",
+        "intro": "Čo sa stane medzi volaním <code>navigator.bluetooth.requestDevice()</code> v aplikácii a zmenou farby LED a ako sa oznámenie dostane späť do grafu. Každý krok ukazuje skutočné volanie alebo skutočné bajty vo vzduchu. Vyber priebeh a krokuj pomocou ◀ ▶."
+      },
+      "1": {
+        "title": "Ako rýchlo to ide?",
+        "intro": "Rýchlosť určujú štyri čísla: aký veľký smie byť paket (MTU), ako často sa rádiá stretávajú (interval spojenia), koľko paketov sa zmestí do jedného stretnutia a ako rýchlo letia bity (PHY). Posúvaj hodnoty: časová os ukazuje tri stretnutia s paketmi v mierke a výsledok počíta rovnaký vzorec, ktorý meria karta Speed."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Šesť obrazoviek. Klik prejde na ďalšiu, dvojklik na sketch ju vymaže, na speed spustí beh s 50 kB a na gatt pošle klik Button. Každé gesto príde aj do aplikácie ako oznámenie Button, rovnako ako v B3."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v B1 (displej, tlačidlo nie je nutné). Voliteľne jeden vodič do GPIO 1 s voľným koncom: tvoj dotykový snímač.",
+      "Nahraj <code>ble-lab-b5</code>. <b>Kontrolný bod 1:</b> obrazovka sketch a krúžky ohlasovania.",
+      "Spusti aplikáciu (raz <code>pnpm install</code>, potom <code>pnpm dev</code>), otvor v Chrome <code>http://localhost:5177</code> a pripoj sa k Bench B5. <b>Kontrolný bod 2:</b> prehliadač GATT vypíše deväť charakteristík Bench.",
+      "Farebné koliesko, správa a potom niečo nakresli v Sketch. <b>Kontrolný bod 3:</b> kresba je na doske.",
+      "Otvor Live a dotkni sa vodiča. <b>Kontrolný bod 4:</b> čiara dotyku vyskočí v aplikácii aj na doske.",
+      "Speed: spusti 50 kB, potom Fast interval + 2M PHY + Long packets a spusti znova. <b>Kontrolný bod 5:</b> dva stĺpce, zapíš si obe hodnoty v kB/s a interval každého behu.",
+      "Voliteľne: <code>pnpm tunnel</code> a zopakuj to z telefónu (Chrome na Androide, Bluefy na iPhone). Porovnaj rýchlosť s počítačom."
+    ],
+    "note": "Stále bez párovania: pripojiť sa, kresliť a čítať snímače môže každý v okolí. Zámok z B4 by tu fungoval rovnako, keby sa úlohy spojili. Aplikácia vidí len dosky, ktoré vyberieš vo výbere prehliadača, a prehliadač niektoré štandardné služby pred stránkami zámerne skrýva. iPhone aj Mac si tabuľku GATT pamätajú podľa adresy: ak vidíš staré riadky z B3, vypni a zapni Bluetooth. Rýchlosť závisí najmä od riadiacej strany: tá istá doska je s Macom často 2 až 4-krát rýchlejšia než s telefónom.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B6": {
+    "title": "Klávesnica a médiá",
+    "heading": "Bluetooth klávesnica a ovládač hudby",
+    "goal": "Doska sa stane skutočnou Bluetooth klávesnicou: má rovnakú službu HID ako každá bezdrôtová klávesnica, takže ju telefóny, Macy aj PC používajú s vlastným ovládačom. Jej tlačidlo je ovládač: spustí a pozastaví hudbu v telefóne (ktorá môže hrať na tvojom reproduktore), prepne skladbu, zmení hlasitosť, preklikne snímky prezentácie alebo napíše text poslaný zo sériového monitora. Napíšeš Report Map, ktorá počítaču povie, čo naše bajty znamenajú, a uvidíš, prečo klávesnica nikdy neposiela písmená, len čísla klávesov.",
+    "goalLine": "Spáruj dosku ako klávesnicu, ovládaj hudbu tlačidlom a píš text v správnom rozložení.",
+    "goalCheck": [
+      "Telefón alebo počítač ukazuje <b>Bench B6</b> ako pripojenú klávesnicu a v stavovom riadku displeja je zámok (šifrované) a kľúč (väzba).",
+      "Klik na obrazovke media pozastaví a spustí hudbu, dvojklik prepne skladbu, dotyk GPIO 2 ju zosilní.",
+      "<code>type yes</code> napíše „yes“, nie „zes“: <code>layout</code> sedí s nastavením klávesnice v počítači.",
+      "Na obrazovke keys vieš stlačenie prečítať ako bajty: bity modifikátorov, číslo klávesu a uvoľnenie zo samých núl za ním."
+    ],
+    "learn": [
+      "HID cez GATT",
+      "report map",
+      "čísla klávesov a znaky",
+      "rozloženia klávesnice",
+      "ovládanie médií",
+      "väzba (bonding)",
+      "ovládač hudby"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B6 a nahrá ju (nič nové sa nesťahuje, NimBLE prišlo s B1).",
+        "see": "<code>ble-lab-b6: NimBLE 2.5.1 up</code>, <code>advertising as keyboard \"Bench B6\"</code>, zoznam príkazov. Displej začne obrazovkou media: „pair me: Bluetooth settings &gt; Bench B6“.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Telefón alebo počítač sa pripojí, prečíta Report Map, požiada o párovanie (HID chce šifrovanie) a uloží väzbu, takže sa nabudúce pripojí sám.",
+        "see": "<code>+ connected</code>, potom <code>+ secured: Just Works, bonded, key 16 B</code>. V stavovom riadku sú spojené krúžky, fialový zámok a kľúč. Mac môže otvoriť sprievodcu nastavením klávesnice: zatvor ho, alebo stlač žiadaný kláves a vyber ISO (európska) či ANSI (americká).",
+        "fix": "Je v zozname, ale nepripojí sa: tu daj <code>forget</code> A v telefóne „Zabudnúť toto zariadenie“, potom spáruj znova. Zvyčajná príčina je väzba len na jednej strane."
+      },
+      "2": {
+        "does": "Pusti v telefóne hudbu (do reproduktora, slúchadiel alebo cez Bluetooth). Klik = spustiť/pozastaviť, dvojklik = ďalšia skladba, podržanie do 2 s = stíšiť, dotyk vodiča na GPIO 2 / 1 (po <code>touch on</code>) = hlasnejšie / tichšie.",
+        "see": "Ikona sa zavlní, bodka prejde doska → telefón → reproduktor a hudba zareaguje. Monitor vypíše <code>&gt; media key: play/pause (usage 0CD)</code>.",
+        "fix": "Nič sa nedeje? Aplikácia musí mať zvuk pod kontrolou: najprv niečo pusti. Na Macu reaguje Hudba a Spotify, karta prehliadača nemusí."
+      },
+      "3": {
+        "does": "Otvor na spárovanom zariadení Poznámky (alebo iné textové pole) a potom napíš tento príkaz do monitora. Doska zaradí 2 reporty na znak (stlačenie, uvoľnenie) a posiela 6 na snímku po 8 ms.",
+        "see": "V telefóne alebo počítači sa objaví „hello bench“. Obrazovka typer vyplní ukazovateľ a vypíše <code>typed 11 keys</code>.",
+        "fix": "Vypísalo sa len <code>not paired yet</code>? Najprv spáruj. Písmená sú iné: pozri <code>layout</code>."
+      },
+      "4": {
+        "does": "Povie doske, na aké rozloženie je nastavený POČÍTAČ, aby ku každému znaku vybrala správny kláves. Uloží sa do NVS.",
+        "see": "<code>layout German (QWERTZ) (saved)</code>. Na počítači s nemeckým rozložením dá <code>type yes</code> „yes“. Znaky, na ktoré treba AltGr/Option (@ [ ] { } \\ | ~), sa preskočia s upozornením.",
+        "fix": "y a z sú stále prehodené: počítač má druhé rozloženie. Pozri ponuku klávesnice v systéme. Slovenské rozloženie doska nepozná."
+      },
+      "5": {
+        "does": "Jeden kláves alebo kombinácia: modifikátory (cmd, ctrl, alt, shift) a kláves (enter, tab, esc, šípky, f1-f12, písmeno).",
+        "see": "Na Macu sa otvorí Spotlight (na iPhone s klávesnicou tiež hľadanie). Obrazovka keys ukáže bajt modifikátorov <code>08</code> (ľavý GUI) a kláves <code>2C</code> (medzerník).",
+        "fix": "Windows: <code>key win+r</code> otvorí Spustiť, <code>key ctrl+alt+delete</code> bezpečnostnú obrazovku."
+      },
+      "6": {
+        "does": "Uloží text do NVS. Napíše ho dvojklik na obrazovke typer (alebo samotné <code>snippet</code>). Maličká klávesnica s makrom.",
+        "see": "<code>snippet saved</code> a text na obrazovke typer."
+      },
+      "7": {
+        "does": "Otvor prezentáciu (Keynote, PowerPoint, Google Slides v režime prezentovania). Klik = šípka vpravo (ďalej), dvojklik = šípka vľavo, podržanie do 2 s = b (čierna obrazovka).",
+        "see": "Snímka na displeji príde zo strany, na ktorú sa posúvaš, prezentácia v počítači ju nasleduje."
+      },
+      "8": {
+        "does": "Posledné reporty bajt po bajte: bity modifikátorov, čísla klávesov a čo každé stlačenie v rozložení dosky napíše.",
+        "see": "Pri veľkom A <code>down mod 02 key 04 types 'A'</code> a potom <code>up all zero</code>."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Stlačenie klávesu, od tlačidla po písmeno",
+        "intro": "Píš do políčka alebo stlač kláves nižšie a sleduj ho: doska premení znak na číslo klávesu podľa SVOJHO rozloženia, pošle 8 bajtov a počítač premení číslo späť na znak podľa SVOJHO. Nastav rozloženia rôzne a napíš <code>yes</code>: presne túto chybu opraví <code>layout de</code>."
+      },
+      "1": {
+        "title": "Prečo doska nevie hrať do tvojho reproduktora",
+        "intro": "Reproduktor, napríklad JBL, hrá cez zvuk Classic Bluetooth. ESP32-S3 má len Bluetooth LE, takže doň hudbu neposiela, vie však ovládať telefón, ktorý áno. Stlač mediálny kláves a sleduj ho, alebo skús priamu cestu a uvidíš, kde zlyhá."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Šesť obrazoviek. Media a slides sú režimy: tlačidlo je v nich ovládač (klik, dvojklik, podržanie) a ďalej sa ide podržaním 2 s. Na ostatných prejde ďalej klik ako zvyčajne."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie displeja. Voliteľne dva vodiče do GPIO 1 a GPIO 2 s voľnými koncami (dotykové klávesy hlasitosti). Nahraj <code>ble-lab-b6</code>.",
+      "V telefóne alebo počítači otvor nastavenia Bluetooth a spáruj <b>Bench B6</b>. <b>Kontrolný bod 1:</b> zámok a kľúč v stavovom riadku, v monitore <code>secured: Just Works, bonded</code>.",
+      "Pusti v telefóne hudbu (pokojne do reproduktora). Na obrazovke media klikni a dvojklikni. <b>Kontrolný bod 2:</b> hudba sa pozastaví, spustí a prepne.",
+      "Napíš <code>touch on</code> (vodičov sa nedotýkaj) a potom sa dotkni vodiča na GPIO 2. <b>Kontrolný bod 3:</b> hlasitosť stúpne.",
+      "Otvor Poznámky, nastav <code>layout</code> podľa počítača a daj <code>type yes, this is the bench</code>. <b>Kontrolný bod 4:</b> objaví sa presne tento text.",
+      "Podrž tlačidlo 2 s, prejdeš na slides. Otvor prezentáciu a preklikaj sa ňou.",
+      "Preklikni sa na keys a prečítaj jedno stlačenie: bity modifikátorov, číslo klávesu a potom uvoľnenie."
+    ],
+    "note": "Kým je iPhone alebo iPad pripojený k hardvérovej klávesnici, jeho klávesnica na obrazovke sa skryje: vrátiš ju odpojením dosky (alebo vypnutím Bluetooth). Pri rušení párovania zabudni dosku na oboch stranách (tu <code>forget</code>, tam „Zabudnúť toto zariadenie“). ESP32-S3 má len Bluetooth LE: zvuk do reproduktora ani slúchadiel neprenesie (to je Classic Bluetooth, A2DP), preto doska ovláda telefón a hrá telefón. Klávesy hlasitosti a skladieb dostane aplikácia, ktorá má práve zvuk pod kontrolou. Systémy sa nezhodujú, kde sú znaky s Option/AltGr, preto nemecká tabuľka píše len to, čo je na Macu aj Windows rovnaké.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B7": {
+    "title": "Hudba",
+    "heading": "Bluetooth nástroj MIDI",
+    "goal": "Doska sa stane nástrojom MIDI cez Bluetooth LE pomocou štandardnej služby BLE-MIDI, ktorej rozumie GarageBand, Audio MIDI Setup, syntetizátory pre Android aj Chrome. MIDI prenáša noty, nie zvuk: ten robí syntetizátor na druhej strane (a môže ho poslať do reproduktora). Hraj tlačidlom, piatimi dotykovými vodičmi, sériovými príkazmi a 16-krokovým bicím automatom. Noty zahrané na druhej strane rozsvietia klávesy na displeji aj LED. Uvidíš, ako sa noty balia s časovými značkami a prečo oneskorenie určuje interval spojenia.",
+    "goalLine": "Zahraj z dosky noty do syntetizátora a pozri si noty zo syntetizátora na doske.",
+    "goalCheck": [
+      "GarageBand (alebo karta Music v ble-app) ukazuje <b>Bench B7</b> a po kliknutí tlačidlom zaznie tón.",
+      "<code>tune twinkle</code> zahrá melódiu, <code>beat house</code> + <code>seq on</code> hrá bicie na kanáli 10.",
+      "Noty zahrané na klávesoch syntetizátora svietia na displeji modro a LED má farbu každej noty.",
+      "Obrazovka link ukazuje interval spojenia a vieš povedať, ako dlho môže nota čakať na rádio."
+    ],
+    "learn": [
+      "správy MIDI",
+      "pakety BLE-MIDI",
+      "časové značky",
+      "running status",
+      "interval spojenia = oneskorenie",
+      "kapacitný dotyk",
+      "bicie General MIDI"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B7 a nahrá ju.",
+        "see": "<code>advertising as MIDI instrument \"Bench B7\"</code>, zoznam príkazov, obrazovka keys s piatimi klávesmi a pásom klaviatúry.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "macOS sa pripojí k doske ako k zariadeniu MIDI (môže požiadať o párovanie: prijmi ho). Potom otvor GarageBand so softvérovým nástrojom: počuje každé zariadenie MIDI.",
+        "see": "<code>+ connected</code>, <code>asked for a 7.5-15 ms interval (low latency)</code>, <code>+ a synth is listening (subscribed)</code>. Obrazovka keys hlási „synth listening“.",
+        "fix": "iPhone/iPad: GarageBand → otvor klávesy → nastavenia (ozubené koliesko) → Advanced → Bluetooth MIDI Devices → Bench B7. Android: aplikácia BLE-MIDI (napr. „MIDI BLE Connect“) a ľubovoľný syntetizátor. Chrome: karta Music v ble-app."
+      },
+      "2": {
+        "does": "Zahrá ďalšiu notu stupnice (300 ms). Dvojklik = akord. Podržanie do 2 s = všetky noty vypnúť.",
+        "see": "Zvuk z GarageBandu, kláves na páse svieti fialovo a na obrazovke roll pribudne fialový pás.",
+        "fix": "Bez zvuku, ale „synth listening“: vyber v GarageBande stopu softvérového nástroja (nie zvukovú) a pridaj hlasitosť."
+      },
+      "3": {
+        "does": "Naplánuje celú voľne použiteľnú melódiu v aktuálnom tempe. loop() pošle každú notu, keď je na rade.",
+        "see": "<code>tune twinkle: 14 notes, 8.4 s</code> a melódia zo syntetizátora."
+      },
+      "4": {
+        "does": "Bicí automat: 4 bicie × 16 krokov na kanáli MIDI 10, kde má General MIDI bicie (36 kopák, 38 malý bubon, 42 hi-hat, 39 tlesknutie).",
+        "see": "Ukazovateľ na obrazovke sequencer prechádza mriežkou a GarageBand hrá bicie (pre správny zvuk vyber stopu s bicou súpravou).",
+        "fix": "Bicie znejú ako klavír: nástroj na stope nie je bicia súprava."
+      },
+      "5": {
+        "does": "Päť vodičov na GPIO 1, 2, 6, 13, 14 (voľné konce) sa zmení na klávesy pentatonickej stupnice. Kým sa meria pokojová hodnota, nedotýkaj sa ich.",
+        "see": "<code>touch on: 5 keys, pentatonic from C4</code>, dotyk konca vodiča rozsvieti jeho kláves a zahrá notu, pevnejší dotyk = hlasnejšie.",
+        "fix": "GPIO 13 a 14 používa RC522 z témy RFID: odpoj čítačku alebo použi prvé tri klávesy."
+      },
+      "6": {
+        "does": "GarageBand (alebo klaviatúra v ble-app) pošle MIDI späť do dosky ako zápisy.",
+        "see": "Modré klávesy na páse, modré pásy na obrazovke roll, LED vo farbe noty a riadky <code>&lt; note E4 vel 96 ch 1</code>.",
+        "fix": "GarageBand na Macu do zariadení MIDI neposiela: použi klaviatúru v ble-app alebo DAW s výstupom MIDI."
+      },
+      "7": {
+        "does": "Vysvetľuje oneskorenie: noty čakajú na najbližšie stretnutie rádií.",
+        "see": "Tvoj interval (7,5 až 15 ms, ak druhá strana súhlasila, na zariadeniach Apple často 11,25 alebo 15) a stlačenie, ktoré padne na ďalší tik."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Jedna nota bajt po bajte",
+        "intro": "Hraj na malej klaviatúre (klikaním alebo klávesmi A až K). Noty stlačené v rámci jedného stretnutia idú v spoločnom pakete. Sleduj hlavičku, časové značky, stavový bajt a running status, čo je trik, ktorý vynechá opakované stavové bajty."
+      },
+      "1": {
+        "title": "Prečo noty čakajú: interval spojenia",
+        "intro": "Pripojené zariadenie smie hovoriť len pri stretnutiach rádií, jedno je v každom intervale. Vyber interval a hraj: každá nota počká na najbližšie. Potom porovnaj syntetizátor, ktorý hrá noty hneď po príchode, s tým, ktorý používa časové značky."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Päť obrazoviek. Na keys, sequencer a roll je tlačidlo nástrojom (klik nota, dvojklik akord alebo spustenie/zastavenie bicích, podržanie vypne všetky noty, podržanie 2 s prejde ďalej)."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie displeja. Voliteľne päť vodičov do GPIO 1, 2, 6, 13, 14 (najprv odpoj RC522). Nahraj <code>ble-lab-b7</code>.",
+      "Pripoj sa z GarageBandu (iPhone/iPad), Audio MIDI Setup + GarageBand (Mac), aplikácie BLE-MIDI (Android) alebo karty Music v ble-app (Chrome). <b>Kontrolný bod 1:</b> „synth listening“ na obrazovke keys.",
+      "Niekoľkokrát klikni tlačidlom a potom dvojklikni. <b>Kontrolný bod 2:</b> noty a akord zo syntetizátora.",
+      "<code>tune ode</code>, potom <code>beat funk</code> a <code>seq on</code>. <b>Kontrolný bod 3:</b> melódia a rytmus bicích.",
+      "Zahraj na klávesoch syntetizátora. <b>Kontrolný bod 4:</b> modré klávesy a farebná LED na doske.",
+      "Otvor obrazovku link a odčítaj interval. Skús <code>bpm 200</code> s bicími a počúvaj: znie to stále presne?"
+    ],
+    "note": "MIDI sú pokyny, nie zvuk: doska v tejto úlohe sama nezahrá nič. Zvuk zo syntetizátora môže ísť kamkoľvek, aj do reproduktora cez Bluetooth telefónu alebo počítača. Zariadenia Apple dávajú pre MIDI zvyčajne interval 11,25 až 15 ms, nota teda čaká najviac jeden interval. Vďaka časovým značkám v paketoch dobrý syntetizátor udrží rytmus aj tak. Ak Mac požiada o párovanie, prijmi ho: doska dovoľuje väzbu Just Works. Vstavané sú len voľne použiteľné melódie.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  },
+  "B8": {
+    "title": "Hostiteľ",
+    "heading": "Vymeň roly: tvoja klávesnica píše na dosku",
+    "goal": "Doteraz bol riadiacou stranou telefón alebo počítač a doska odpovedala. Tu je riadiacou stranou doska, tak ako bežne tvoj počítač. Nájde zariadenia, ku ktorým sa dá pripojiť, pripojí sa a preskúma ich tabuľky GATT (len číta, a to iba verejné základy ako meno, výrobca a batéria). Potom hostí tvoju vlastnú klávesnicu a myš BLE: spáruje sa (doska ukáže kód, ty ho napíšeš na klávesnici), prečíta si, ako klávesnica opisuje svoje reporty (Report Map), prihlási sa na odber a zo surových bajtov spraví text a kreslenie kurzorom na displeji.",
+    "goalLine": "Spáruj svoju klávesnicu BLE s doskou, píš na jej displej a porozumej každému bajtu, ktorý klávesnica pošle.",
+    "goalCheck": [
+      "<code>host</code> skončí s <code>+ hosting: keyboard media keys</code> (alebo <code>mouse</code>) po tom, ako kód napíšeš na klávesnici.",
+      "Čo píšeš, objaví sa na obrazovke <b>keyboard</b>. Shift, Ctrl, Alt a Cmd svietia, kým ich držíš, <code>layout de</code> vymení Y a Z a ukáže ä ö ü ß.",
+      "Na obrazovke <b>reports</b> vieš pomenovať každý farebný bajt: modifikátory (žltá), kódy klávesov (tyrkysová), myš X (modrá), Y (fialová), koliesko (červená).",
+      "Po vypnutí a zapnutí sa doska k spárovanej klávesnici pripojí sama a bez kódu."
+    ],
+    "learn": [
+      "rola central",
+      "objavovanie služieb",
+      "HID cez GATT (HOGP)",
+      "čítanie Report Map",
+      "kód z pohľadu riadiacej strany",
+      "odber cez CCCD",
+      "kódy klávesov a rozloženia",
+      "väzba a opätovné pripojenie"
+    ],
+    "commands": {
+      "0": {
+        "does": "Zostaví úlohu B8 a nahrá ju do dosky. NimBLE-Arduino je už stiahnuté (B1).",
+        "see": "<code>ble-lab-b8: NimBLE 2.5.1 up, address …</code>, zoznam príkazov a plniaca sa obrazovka <b>devices</b>.",
+        "fix": "„Failed to connect“: podrž BOOT, ťukni na RST, pusti BOOT a spusti to znova."
+      },
+      "1": {
+        "does": "Otvorí sériový monitor (a reštartuje dosku).",
+        "see": "<code>Bluetooth lab B8 Host (ble-lab-b8)</code> a príkazy."
+      },
+      "2": {
+        "does": "Klávesnica spárovaná s počítačom hovorí len s ním. V režime párovania sa ohlasuje každému: zvyčajne podrž kláves Bluetooth alebo kanála 3 s, kým kontrolka rýchlo nebliká. Pri klávesnici s viacerými kanálmi vyber taký, ktorý počítač nepoužíva.",
+        "see": "Obrazovka <b>devices</b>: tvoja klávesnica blízko vrchu s ikonou klávesnice a <b>HID</b>.",
+        "fix": "Nie je tam: je stále pripojená k počítaču (prepni kanál alebo ju odstráň v jeho nastaveniach Bluetooth). Apple Magic Keyboard používa Classic Bluetooth a tu sa neukáže nikdy."
+      },
+      "3": {
+        "does": "Vypíše zariadenia, ku ktorým sa dá pripojiť, od najsilnejšieho. Majáky vynechá, k nim sa pripojiť nedá.",
+        "see": "<code>  1   -48 dBm  keyboard/mouse  C4:7D:2A:91:0E:33  Bench Keys  [HID]</code>"
+      },
+      "4": {
+        "does": "Pošle zariadeniu 1 CONNECT_IND (časovanie spojenia teraz určuje doska) a skúma: nájde každú službu, charakteristiku a deskriptor a prečíta verejné základy.",
+        "see": "<code>&gt; CONNECT_IND to Bench Keys</code>, <code>+ connected: we are the central</code>, <code>+ 5 services, 19 characteristics in 820 ms</code>, <code>- it is a keyboard/mouse (1812): type host</code>. Obrazovka <b>explore</b> ukáže strom, hodnoty HID sú „locked until paired“.",
+        "fix": "<code>no answer from …</code>: prestalo sa ohlasovať (režim párovania končí asi po 60 s), zapni ho znova."
+      },
+      "5": {
+        "does": "Spáruje sa (väzba + kód + Secure Connections), prečíta Report Map, podľa deskriptora 2908 nájde každý vstupný report a prihlási sa na odber (zapíše 01 00 do jeho CCCD).",
+        "see": "Šesť veľkých číslic na displeji a <code>! type 482915 on the keyboard, then Enter</code>. Napíš ich na klávesnici a stlač Enter: <code>+ secured: passkey, bonded, key 16 B</code>, <code>&lt; Report Map: 72 bytes, 11 input fields</code>, <code>&gt; CCCD 01 00: report 1 (keyboard)</code>, <code>+ hosting: keyboard media keys</code>. Displej prejde na <b>keyboard</b>.",
+        "fix": "<code>pairing failed</code>: klávesnica opustila režim párovania alebo má s doskou ešte starú väzbu: <code>forget</code>, odstráň ju aj na strane klávesnice (znova režim párovania), <code>connect</code>, <code>host</code>."
+      },
+      "6": {
+        "does": "Každé stlačenie je oznámenie: doska ho porovná s predchádzajúcim a pridá novo stlačené klávesy. Backspace maže, Enter začne nový riadok, Esc vymaže všetko.",
+        "see": "Tvoj text na obrazovke <b>keyboard</b> s blikajúcim kurzorom. Modifikátory svietia na žlto, kým držíš Shift, Ctrl, Alt alebo Cmd, mediálne klávesy ukážu fialovú správu.",
+        "fix": "Iné písmená (prehodené y a z)? Pozri ďalší príkaz."
+      },
+      "7": {
+        "does": "Kódy klávesov sú polohy, nie písmená. Doska ich prevádza na znaky podľa zvoleného rozloženia: americké alebo nemecké.",
+        "see": "<code>- layout German (QWERTZ): the same keys, other letters</code>. Kláves s potlačou Z teraz dá z a objavia sa ä ö ü ß."
+      },
+      "8": {
+        "does": "Surové vstupné reporty, najnovší dole, každý bajt vo farbe poľa Report Map, do ktorého patrí.",
+        "see": "<code>#1 kbd 02 00 0B 00 00 00 00 00</code>, kde 02 je žlté (ľavý Shift) a 0B tyrkysové (kláves H), pod ním dekódovaný riadok."
+      },
+      "9": {
+        "does": "Boot protokol: pevný 8-bajtový formát, ktorému rozumie každý BIOS aj bez Report Map. Porovnaj ho s bežným protokolom.",
+        "see": "<code>&gt; CCCD 01 00: report 0 (boot keyboard)</code> a riadky <code>bootK</code> na obrazovke reports. Späť cez <code>boot off</code>.",
+        "fix": "<code>no Protocol Mode: this device has no boot mode</code>: niektoré klávesnice ho neponúkajú."
+      },
+      "10": {
+        "does": "Myš nemá klávesy ani obrazovku, preto sa páruje cez Just Works (bez číslic). Jej Report Map opisuje tlačidlá, X, Y a koliesko s takými veľkosťami v bitoch, aké si zvolí.",
+        "see": "<code>+ secured: Just Works, bonded</code>, <code>+ hosting: mouse</code> a obrazovka <b>mouse</b>: ľavé tlačidlo kreslí, pravé mení farbu, stredné maže, koliesko nastaví štetec.",
+        "fix": "Kurzor letí príliš rýchlo: táto myš hlási veľké kroky, doska ich už aj tak delí na polovicu."
+      },
+      "11": {
+        "does": "Väzba (kľúče) je uložená v NVS. Keď sa klávesnica znova ohlási (zobudí ju stlačenie klávesu), doska spozná jej adresu a pripojí sa.",
+        "see": "<code>+ bonded Bench Keys is back: reconnecting</code>, potom <code>+ secured: …</code> bez kódu a <code>+ hosting</code>.",
+        "fix": "Klávesnicu, ktorá sa skrýva za meniacou sa súkromnou adresou (RPA), nemusí spoznať: vtedy daj ručne <code>connect</code> + <code>host</code>."
+      },
+      "12": {
+        "does": "Preskúmaj zariadenie, ktoré nie je klávesnica. Čítajú sa len verejné základy a nič sa nezapisuje.",
+        "see": "Niekoľko služieb, väčšinou jedno dlhé UUID výrobcu, a <code>- JBL app's own service only: audio uses Classic BT</code>. Zvuk na tomto reproduktore cez BLE nikdy nejde a tento čip Classic Bluetooth nemá.",
+        "fix": "V zozname nie je: cez BLE sa ohlasuje len, keď ho hľadá aplikácia výrobcu, alebo tesne po zapnutí."
+      },
+      "13": {
+        "does": "Zmaže všetky väzby na doske.",
+        "see": "<code>- every bond deleted: pair again to use a keyboard</code>. Odstráň dosku aj na strane klávesnice (režim párovania), inak ďalšie párovanie odmietne."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Od hľadania po stlačenie klávesu krok za krokom",
+        "intro": "Všetko, čo sa stane medzi ohlásením klávesnice a písmenom <b>h</b> na doske, paket po pakete. Vyber príbeh: prvé párovanie, návrat po vypnutí alebo skúmanie reproduktora JBL. Krokuj pomocou ◀ ▶ alebo ho pusti, pod každým krokom sú skutočné bajty."
+      },
+      "1": {
+        "title": "Dekóduj si report",
+        "intro": "Klávesnica nikdy neposiela písmená, len polohy klávesov a bity. Vyber Report Map a potom stláčaj klávesy na malej klávesnici alebo ťahaj po podložke myši: report preletí do dosky a postupne sa rozsvieti každé pole s položkou Report Map, ktorá ho určuje. Prepni US/DE: z rovnakého kódu bude iné písmeno."
+      },
+      "2": {
+        "title": "Čo ukazuje displej",
+        "intro": "Sedem obrazoviek. Klik prejde na ďalšiu, dvojklik spustí akciu vľavo dole, dlhé stlačenie urobí ďalší krok: pripojiť, potom hostiť, potom odpojiť."
+      }
+    },
+    "steps": [
+      "Rovnaké zapojenie ako v každej úlohe BLE (displej, tlačidlo nie je nutné). Nahraj <code>ble-lab-b8</code> a otvor monitor.",
+      "Prepni klávesnicu BLE do režimu párovania na kanáli, ktorý počítač nepoužíva. <b>Kontrolný bod 1:</b> objaví sa na obrazovke <b>devices</b> s <b>HID</b>.",
+      "<code>connect 1</code> (alebo ju vyber dvojklikom a potom dlho stlač). <b>Kontrolný bod 2:</b> obrazovka <b>explore</b> ukazuje 1800, 180A, 180F a 1812 Human Interface Device s charakteristikami Report.",
+      "<code>host</code> (alebo dlhé stlačenie). Napíš šesť číslic na klávesnici a stlač Enter. <b>Kontrolný bod 3:</b> <code>+ hosting: keyboard</code> a obrazovka <b>keyboard</b>.",
+      "Napíš vetu, podrž Shift, skús Backspace a Enter. Ak máš klávesnicu QWERTZ: <code>layout de</code>. <b>Kontrolný bod 4:</b> tvoj text na displeji.",
+      "Preklikni sa na <b>reports</b> a pomenuj každý farebný bajt, porovnaj to s časťou „Dekóduj si report“ vyššie. Potom <code>boot on</code>, <code>host</code>: 8 pevných bajtov.",
+      "Voliteľne: <code>disconnect</code>, rovnako spáruj myš a kresli na obrazovke <b>mouse</b>.",
+      "Odpoj a znova pripoj dosku a stlač kláves na klávesnici. <b>Kontrolný bod 5:</b> pripojí sa a hostí bez kódu.",
+      "Preskúmaj svoj reproduktor: <code>connect &lt;n&gt;</code>. Zisti, prečo o zvuku neukazuje nič."
+    ],
+    "note": "Skúmanie sa pripája len k zariadeniam, ktoré vyberieš, a číta len štandardné verejné hodnoty (meno, vzhľad, výrobca, model, firmvér, batéria, PnP ID). Do zariadenia nikdy nezapisuje, okrem dvoch štandardných nastavení HID na klávesnici alebo myši, ktorú hostíš (CCCD na odber, Protocol Mode pre boot). Pripájaj sa len k vlastným zariadeniam. Naraz je len jedno spojenie: pred ďalším zariadením sa odpoj. Klávesnica s väzbou na dosku môže na danom kanáli prestať fungovať s počítačom, kým ju tam nespáruješ znova. Obrazovka keyboard používa vstavané písmo displeja, ktoré má ä ö ü Ä Ö Ü ß, ale nie € ani slovenské písmená. BLE v oznámení neposiela ID reportu: je v deskriptore Report Reference (2908), preto sa bajty na obrazovke reports začínajú rovno dátami.",
+    "pins": {
+      "0": {
+        "role": "VCC"
+      },
+      "1": {
+        "role": "BLK"
+      },
+      "2": {
+        "role": "RES"
+      },
+      "3": {
+        "role": "DC"
+      },
+      "4": {
+        "role": "CS"
+      },
+      "5": {
+        "role": "SDA"
+      },
+      "6": {
+        "role": "SCL"
+      },
+      "7": {
+        "role": "GND"
+      },
+      "8": {
+        "role": "BTN"
+      },
+      "9": {
+        "role": "BOOT"
+      }
+    }
+  }
+}

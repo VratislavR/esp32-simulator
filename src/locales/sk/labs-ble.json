@@ -1,0 +1,1361 @@
+{
+  "controls": {
+    "play": "▶ Spustiť",
+    "pause": "❚❚ Pozastaviť",
+    "playAria": "Spustiť",
+    "pauseAria": "Pozastaviť"
+  },
+  "kit": {
+    "previewCaption": "Vymyslené údaje, kreslené tak ako na doske. Tlačidlá nahrádzajú tlačidlo na doske, telefón a sériový monitor.",
+    "galleryComing": "Príde s touto úlohou.",
+    "previewComing": "Simulátor príde s touto úlohou."
+  },
+  "journey": {
+    "aria": "Osem úloh Bluetooth ako cesta: čo doska v každej robí a ktorým smerom idú dáta.",
+    "stageLabel": "{{id}} {{title}}: {{what}}",
+    "stages": {
+      "B1": {
+        "title": "Počúvaj",
+        "role": "skener",
+        "what": "počuje ohlásenia všetkých zariadení",
+        "caption": "B1 Počúvaj: doska je skener a počuje ohlásenia všetkých zariadení. Dáta idú do dosky."
+      },
+      "B2": {
+        "title": "Daj o sebe vedieť",
+        "role": "vysielač",
+        "what": "vysiela vlastné živé údaje",
+        "caption": "B2 Daj o sebe vedieť: doska je vysielač a vysiela vlastné živé údaje. Dáta idú z dosky."
+      },
+      "B3": {
+        "title": "Pripoj sa a hovor",
+        "role": "periféria",
+        "what": "telefón z nej číta a zapisuje do nej",
+        "caption": "B3 Pripoj sa a hovor: doska je periféria, telefón z nej číta a zapisuje do nej. Dáta idú oboma smermi."
+      },
+      "B4": {
+        "title": "Spáruj a ver",
+        "role": "periféria + kľúče",
+        "what": "pridáva šifrovanie, kódy a väzby",
+        "caption": "B4 Spáruj a ver: doska je periféria s kľúčmi, pridáva šifrovanie, kódy a väzby. Dáta idú oboma smermi."
+      },
+      "B5": {
+        "title": "Aplikácia",
+        "role": "periféria",
+        "what": "hovorí s tvojou webovou aplikáciou cez Web Bluetooth",
+        "caption": "B5 Aplikácia v telefóne: doska je periféria a hovorí s tvojou webovou aplikáciou cez Web Bluetooth. Dáta idú oboma smermi."
+      },
+      "B6": {
+        "title": "Klávesnica",
+        "role": "periféria HID",
+        "what": "píše a mení hlasitosť",
+        "caption": "B6 Klávesnica a médiá: doska je periféria HID, píše a mení hlasitosť. Dáta idú z dosky."
+      },
+      "B7": {
+        "title": "Hudba",
+        "role": "periféria MIDI",
+        "what": "hrá noty v GarageBande",
+        "caption": "B7 Hudba: doska je periféria MIDI a hrá noty v GarageBande. Dáta idú oboma smermi."
+      },
+      "B8": {
+        "title": "Hostiteľ",
+        "role": "central",
+        "what": "píše na ňu tvoja klávesnica",
+        "caption": "B8 Hostiteľ: doska je riadiaca strana (central) a píše na ňu tvoja klávesnica. Dáta idú do dosky."
+      }
+    }
+  },
+  "radio": {
+    "window": "okno počúvania",
+    "windowAria": "Okno počúvania v percentách intervalu",
+    "percent": "{{value, number}} %",
+    "mode": "Režim hľadania",
+    "passive": "pasívne hľadanie",
+    "active": "aktívne hľadanie",
+    "aria": "Pásmo 2,4 GHz so 40 kanálmi Bluetooth a tromi kanálmi Wi-Fi, pod ním časová os ohlásení na kanáloch 37, 38 a 39 a okná, v ktorých skener počúva.",
+    "caption": "Doska počúva {{value, number}} % času, jeden kanál na 100 ms. Každé zariadenie pošle paket trikrát, raz na každom kanáli, takže ho poslucháč zachytí na ktoromkoľvek z nich.",
+    "activeNote": "Aktívne: na každý paket od zariadenia, ktoré to dovolí, pošle doska žiadosť a zariadenie odpovie druhým paketom (viac mien, viac údajov).",
+    "passiveNote": "Pasívne: doska nikdy nevysiela.",
+    "devices": {
+      "phone": "telefón",
+      "speaker": "reproduktor",
+      "keyboard": "klávesnica"
+    },
+    "draw": {
+      "band": "pásmo 2,4 GHz: 40 kanálov Bluetooth LE po 2 MHz",
+      "listening": "počúva",
+      "channel": "k. {{ch}}",
+      "tally": "zachytené ohlásenia {{heard, number}} · zmeškané {{missed, number}} · úspešnosť {{caught, number}} %",
+      "slowed": "čas je 20× spomalený"
+    }
+  },
+  "anatomy": {
+    "device": "Ktoré zariadenie",
+    "previous": "Predchádzajúce pole",
+    "next": "Ďalšie pole",
+    "bytes": "Bajty paketu",
+    "used": "využité dáta: {{used, number}}/31 bajtov",
+    "position": "{{at, number}}/{{n, number}} · {{what}}",
+    "samples": {
+      "phone": "iPhone",
+      "jbl": "reproduktor JBL",
+      "keyboard": "klávesnica BLE",
+      "bench": "tvoj maják z B2"
+    },
+    "pdu": {
+      "0": "ADV_IND (dá sa pripojiť aj opýtať)",
+      "2": "ADV_NONCONN_IND (len vysiela)",
+      "6": "ADV_SCAN_IND (dá sa opýtať)"
+    },
+    "field": {
+      "preamble": "preambula",
+      "preambleWhat": "Preambula AAh: 10101010, aby sa prijímač chytil na časovanie bitov. Takto sa začína každý paket ohlásenia.",
+      "access": "prístupová adresa",
+      "accessWhat": "Prístupová adresa 8E89BED6h (posiela sa od najnižšieho bajtu): pevná hodnota pre všetky ohlásenia. Spojenie neskôr dostane vlastnú náhodnú.",
+      "header": "hlavička",
+      "headerWhat": "Hlavička PDU: typ {{pdu}} = {{pduName}}, TxAdd {{txAdd}} = {{kind}}, potom dĺžka: nasleduje {{length}} bajtov (6 adresa + {{data}} dáta).",
+      "random": "náhodná adresa",
+      "public": "verejná adresa",
+      "advaWhat": "Adresa odosielateľa {{address}}, posiela sa odzadu (od najnižšieho bajtu). {{kind}}",
+      "addressResolvable": "Horné bity 01: súkromná adresa, ktorá sa mení asi každých 15 min a dá sa rozlúštiť kľúčom.",
+      "addressRandom": "Náhodná adresa.",
+      "addressPublic": "Verejná adresa, napálená vo výrobe.",
+      "ad": "AD {{n}}",
+      "adWhat": "Štruktúra AD: dĺžka {{length}}, typ {{type}}. {{meaning}}",
+      "crcWhat": "CRC-24 cez hlavičku, adresu a dáta: prijímač ho prepočíta a paket zahodí, ak sa zmenil jediný bit. (Všetky bity za prístupovou adresou sú vo vzduchu ešte „bielené“, premiešané vzorom podľa kanála, aby nevznikali dlhé rady núl.)"
+    },
+    "ad": {
+      "discoverable": {
+        "general": "bežne viditeľné",
+        "limited": "viditeľné dočasne (len chvíľu, ako pri párovaní)",
+        "none": "neviditeľné"
+      },
+      "flagsLeOnly": "Flags {{value}}: {{mode}}, len LE (bez Classic Bluetooth).",
+      "flagsClassic": "Flags {{value}}: {{mode}}, aj Classic Bluetooth.",
+      "name": "Úplné meno: „{{name}}“. Čisté ASCII bez nuly na konci: kde sa končí, hovorí bajt dĺžky.",
+      "tx": "TX power {{dbm}} dBm: ako silno vysiela, aby poslucháč mohol odhadnúť vzdialenosť.",
+      "appearance": "Appearance {{value}}h (od najnižšieho bajtu {{bytes}}): 03C1 = klávesnica. Kategória je v horných 10 bitoch.",
+      "services": "Úplný zoznam 16-bitových služieb: {{value}}h = HID, služba klávesníc a myší. Hostiteľ už z ohlásenia vie, že toto zariadenie píše.",
+      "apple": "Údaje výrobcu, firma 004Ch = Apple (zapísané {{bytes}}: od najnižšieho bajtu). Potom typ {{type}} = Nearby info, {{count}} bajtov stavu (zapnutá obrazovka, zapnutá Wi-Fi, šifrovaná nápoveda). Takto sa iPhony navzájom hľadajú.",
+      "jbl": "Údaje výrobcu, firma 0057h = Harman (JBL). Zvyšok je vlastný formát JBL pre jeho aplikáciu: model, farba, batéria, stav PartyBoost. Dokumentáciu má len JBL.",
+      "bench": "Údaje výrobcu, firma FFFFh = testovacie číslo, ktoré používa náš maják z B2: verzia 01, stlačenia {{presses, number}}, teplota {{celsius, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} °C, čas behu {{uptime, number}} s. Všetko od najnižšieho bajtu.",
+      "maker": "Údaje výrobcu."
+    }
+  },
+  "timing": {
+    "sliders": {
+      "adv": {
+        "label": "ohlásenie každých",
+        "aria": "Interval ohlasovania v ms"
+      },
+      "si": {
+        "label": "interval hľadania",
+        "aria": "Interval hľadania v ms"
+      },
+      "win": {
+        "label": "okno",
+        "aria": "Okno hľadania v percentách intervalu hľadania"
+      }
+    },
+    "ms": "{{value, number}} ms",
+    "delay": "náhodný advDelay 0-10 ms",
+    "aria": "Časová os: ohlásenia dosky na kanáloch 37, 38 a 39, okná, v ktorých skener počúva, zelené zachytené pakety a sivé zmeškané.",
+    "count": "{{caught, number}} z {{total, number}}",
+    "rest": "zachytených ohlásení ({{pct, number}} %). Skener počúva {{listen, number}} % času, jeden kanál na interval hľadania.",
+    "restFirst": "zachytených ohlásení ({{pct, number}} %). Skener počúva {{listen, number}} % času, jeden kanál na interval hľadania, prvé zachytil po {{first, number}} ms.",
+    "stuck": "Bez náhodného oneskorenia a s intervalmi, ktoré sa delia bezo zvyšku:",
+    "stuckWhy": "obe hodiny idú stále spolu, preto sa navždy zmeškajú tie isté pakety. Tomu bráni advDelay.",
+    "longer": "Dlhší interval = menej príležitostí = telefón si dosku všimne neskôr, ale batéria vydrží dlhšie.",
+    "draw": {
+      "now": "teraz",
+      "span": "zobrazených {{ms, number}} ms, štvrtinová rýchlosť",
+      "listening": "skener počúva",
+      "caught": "zachytené",
+      "missed": "zmeškané (na tom kanáli nikto nepočúval)"
+    }
+  },
+  "builder": {
+    "preset": "režim {{name}}",
+    "presetB3": "ohlásenie z B3",
+    "field": "Pole",
+    "bytes": "Bajty",
+    "goesIn": "Kam patrí",
+    "where": "Kam patrí {{name}}",
+    "place": {
+      "none": "vynechané",
+      "adv": "ohlásenie",
+      "rsp": "odpoveď na hľadanie"
+    },
+    "name": "Meno",
+    "nameAria": "Meno zariadenia",
+    "url": "URL",
+    "urlAria": "Adresa Eddystone",
+    "aria": "Dva riadky po 31 bajtových políčkach, ohlásenie a odpoveď na hľadanie, farebne podľa polí. Políčka nad 31 sú červené: nezmestia sa.",
+    "row": "{{label}}: {{count, number}} z 31 bajtov",
+    "rowOver": "{{label}}: {{count, number}} z 31 bajtov · o {{over, number}} priveľa",
+    "empty": "prázdne: odpoveď sa neposiela",
+    "detail": "<b>{{name}}</b> ({{length, number}} + 2 bajty): {{why}}",
+    "badUrl": "<b>Táto adresa sa nedá zakódovať:</b> musí sa začínať http(s):// a za tým mať najviac 17 bajtov.",
+    "fields": {
+      "flags": {
+        "name": "Flags",
+        "why": "02 01 06: LE General Discoverable, bez Classic Bluetooth. Ohlásenia, ktoré nie sú viditeľné, telefóny preskočia."
+      },
+      "name": {
+        "name": "Meno",
+        "why": "Complete Local Name: to, čo ľudia čítajú v zozname. Každé písmeno je jeden bajt."
+      },
+      "tx": {
+        "name": "TX power",
+        "why": "Výkon, ktorým doska vysiela (+9 dBm). Telefón ho porovná s nameraným RSSI a odhadne vzdialenosť."
+      },
+      "app": {
+        "name": "Appearance",
+        "why": "0540 = všeobecný snímač. Telefóny podľa toho vyberú ikonu (0x03C1 by bola klávesnica)."
+      },
+      "svc16": {
+        "name": "16-bitová služba",
+        "why": "180F, služba Battery, od najnižšieho bajtu: štandardné služby sa zmestia do 2 bajtov."
+      },
+      "svc128": {
+        "name": "128-bitová služba",
+        "why": "UUID služby Bench: vlastné služby potrebujú celých 16 bajtov, viac než polovicu miesta. B3 ho dáva sem, aby podľa neho mohli aplikácie filtrovať."
+      },
+      "maker": {
+        "name": "Výrobca FFFF",
+        "why": "Údaje výrobcu: 2 bajty číslo firmy (FFFF = test) a potom čokoľvek: verzia, stlačenia, teplota a čas behu z B2."
+      },
+      "ibeacon": {
+        "name": "iBeacon",
+        "why": "Údaje výrobcu Apple: 4C 00 02 15, UUID, major, minor, výkon v 1 m. 27 bajtov: okrem Flags sa už nič nezmestí."
+      },
+      "url": {
+        "name": "Eddystone-URL",
+        "why": "Údaje služby FEAA: rámec 10, výkon v 0 m, bajt schémy a potom adresa, kde .com/ a podobné konce zaberú jediný bajt."
+      }
+    }
+  },
+  "legend": {
+    "b3": "rádiový paket alebo volanie (oranžová: tento krok)",
+    "b4": "paket SMP alebo linkovej vrstvy (oranžová: tento krok)",
+    "b4Wait": "čaká sa na človeka",
+    "b5": "volanie, udalosť alebo rádiový paket (oranžová: tento krok)",
+    "b8": "paket vo vzduchu (oranžová: tento krok)",
+    "b8Wait": "doska čaká na teba"
+  },
+  "table": {
+    "aria": "Vľavo telefón, vpravo tabuľka GATT dosky, medzi nimi letí paket zvolenej operácie.",
+    "phone": "telefón",
+    "service": "služba Bench ba5e0000-… (doska)",
+    "operations": "Operácie",
+    "toPhone": "doska → telefón",
+    "toBoard": "telefón → doska",
+    "what": ": {{what}}.",
+    "value": "Hodnota: {{value}}",
+    "ops": {
+      "read": {
+        "action": "čítať {{name}}",
+        "what": "Read Request (0A) + handle → Read Response (0B) + hodnota"
+      },
+      "write": {
+        "action": "zapísať {{name}}",
+        "what": "Write Request (12) + handle + hodnota → Write Response (13)"
+      },
+      "subscribe": {
+        "action": "odber {{name}}",
+        "what": "Write Request do deskriptora CCCD (handle + 1): 01 00 = oznámenia zapnuté"
+      },
+      "notify": {
+        "action": "oznámiť {{name}}",
+        "what": "Handle Value Notification (1B) + handle + hodnota, bez odpovede"
+      }
+    },
+    "show": {
+      "cccd": "CCCD = oznámenia zapnuté",
+      "gesture": "gesto {{gesture}} ({{name}}), počet {{count, number}}",
+      "celsius": "{{value, number}} °C",
+      "seconds": "{{value, number}} s"
+    }
+  },
+  "matrix": {
+    "phone": "telefón (začína párovanie)",
+    "phoneAria": "Možnosti vstupu a výstupu telefónu",
+    "board": "doska",
+    "boardAria": "Možnosti vstupu a výstupu dosky",
+    "mitm": "žiadaná ochrana MITM",
+    "aria": "Telefón a doska: kto pri zvolených možnostiach číslo ukazuje a kto ho píše alebo potvrdzuje.",
+    "initiator": "telefón (začína)",
+    "responder": "doska (odpovedá)",
+    "unchecked": "šifrované, ale nikto to neoveril: bez ochrany MITM",
+    "checked": "overuje človek: chránené pred útočníkom uprostred",
+    "methodTitle": "{{method}}.",
+    "corner": "telefón ↓ · doska →",
+    "sixDigits": "⌨ 6 číslic",
+    "methods": {
+      "J": "Just Works",
+      "N": "Numeric Comparison",
+      "PI": "Passkey Entry",
+      "PR": "Passkey Entry",
+      "PB": "Passkey Entry (píšu obaja)"
+    },
+    "short": {
+      "J": "Just Works",
+      "N": "Numeric Comparison",
+      "PI": "Passkey · ukazuje doska",
+      "PR": "Passkey · ukazuje telefón",
+      "PB": "Passkey (obaja)"
+    },
+    "roles": {
+      "nothing": "nič netreba",
+      "tapYes": "rovnaké? ťukni áno",
+      "pressYes": "rovnaké? stlač áno",
+      "types": "píše ho",
+      "shows": "ukazuje ho",
+      "typeSame": "píšeš to isté",
+      "onBoth": "na oboch"
+    },
+    "why": {
+      "JNoMitm": "Ani jedna strana nežiadala ochranu MITM, preto stack zvolí jednoduchú cestu, nech obrazovky vedia čokoľvek.",
+      "JNoInput": "Jedna strana nevie nič ukázať ani zadať (alebo obe vedia len ukazovať), človek teda nemá čo porovnať. Spojenie je šifrované pred odpočúvaním, ale útočník, ktorý by preposielal obe strany, mohol urobiť to isté. Vault v B4 to odmietne: žiada overenie.",
+      "N": "Obe strany majú obrazovku a vedia povedať áno: každá vypočíta šesť číslic z vymenených verejných kľúčov. Útočník uprostred by mal iné kľúče, a teda by sa líšili aj čísla. Len s LE Secure Connections.",
+      "PI": "Doska ukáže šesť náhodných číslic a ty ich napíšeš v telefóne. Obe strany si bit po bite dokážu, že poznajú rovnaký kód, a až potom sa dohodnú na kľúčoch.",
+      "PR": "Číslice ukáže telefón a doska ich napíše. Doska v B4 písať nevie, v úlohe to preto neuvidíš: takto sa páruje klávesnica (B8).",
+      "PB": "Ani jedna strana nemá obrazovku: vymyslíš šesť číslic a napíšeš ich na oboch klávesniciach."
+    }
+  },
+  "throughput": {
+    "sliders": {
+      "mtu": {
+        "label": "MTU",
+        "aria": "MTU v bajtoch"
+      },
+      "interval": {
+        "label": "Interval spojenia",
+        "aria": "Interval spojenia v ms"
+      },
+      "cap": {
+        "label": "Rádiové pakety, ktoré riadiaca strana dovolí na stretnutie",
+        "aria": "Pakety na jedno stretnutie rádií"
+      }
+    },
+    "mtuValue": "{{mtu, number}} B ({{data, number}} B dát)",
+    "ms": "{{value, number}} ms",
+    "count": "{{value, number}}",
+    "longOn": "dlhé pakety: áno (251 B)",
+    "longOff": "dlhé pakety: nie (27 B)",
+    "aria": "Tri stretnutia rádií na časovej osi, každý rádiový paket v mierke.",
+    "event": "stretnutie {{n, number}} · {{ms, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} ms",
+    "data": "doska → central: pakety oznámení",
+    "acks": "central → doska: prázdne potvrdenia (pod čiarou)",
+    "shown": "zobrazených {{ms, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} ms · v medzerách rádiá spia",
+    "result_one": "<b>{{kBps, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} kB/s</b> = {{count, number}} oznámenie × {{data, number}} B na stretnutie ÷ {{interval, number}} ms.",
+    "result_few": "<b>{{kBps, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} kB/s</b> = {{count, number}} oznámenia × {{data, number}} B na stretnutie ÷ {{interval, number}} ms.",
+    "result_many": "<b>{{kBps, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} kB/s</b> = {{count, number}} oznámení × {{data, number}} B na stretnutie ÷ {{interval, number}} ms.",
+    "result_other": "<b>{{kBps, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} kB/s</b> = {{count, number}} oznámení × {{data, number}} B na stretnutie ÷ {{interval, number}} ms.",
+    "frags_one": "Každé oznámenie je {{count, number}} rádiový paket ({{ms, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} ms aj s potvrdením).",
+    "frags_few": "Každé oznámenie sú {{count, number}} rádiové pakety ({{ms, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} ms aj s potvrdeniami).",
+    "frags_many": "Každé oznámenie je {{count, number}} rádiových paketov ({{ms, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} ms aj s potvrdeniami).",
+    "frags_other": "Každé oznámenie je {{count, number}} rádiových paketov ({{ms, number(minimumFractionDigits: 2; maximumFractionDigits: 2)}} ms aj s potvrdeniami).",
+    "limit": {
+      "cap": "Obmedzuje to počet paketov, ktorý dovolí riadiaca strana.",
+      "time": "Obmedzuje to vysielací čas: stretnutie je plné."
+    },
+    "nothing": "<b>Nezmestí sa nič:</b> zvýš počet paketov na stretnutie alebo zmenši MTU."
+  },
+  "sound": {
+    "keys": "Mediálne klávesy",
+    "key": {
+      "play": "spustiť/pozastaviť",
+      "next": "ďalšia skladba",
+      "down": "hlasitosť −",
+      "up": "hlasitosť +"
+    },
+    "directButton": "doska → reproduktor priamo?",
+    "aria": "Doska pošle mediálny kláves telefónu cez Bluetooth LE a telefón posiela zvuk do reproduktora cez Classic Bluetooth",
+    "start": "Stlač mediálny kláves.",
+    "sent": "Doska pošle jeden maličký report HID (usage {{usage}}) a uvoľnenie. Zvyšok urobí telefón: zmení svoju hudbu a zvuk idúci do reproduktora ju nasleduje.",
+    "direct": "Rádio S3 hovorí len Bluetooth LE. Zvuk do reproduktora ide cez Classic Bluetooth (BR/EDR), inou moduláciou aj protokolom, takže doska zvukovú stranu reproduktora ani nevidí. Pôvodné ESP32 Classic má a zvuk posielať vie (A2DP). Novšie reproduktory s LE Audio/Auracast potrebujú Bluetooth 5.2, S3 má 5.0.",
+    "draw": {
+      "leOnly": "len LE",
+      "phone": "telefón",
+      "orMac": "alebo počítač",
+      "playing": "▶ hrá",
+      "paused": "❚❚ stojí",
+      "volume": "hlas. {{value, number}}",
+      "speaker": "reproduktor JBL",
+      "classic": "zvuk Classic BT",
+      "reports": "reporty 2-8 bajtov",
+      "rate": "~ 300 kbit/s, nepretržite",
+      "fail": "✕ iné rádio: pakety LE prijímaču A2DP nič nehovoria"
+    }
+  },
+  "report": {
+    "layouts": "Rozloženia",
+    "boardLayout": "<code>layout</code> dosky",
+    "boardAria": "Rozloženie dosky",
+    "computer": "počítač nastavený na",
+    "computerAria": "Rozloženie počítača",
+    "us": "US",
+    "de": "nemecké",
+    "text": "Text na písanie",
+    "type": "napísať",
+    "clear": "vymazať",
+    "aria": "Stlačenie klávesu ide z tabuľky znakov dosky ako 8-bajtový report do tabuľky rozloženia počítača",
+    "mismatchUs": "Doska hľadá znaky vo svojej tabuľke {{board}}, ale počítač číta čísla klávesov ako US: y a z sa vymenia, interpunkcia je inde. Oprava: layout {{host}}.",
+    "mismatchDe": "Doska hľadá znaky vo svojej tabuľke {{board}}, ale počítač číta čísla klávesov ako nemecké: y a z sa vymenia, interpunkcia je inde. Oprava: layout {{host}}.",
+    "agree": "Obe strany sa zhodujú, preto každý znak prejde správne.",
+    "agreeSkipped": "Obe strany sa zhodujú, preto každý znak prejde správne. Vynechané (treba AltGr/Option): {{skipped}}",
+    "draw": {
+      "board": "doska",
+      "report": "8 bajtov",
+      "overLe": "cez Bluetooth LE",
+      "computer": "počítač",
+      "setUs": "rozloženie US",
+      "setDe": "rozloženie DE",
+      "noShift": "mod 00 = bez Shiftu",
+      "typed": "píšeš",
+      "shows": "počítač ukáže"
+    }
+  },
+  "packet": {
+    "options": "Možnosti paketu",
+    "running": "running status",
+    "collect": "zbierať",
+    "interval": "Interval spojenia",
+    "ms": "{{value, number}} ms",
+    "slow": "300 ms (pomaly, aby bolo vidno zbieranie)",
+    "hear": "počuť",
+    "keyboard": "Malá klaviatúra",
+    "keyAria": "{{name}} (kláves {{key}})",
+    "notes": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "B"
+    },
+    "aria": "Bajty posledného paketu BLE-MIDI, farebne podľa úlohy",
+    "start": "Zahraj notu.",
+    "built_one": "{{count, number}} nota v jednom pakete, bajtov: {{real, number}}.",
+    "built_few": "{{count, number}} noty v jednom pakete, bajtov: {{real, number}}.",
+    "built_many": "{{count, number}} nôt v jednom pakete, bajtov: {{real, number}}.",
+    "built_other": "{{count, number}} nôt v jednom pakete, bajtov: {{real, number}}.",
+    "builtSaved_one": "{{count, number}} nota v jednom pakete, bajtov: {{real, number}}. Running status ušetril {{saved, number}}.",
+    "builtSaved_few": "{{count, number}} noty v jednom pakete, bajtov: {{real, number}}. Running status ušetril {{saved, number}}.",
+    "builtSaved_many": "{{count, number}} nôt v jednom pakete, bajtov: {{real, number}}. Running status ušetril {{saved, number}}.",
+    "builtSaved_other": "{{count, number}} nôt v jednom pakete, bajtov: {{real, number}}. Running status ušetril {{saved, number}}.",
+    "timestamps": "Každá nota má vlastnú časovú značku, takže ich syntetizátor rozloží tak, ako boli zahrané. Vypnutie noty ide rovnako o 300 ms neskôr (status 80).",
+    "empty": "Zahraj niekoľko nôt: zhromaždia sa v jednom pakete.",
+    "legend": {
+      "header": "hlavička: horný bit 1, potom horné bity hodín",
+      "ts": "časová značka: horný bit 1, dolných 7 bitov hodín v ms",
+      "status": "status: čo + kanál (90 = nota zapnutá, k. 1)",
+      "note": "číslo noty (60 = stredné C)",
+      "vel": "sila úderu (velocity)"
+    }
+  },
+  "latency": {
+    "group": "Interval a rytmus",
+    "play": "hrať",
+    "rhythm": "Rytmus",
+    "rhythms": {
+      "sixteenths": "šestnástinky pri 240 bpm (62,5 ms)",
+      "trill": "rýchly trilok (40 ms)",
+      "eighths": "osminky pri 240 bpm (125 ms)"
+    },
+    "aria": "Zahrané noty, stretnutia rádií, ktoré ich prenesú, a čas, keď ich zahrajú dva druhy syntetizátorov",
+    "lanes": {
+      "play": "hráš",
+      "events": "stretnutia rádií",
+      "arrival": "synt.: po príchode",
+      "timestamps": "synt.: podľa značiek"
+    },
+    "caption": "Interval {{interval, number}} ms: každá nota čaká na najbližšie stretnutie 0 až {{interval, number}} ms. Syntetizátor, ktorý hrá noty hneď po príchode, posunie medzery medzi nimi až o {{err, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} ms (červená). S časovými značkami udrží tvoje časovanie presne a všetko zahrá o {{interval, number}} ms neskôr (zelená)."
+  },
+  "decoder": {
+    "keyboardScreen": "Obrazovka keyboard: {{text}}▌",
+    "empty": "(prázdne)",
+    "mouseScreen": "Obrazovka mouse: kurzor na {{x}}, {{y}}, štetec {{brush}}.",
+    "pressKey": "Stlač kláves: jeden report pri stlačení, jeden pri uvoľnení.",
+    "drag": "Ťahaj po podložke: každý pohyb je jeden report.",
+    "backspace": "backspace",
+    "enter": "enter",
+    "char": "„{{c}}“",
+    "keyUs": "kláves {{code}} s modifikátormi {{mods}} → {{typed}} v rozložení US",
+    "keyDe": "kláves {{code}} s modifikátormi {{mods}} → {{typed}} v nemeckom rozložení",
+    "releaseKey": "uvoľnenie: všetky miesta sú znova 00, nič sa nenapíše",
+    "media": "mediálny kláves {{usage}}: {{name}}",
+    "mediaName": {
+      "up": "hlasnejšie",
+      "down": "tichšie",
+      "play": "spustiť/pozastaviť"
+    },
+    "releaseMedia": "uvoľnenie: 00 00",
+    "mouse": "tlačidlá {{buttons}} · X {{dx}} · Y {{dy}} · koliesko {{wheel}}",
+    "group": "Report Map a rozloženie",
+    "map": "Report Map",
+    "maps": {
+      "combo": "Klávesnica + mediálne klávesy",
+      "boot": "Klávesnica boot (špecifikácia HID)",
+      "mouse": "Myš s 5 tlačidlami, X/Y po 12 bitov"
+    },
+    "layout": "Rozloženie",
+    "layoutAria": "Rozloženie klávesnice",
+    "german": "Nemecké rozloženie: kláves s kódom 1C teraz píše z a 2D píše ß. Klávesnica posiela tie isté kódy.",
+    "us": "Rozloženie US.",
+    "usOption": "US (QWERTY)",
+    "deOption": "nemecké (QWERTZ)",
+    "aria": "Report letí zo zariadenia do dosky, jeho bajty a bity, polia sa postupne rozsvecujú",
+    "keyboard": "Klávesnica",
+    "keyAria": "kód klávesu {{code}}: {{c}}",
+    "nothing": "nič",
+    "space": "Medzera (2C)",
+    "mediaKey": {
+      "down": "hlas. − (EA)",
+      "up": "hlas. + (E9)",
+      "play": "hrať (CD)"
+    },
+    "field": {
+      "padding": "výplň",
+      "modifier": "modifikátor",
+      "keys_one": "kódy klávesov ({{count, number}} miesto)",
+      "keys_few": "kódy klávesov ({{count, number}} miesta)",
+      "keys_many": "kódy klávesov ({{count, number}} miest)",
+      "keys_other": "kódy klávesov ({{count, number}} miest)",
+      "button": "tlačidlo {{n}}",
+      "x": "X (relatívne)",
+      "y": "Y (relatívne)",
+      "wheel": "koliesko",
+      "media": "mediálny kláves (consumer usage)",
+      "other": "iné"
+    },
+    "draw": {
+      "keyboard": "klávesnica",
+      "mouse": "myš",
+      "board": "doska",
+      "reportId": "ID reportu {{id}} (z 2908, nie je v bajtoch)",
+      "bits": "bity, v každom bajte najprv bit 0 (svetlý = 1)",
+      "field_one": "{{name}}: {{count, number}} bit od bitu {{bit}} = {{value}}",
+      "field_few": "{{name}}: {{count, number}} bity od bitu {{bit}} = {{value}}",
+      "field_many": "{{name}}: {{count, number}} bitov od bitu {{bit}} = {{value}}",
+      "field_other": "{{name}}: {{count, number}} bitov od bitu {{bit}} = {{value}}"
+    }
+  },
+  "pad": {
+    "aria": "Podložka myši: ťahaním hýbeš, stlačením klikneš, posúvaním točíš kolieskom, fungujú aj šípky",
+    "hint": "ťahaj = pohyb · stlač = ľavé tlačidlo · posúvaj = koliesko",
+    "left": "ľavý klik",
+    "right": "pravý klik",
+    "wheelUp": "koliesko +1",
+    "wheelDown": "koliesko −1"
+  },
+  "items": {
+    "title": "Položky Report Map",
+    "size": "bajtov: {{bytes, number}} · vstupných polí: {{fields, number}}"
+  },
+  "screens": {
+    "b1": {
+      "captions": {
+        "0": "Každé zariadenie je bod: čím bližšie k stredu, tým silnejší signál. Farba je druh (modrá telefón, žltá zvuk, tyrkysová klávesnica, červená prívesok). Vpravo je šesť najbližších s odhadom vzdialenosti.",
+        "1": "Najsilnejšie zariadenia s menom alebo výrobcom, typom adresy (rpa = telefón skrytý za súkromnou adresou), signálom a tým, pred akým časom sa ozvali. Vybrané je zvýraznené.",
+        "2": "Ohlásenie a odpoveď vybraného zariadenia ako 31 malých políčok, jedno na bajt, farebne podľa štruktúr AD, každá štruktúra je pod nimi dekódovaná.",
+        "3": "Pakety za sekundu za poslednú minútu (stĺpce) a zariadenia v dosahu (čiara), režim hľadania a podiel počúvania a pomer typov adries."
+      },
+      "actions": {
+        "phoneCloser": "telefón: bližšie",
+        "phoneWalkAway": "telefón: odchádza",
+        "doubleClickNext": "dvojklik: ďalšie",
+        "longPressScan": "dlhé stlačenie: hľadanie"
+      }
+    },
+    "b2": {
+      "captions": {
+        "0": "Ohlásenie a odpoveď na hľadanie, každé ako 31 políčok, farba podľa štruktúry AD (bajty dĺžky a typu sú tmavšie), dole dekódované. Práve zmenené bajty bliknú na bielo: čas behu každú sekundu, stlačenia pri dvojkliku.",
+        "1": "Časovanie nakreslené podľa nastavení: jedno ohlásenie na interval a náhodných 0 až 10 ms (značky +n), v každom po pakete na kanáloch 37, 38 a 39. Pri vysielaní vyjdú z dosky krúžky, výrez zväčšuje jedno ohlásenie (asi 0,3 ms na paket).",
+        "2": "Odhad pre čip majáka na gombíkovú batériu s týmito nastaveniami: kam ide prúd, priemer, výdrž s CR2032 a výdrž podľa intervalu (žltá bodka = teraz). Samotná doska odoberá ~80 mA.",
+        "3": "Záznam činnosti: zmeny režimu, stlačenia, odmietnuté nastavenia."
+      },
+      "actions": {
+        "buttonDoubleClickPress": "tlačidlo: dvojklik (stlačenie)",
+        "modeNext": "režim: ďalší",
+        "connectableOnOff": "connectable zap./vyp.",
+        "interval1001000": "interval 100 / 1000"
+      }
+    },
+    "b3": {
+      "captions": {
+        "0": "Služba Bench ako tabuľka: meno, vlastnosti (R čítanie, W zápis, N oznámenie) a aktuálna hodnota. Operácia rozsvieti svoj riadok: tyrkysová čítanie, modrá zápis, fialová oznámenie, žltá odber. Bodka letí k telefónu vpravo alebo od neho, zvonček znamená odber.",
+        "1": "Posledná správa zapísaná z telefónu veľkým písmom a farba LED ako žiariaci kruh.",
+        "2": "Živé spojenie: kto je central, stretnutia rádií (20× spomalené), interval, MTU, latency, timeout, PHY, RSSI, zabezpečenie a počítadlá prevádzky.",
+        "3": "Záznam činnosti, najnovšie dole: < prijaté z telefónu, > odoslané, + dobrá správa, ! upozornenie."
+      },
+      "actions": {
+        "phoneConnect": "telefón: pripojiť",
+        "phoneWriteLedFf5000": "telefón: zapísať LED FF5000",
+        "phoneWriteMessage": "telefón: zapísať Message",
+        "phoneSubscribeButton": "telefón: odber Button",
+        "boardClick": "doska: klik"
+      }
+    },
+    "b4": {
+      "captions": {
+        "0": "Párovanie ako osem fáz na dráhe: vyplnená = ohlásilo ju NimBLE, krúžok = odvodená (musela prebehnúť pred neskoršou fázou), žlté pulzovanie = čaká sa na teba, červený kríž = kde to zlyhalo a prečo. Fialová = šifrované a s väzbou.",
+        "1": "Zariadenia s väzbou podľa trvalej adresy a trik so súkromím: adresa telefónu vo vzduchu sa stále mení a IRK z párovania každú z nich prevedie na ten istý telefón.",
+        "2": "Obrazovka gatt z B3 s riadkom Vault navyše. Odmietnuté čítanie Vault blikne na červeno.",
+        "3": "Živé spojenie, riadok zabezpečenia teraz hovorí encrypted, + MITM, + bonded.",
+        "4": "Záznam činnosti: kódy, výsledky ENC_CHANGE, identity, odmietnutia."
+      },
+      "actions": {
+        "phoneConnect": "telefón: pripojiť",
+        "phoneReadVault": "telefón: čítať Vault",
+        "phoneTypeThePasskeyTapYes": "telefón: napísať kód / ťuknúť áno",
+        "boardClickYes": "doska: klik (áno)"
+      }
+    },
+    "b5": {
+      "captions": {
+        "0": "Čo aplikácia nakreslí, skopíruje sa každú snímku pod stavový riadok (doska to drží vo vlastnom bufferi 320 × 128). Dole je počet príkazov, zápisov a bajtov. DROPPED znamená, že front 16 zápisov bol plný.",
+        "1": "Štyri hodnoty, ktoré aplikácia kreslí, ako malé grafy za posledných 12 s: teplota, dotyk na GPIO 1, voľná pamäť, RSSI. Vpravo dole, či je aplikácia prihlásená na odber a koľko oznámení odišlo.",
+        "2": "Počas behu: pakety letia do telefónu, ukazovateľ priebehu a čakania (buffery stacku boli plné). Potom jeden stĺpec na beh s kB/s, MTU, intervalom a PHY.",
+        "3": "Služba Bench z B3 bez zmeny: riadky svietia, keď aplikácia číta, zapisuje alebo sa prihlási na odber. Štyri vlastné charakteristiky B5 tu nie sú, ukazujú ich ostatné obrazovky.",
+        "4": "Živé spojenie: interval, MTU, PHY a RSSI. Sleduj, ako sa menia, keď tlačidlá Link na karte Speed žiadajú kratší interval alebo 2M PHY.",
+        "5": "Záznam činnosti: < z aplikácie, > do aplikácie, + výsledky, napríklad každého testu rýchlosti."
+      },
+      "actions": {
+        "appConnect": "aplikácia: pripojiť",
+        "appDrawAStroke": "aplikácia: nakresliť ťah",
+        "appSubscribeSensors": "aplikácia: odber Sensors",
+        "touchTheWireOnGpio1": "dotknúť sa vodiča na GPIO 1",
+        "appSpeed50Kb": "aplikácia: rýchlosť 50 kB",
+        "appFast2m": "aplikácia: rýchlo + 2M"
+      }
+    },
+    "b6": {
+      "captions": {
+        "0": "Režim: tlačidlo je ovládač. Stlačená ikona sa zavlní, bodka ide doska → telefón → reproduktor.",
+        "1": "Režim: prezentácia. Klik = šípka vpravo, dvojklik = šípka vľavo, podržanie = b (čierna obrazovka).",
+        "2": "Čo posiela `type`: rozloženie, priebeh, uložený text a kontrolky Caps/Num, ktoré nám počítač posiela späť.",
+        "3": "Posledné reporty ako bajty: bity modifikátorov, čísla klávesov, čo každé stlačenie napíše, a uvoľnenie zo samých núl.",
+        "4": "Spojenie: interval, MTU, zabezpečenie (spojenie klávesnice je vždy šifrované).",
+        "5": "Všetko, čo sa stalo vo vzduchu."
+      },
+      "actions": {
+        "phonePairBenchB6": "telefón: spárovať Bench B6",
+        "buttonClick": "tlačidlo: klik",
+        "typeYes": "type yes"
+      }
+    },
+    "b7": {
+      "captions": {
+        "0": "Päť dotykových klávesov a klaviatúra s dvoma oktávami: fialová = noty z tejto dosky, modrá = noty zo syntetizátora.",
+        "1": "Bicí automat: 4 bicie × 16 krokov na kanáli 10, ukazovateľ ide v tempe.",
+        "2": "Zápis posledných 6 sekúnd v oboch smeroch a počet nôt v spoločnom pakete.",
+        "3": "Prečo noty čakajú: každá odíde pri najbližšom stretnutí rádií.",
+        "4": "Všetko, čo sa stalo vo vzduchu."
+      },
+      "actions": {
+        "macConnectInAudioMidiSetup": "Mac: pripojiť v Audio MIDI Setup",
+        "buttonClickANote": "tlačidlo: klik (nota)",
+        "synthPlayE4": "syntetizátor: zahrať E4",
+        "seqOnOff": "seq zap./vyp."
+      }
+    },
+    "b8": {
+      "captions": {
+        "0": "Len zariadenia, ku ktorým sa dá pripojiť, od najsilnejšieho. Ikona klávesnice a HID označujú klávesnice a myši, kľúč zariadenia s väzbou na dosku. Zvýraznený riadok je vybraný.",
+        "1": "Tabuľka GATT pripojeného zariadenia: služby (modrá), charakteristiky s R/W/N/I a prečítané verejné hodnoty (tyrkysová), deskriptory (sivá). Hodnoty HID sú do spárovania zamknuté.",
+        "2": "Tvoja klávesnica píše na dosku: text s blikajúcim kurzorom, osem modifikátorov (žlté, kým ich držíš), stlačené kódy klávesov, rozloženie a protokol.",
+        "3": "Myš ako kreslenie: ľavé tlačidlo kreslí, pravé mení farbu, stredné maže, koliesko nastaví štetec. Stopa ukazuje, kde kurzor práve bol.",
+        "4": "Surové vstupné reporty, najnovší dole: každý bajt vo farbe svojho poľa Report Map (žltá modifikátory/tlačidlá, tyrkysová klávesy, modrá X, fialová Y, červená koliesko), pod ním dekódovaný.",
+        "5": "Živé spojenie z pohľadu riadiacej strany: doska vedie, klávesnica pri každom stretnutí odpovie. Interval, MTU, PHY, signál a zabezpečenie.",
+        "6": "Všetko, čo sa stalo, po poradí: čo doska poslala (>), prijala (<) a výsledky."
+      },
+      "actions": {
+        "keyboardPairingModeConnectHost": "klávesnica: párovanie, connect, host",
+        "typeHelloBench": "napísať „Hello bench“",
+        "mediaVolumeUp": "médiá: hlasnejšie",
+        "mouseConnectDraw": "myš: pripojiť a kresliť",
+        "exploreTheJbl": "preskúmať JBL",
+        "disconnect": "odpojiť"
+      }
+    }
+  },
+  "flows": {
+    "b3": {
+      "discover": {
+        "label": "Pripojenie a objavovanie",
+        "lanes": [
+          [
+            "telefón",
+            "central"
+          ],
+          [
+            "NimBLE",
+            "doska, periféria"
+          ],
+          [
+            "loop()",
+            "displej a LED"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "ADV_IND + SCAN_RSP",
+            "title": "Doska sa ohlasuje",
+            "text": "V ohlásení sú Flags a 128-bitové UUID služby Bench, meno je v odpovedi na hľadanie. Telefón v zozname ukáže Bench B3."
+          },
+          "1": {
+            "msg": "CONNECT_IND",
+            "title": "Telefón sa pripojí",
+            "text": "Ako odpoveď na jedno ohlásenie pošle nastavenia spojenia: novú náhodnú prístupovú adresu, vzor skákania po 37 dátových kanáloch, interval a timeout. Odvtedy sa stretávajú v každom intervale."
+          },
+          "2": {
+            "msg": "onConnect",
+            "title": "Doska si to poznačí",
+            "text": "NimBLE zavolá ServerLink::onConnect vo vlastnej úlohe. Tá len aktualizuje spoločný stav spojenia a záznam. Dva krúžky nakreslí a riadok vypíše loop()."
+          },
+          "3": {
+            "msg": "Exchange MTU 517",
+            "title": "Aký veľký smie byť paket?",
+            "text": "Paket ATT má na začiatku 23 bajtov. Telefón ponúkne viac, doska odpovie, koľko prijme (255), a obaja použijú menšiu hodnotu."
+          },
+          "4": {
+            "msg": "Read By Group Type",
+            "title": "Aké služby tu sú?",
+            "text": "Telefón sa opýta na všetky primárne služby (UUID 2800) medzi handle 0001 a FFFF. Doska odpovie prvým a posledným handle a UUID každej služby."
+          },
+          "5": {
+            "msg": "Read By Type 2803",
+            "title": "…a aké charakteristiky?",
+            "text": "Pre každú službu deklarácie charakteristík: vlastnosti (bitové pole), handle hodnoty a UUID. 0A = čítanie + zápis, 12 = čítanie + oznámenie."
+          },
+          "6": {
+            "msg": "Find Information",
+            "title": "…a ich deskriptory",
+            "text": "Deskriptory sú hneď za hodnotou: 2902 (CCCD, kde sa prihlásiš na odber), 2901 (meno, ktoré aplikácie ukazujú), 2904 (formát čísla: sint16, ×10^-2, °C)."
+          },
+          "7": {
+            "msg": "Write CCCD 01 00",
+            "title": "Odber tlačidla",
+            "text": "Ťuknutie na ikonu oznámení zapíše do CCCD tlačidla 0001. NimBLE zavolá onSubscribe a pri riadku sa objaví zvonček."
+          }
+        }
+      },
+      "write": {
+        "label": "Zápis LED",
+        "lanes": [
+          [
+            "telefón",
+            "nRF Connect"
+          ],
+          [
+            "NimBLE",
+            "onWrite()"
+          ],
+          [
+            "loop()",
+            "tick() → LED"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "Write Request",
+            "title": "Tri bajty",
+            "text": "Kód 12 (Write Request), handle 0010 (hodnota LED), potom FF 50 00. Čaká na najbližšie stretnutie rádií: najviac jeden interval."
+          },
+          "1": {
+            "msg": "onWrite",
+            "title": "Volanie beží v úlohe NimBLE",
+            "text": "Overí, že prišli presne 3 bajty, skopíruje ich pod spinlockom a nastaví príznak. LED sa nedotkne: ovláda ju vždy len jedna úloha."
+          },
+          "2": {
+            "msg": "Write Response",
+            "title": "Telefón dostane potvrdenie",
+            "text": "Kód 13. Pri „zápise bez odpovede“ (kód 52) nepríde nič: je to rýchlejšie, ale telefón sa nikdy nedozvie, či zápis dorazil."
+          },
+          "3": {
+            "msg": "takeLed()",
+            "title": "loop() ju rozsvieti",
+            "text": "Najbližší loop() zbadá príznak, prevezme LED od ukazovateľa stavu a zapíše farbu do WS2812 na GPIO 48. Riadok gatt blikne na modro."
+          }
+        }
+      },
+      "notify": {
+        "label": "Oznámenie kliku",
+        "lanes": [
+          [
+            "telefón",
+            "odoberá"
+          ],
+          [
+            "NimBLE",
+            "stack"
+          ],
+          [
+            "loop()",
+            "tlačidlo"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "klik",
+            "title": "Klikneš",
+            "text": "Trieda Button odfiltruje zákmity a ohlási Click. Úloha ho odovzdá službe Bench a potom sa prejde na ďalšiu obrazovku."
+          },
+          "1": {
+            "msg": "notify()",
+            "title": "Nastaviť hodnotu a oznámiť",
+            "text": "Gesto 1, počet 7 (od najnižšieho bajtu). notify() ho zaradí na najbližšie stretnutie, na odpoveď nič nečaká."
+          },
+          "2": {
+            "msg": "Handle Value Notification",
+            "title": "Vo vzduchu",
+            "text": "Kód 1B, handle, hodnota. Bez odpovede: oznámenie sa pošle a tým to končí. (Indikácia, 1D, by čakala na potvrdenie 1E.)"
+          }
+        }
+      }
+    },
+    "b4": {
+      "passkey": {
+        "label": "Passkey Entry",
+        "lanes": [
+          [
+            "telefón",
+            "central"
+          ],
+          [
+            "doska",
+            "zabezpečenie"
+          ],
+          [
+            "ty",
+            "človek"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "Read Vault",
+            "title": "Telefón siahne na Vault",
+            "text": "Obyčajné čítanie ATT na handle Vaultu. NimBLE overí oprávnenia charakteristiky (READ_ENC + READ_AUTHEN) a odmietne."
+          },
+          "1": {
+            "msg": "Pairing Request",
+            "title": "Fáza 1: čo vieš?",
+            "text": "Telefón začne párovanie (SMP cez vlastný kanál L2CAP, CID 0006). Oznámi, že má obrazovku a klávesnicu, chce väzbu, ochranu MITM a Secure Connections."
+          },
+          "2": {
+            "msg": "Pairing Response",
+            "title": "Doska odpovie: DisplayOnly",
+            "text": "Vlastné možnosti, ako ich nastavil príkaz pair. Z oboch odpovedí si každá strana v matici vyššie nájde rovnakú metódu."
+          },
+          "3": {
+            "msg": "Public Key",
+            "title": "Fáza 2: kľúče na eliptickej krivke",
+            "text": "Každá strana pošle čerstvý verejný kľúč P-256 (64 bajtov: X a Y). Každá vynásobí cudzí verejný kľúč svojím súkromným a obom vyjde rovnaký DHKey, ktorý vzduchom nikdy nejde."
+          },
+          "4": {
+            "msg": "ukáž 482915",
+            "title": "Doska ukáže šesť číslic",
+            "text": "onPassKeyDisplay vráti náhodný kód a displej ho nakreslí cez aktuálnu obrazovku."
+          },
+          "5": {
+            "msg": "napíš 482915",
+            "title": "Napíšeš ich v telefóne",
+            "text": "Beží 30 sekúnd. Napísaním dokážeš, že vidíš obe obrazovky: útočník uprostred číslo nepozná."
+          },
+          "6": {
+            "msg": "Confirm + Random ×20",
+            "title": "20 kôl, jedno na každý bit kódu",
+            "text": "Kód má 20 bitov. Pri každom sa obe strany najprv zaviažu k hodnote (Confirm) a potom ju odhalia (Random). Nesprávna číslica zlyhá na svojom bite a zvyšok neprezradí."
+          },
+          "7": {
+            "msg": "DHKey Check",
+            "title": "Koniec fázy 2: dokáž rovnaký DHKey",
+            "text": "Každá strana pošle kontrolnú hodnotu vypočítanú (f6) z DHKey, oboch náhodných čísel a oboch adries. Vytvorí ju len ten, kto má rovnaký DHKey."
+          },
+          "8": {
+            "msg": "LL_ENC_REQ",
+            "title": "Zapnúť šifrovanie",
+            "text": "Linková vrstva zapne AES-CCM s kľúčom LTK. Od ďalšieho paketu vidí ten, kto počúva, len šum. NimBLE ohlási ENC_CHANGE: fáza encrypted na obrazovke ceremony."
+          },
+          "9": {
+            "msg": "Identity Information",
+            "title": "Fáza 3: kľúče na zapamätanie",
+            "text": "Už šifrovane si obaja odovzdajú IRK a trvalú adresu. Vďaka IRK doska telefón neskôr spozná, nech má v ten deň akúkoľvek súkromnú adresu."
+          },
+          "10": {
+            "msg": "väzba uložená",
+            "title": "Spárované a overené",
+            "text": "Kľúče sú v NVS. Telefón prečíta Vault znova a dostane ho. Nabudúce: hneď šifrované uloženým LTK, bez ceremónie."
+          }
+        }
+      },
+      "compare": {
+        "label": "Numeric Comparison",
+        "lanes": [
+          [
+            "telefón",
+            "central"
+          ],
+          [
+            "doska",
+            "zabezpečenie"
+          ],
+          [
+            "ty",
+            "človek"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "Read Vault",
+            "title": "Telefón siahne na Vault",
+            "text": "Obyčajné čítanie ATT na handle Vaultu. NimBLE overí oprávnenia charakteristiky (READ_ENC + READ_AUTHEN) a odmietne."
+          },
+          "1": {
+            "msg": "Pairing Request",
+            "title": "Fáza 1: čo vieš?",
+            "text": "Telefón začne párovanie (SMP cez vlastný kanál L2CAP, CID 0006). Oznámi, že má obrazovku a klávesnicu, chce väzbu, ochranu MITM a Secure Connections."
+          },
+          "2": {
+            "msg": "Pairing Response",
+            "title": "Doska odpovie: DisplayYesNo",
+            "text": "Vlastné možnosti, ako ich nastavil príkaz pair. Z oboch odpovedí si každá strana v matici vyššie nájde rovnakú metódu."
+          },
+          "3": {
+            "msg": "Public Key",
+            "title": "Fáza 2: kľúče na eliptickej krivke",
+            "text": "Každá strana pošle čerstvý verejný kľúč P-256 (64 bajtov: X a Y). Každá vynásobí cudzí verejný kľúč svojím súkromným a obom vyjde rovnaký DHKey, ktorý vzduchom nikdy nejde."
+          },
+          "4": {
+            "msg": "Confirm",
+            "title": "Doska sa zaviaže",
+            "text": "Doska najprv pošle záväzok k svojmu náhodnému číslu, aby ho už nemohla zmeniť, keď uvidí číslo telefónu."
+          },
+          "5": {
+            "msg": "Random ×2",
+            "title": "Obaja odhalia náhodné čísla",
+            "text": "Teraz obaja vypočítajú g2(PKa, PKb, Na, Nb) mod 1 000 000: šesť číslic, ktoré závisia od oboch verejných kľúčov."
+          },
+          "6": {
+            "msg": "rovnaké 731406?",
+            "title": "Číslo ukážu obe obrazovky",
+            "text": "onConfirmPassKey: displej ukáže NUMERIC COMPARISON. Over, že telefón ukazuje to isté, ťukni tam na áno a klikni tlačidlom dosky (dlhé stlačenie = nie)."
+          },
+          "7": {
+            "msg": "DHKey Check",
+            "title": "Koniec fázy 2: dokáž rovnaký DHKey",
+            "text": "Každá strana pošle kontrolnú hodnotu vypočítanú (f6) z DHKey, oboch náhodných čísel a oboch adries. Vytvorí ju len ten, kto má rovnaký DHKey."
+          },
+          "8": {
+            "msg": "LL_ENC_REQ",
+            "title": "Zapnúť šifrovanie",
+            "text": "Linková vrstva zapne AES-CCM s kľúčom LTK. Od ďalšieho paketu vidí ten, kto počúva, len šum. NimBLE ohlási ENC_CHANGE: fáza encrypted na obrazovke ceremony."
+          },
+          "9": {
+            "msg": "Identity Information",
+            "title": "Fáza 3: kľúče na zapamätanie",
+            "text": "Už šifrovane si obaja odovzdajú IRK a trvalú adresu. Vďaka IRK doska telefón neskôr spozná, nech má v ten deň akúkoľvek súkromnú adresu."
+          },
+          "10": {
+            "msg": "väzba uložená",
+            "title": "Spárované a overené",
+            "text": "Kľúče sú v NVS. Telefón prečíta Vault znova a dostane ho. Nabudúce: hneď šifrované uloženým LTK, bez ceremónie."
+          }
+        }
+      },
+      "justworks": {
+        "label": "Just Works",
+        "lanes": [
+          [
+            "telefón",
+            "central"
+          ],
+          [
+            "doska",
+            "zabezpečenie"
+          ],
+          [
+            "ty",
+            "človek"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "Read Vault",
+            "title": "Telefón siahne na Vault",
+            "text": "Obyčajné čítanie ATT na handle Vaultu. NimBLE overí oprávnenia charakteristiky (READ_ENC + READ_AUTHEN) a odmietne."
+          },
+          "1": {
+            "msg": "Pairing Request",
+            "title": "Fáza 1: čo vieš?",
+            "text": "Telefón začne párovanie (SMP cez vlastný kanál L2CAP, CID 0006). Oznámi, že má obrazovku a klávesnicu, chce väzbu, ochranu MITM a Secure Connections."
+          },
+          "2": {
+            "msg": "Pairing Response",
+            "title": "Doska odpovie: NoInputNoOutput",
+            "text": "Vlastné možnosti, ako ich nastavil príkaz pair. Z oboch odpovedí si každá strana v matici vyššie nájde rovnakú metódu."
+          },
+          "3": {
+            "msg": "Public Key",
+            "title": "Fáza 2: kľúče na eliptickej krivke",
+            "text": "Každá strana pošle čerstvý verejný kľúč P-256 (64 bajtov: X a Y). Každá vynásobí cudzí verejný kľúč svojím súkromným a obom vyjde rovnaký DHKey, ktorý vzduchom nikdy nejde."
+          },
+          "4": {
+            "msg": "Confirm + Random",
+            "title": "Bez účasti človeka",
+            "text": "Rovnaká výmena ako pri porovnaní čísel, ale žiadna obrazovka číslo neukáže: útočníka uprostred si nikto nemôže všimnúť."
+          },
+          "5": {
+            "msg": "DHKey Check",
+            "title": "Koniec fázy 2: dokáž rovnaký DHKey",
+            "text": "Každá strana pošle kontrolnú hodnotu vypočítanú (f6) z DHKey, oboch náhodných čísel a oboch adries. Vytvorí ju len ten, kto má rovnaký DHKey."
+          },
+          "6": {
+            "msg": "LL_ENC_REQ",
+            "title": "Zapnúť šifrovanie",
+            "text": "Linková vrstva zapne AES-CCM s kľúčom LTK. Od ďalšieho paketu vidí ten, kto počúva, len šum. NimBLE ohlási ENC_CHANGE: fáza encrypted na obrazovke ceremony."
+          },
+          "7": {
+            "msg": "Identity Information",
+            "title": "Fáza 3: kľúče na zapamätanie",
+            "text": "Už šifrovane si obaja odovzdajú IRK a trvalú adresu. Vďaka IRK doska telefón neskôr spozná, nech má v ten deň akúkoľvek súkromnú adresu."
+          },
+          "8": {
+            "msg": "väzba uložená",
+            "title": "Spárované, ale neoverené",
+            "text": "Kľúče sú v NVS a spojenie je šifrované, ale nikto ho neoveril: úroveň zabezpečenia je „šifrované, bez MITM“. Vault stále odmieta, LED a Message fungujú aj so zapnutým lock."
+          }
+        }
+      }
+    },
+    "b5": {
+      "write": {
+        "label": "Zmena farby",
+        "lanes": [
+          [
+            "aplikácia (JS)",
+            "ble-app"
+          ],
+          [
+            "prehliadač",
+            "klient GATT"
+          ],
+          [
+            "NimBLE",
+            "doska, onWrite()"
+          ],
+          [
+            "loop()",
+            "LED na GPIO 48"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "requestDevice()",
+            "title": "Požiadať človeka, aby vybral dosku",
+            "text": "Stránka sama nevie hľadať ani sa pripojiť. requestDevice() otvorí výber prehliadača s doskami, ktoré majú službu Bench, meno začínajúce sa na „Bench“ alebo BLE-MIDI. Dostupné budú len služby uvedené tu (a v optionalServices)."
+          },
+          "1": {
+            "msg": "CONNECT_IND",
+            "title": "Prehliadač sa pripojí",
+            "text": "device.gatt.connect(): riadiacou stranou sa stane Bluetooth operačného systému. Aplikácia rádiové pakety nikdy nevidí, len objekty GATT."
+          },
+          "2": {
+            "msg": "objavovanie služieb",
+            "title": "Objavovanie (rovnaké ako v nRF Connect)",
+            "text": "getPrimaryServices() a getCharacteristics() vnútri spustia objavovanie ATT z B3. Aplikácia si ku každej charakteristike, ktorú pozná podľa UUID, uloží odkaz."
+          },
+          "3": {
+            "msg": "writeValueWithResponse()",
+            "title": "Koliesko sa pohlo",
+            "text": "Karta Control premení odtieň, sýtosť a jas na červenú, zelenú a modrú, najviac raz za 80 ms, a zaradí jeden zápis. GATT dovolí naraz jednu operáciu, preto každé volanie čaká vo fronte aplikácie."
+          },
+          "4": {
+            "msg": "Write Request",
+            "title": "Vo vzduchu",
+            "text": "Kód 12, handle 0010, tri bajty. Odíde pri najbližšom stretnutí rádií: najviac o jeden interval neskôr."
+          },
+          "5": {
+            "msg": "onWrite",
+            "title": "Preberie ho úloha NimBLE",
+            "text": "BenchService::onWrite overí dĺžku, pod spinlockom skopíruje farbu a nastaví príznak. LED nikdy neovláda sama, robí to len loop()."
+          },
+          "6": {
+            "msg": "Write Response",
+            "title": "Promise sa splní",
+            "text": "Pri ďalšom stretnutí sa vráti kód 13 a prehliadač ukončí await v aplikácii. Odmietnutý zápis by namiesto toho skončil chybou ATT."
+          },
+          "7": {
+            "msg": "takeLed()",
+            "title": "loop() rozsvieti LED",
+            "text": "Najbližšia snímka zbadá príznak, prevezme LED od stavu rádia a zapíše WS2812. Riadok gatt blikne na modro."
+          }
+        }
+      },
+      "notify": {
+        "label": "Prúd zo snímačov",
+        "lanes": [
+          [
+            "aplikácia (JS)",
+            "karta Live"
+          ],
+          [
+            "prehliadač",
+            "klient GATT"
+          ],
+          [
+            "NimBLE",
+            "doska"
+          ],
+          [
+            "loop()",
+            "tick() po 200 ms"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "startNotifications()",
+            "title": "Odber",
+            "text": "Karta Live zavolá na Sensors startNotifications(). Prehliadač za nás zapíše do jej CCCD 01 00."
+          },
+          "1": {
+            "msg": "Write CCCD 01 00",
+            "title": "Zápis CCCD vo vzduchu",
+            "text": "Kód 12 do deskriptora hneď za hodnotou (handle + 1). NimBLE zavolá Extras::onSubscribe: odteraz tick() posiela."
+          },
+          "2": {
+            "msg": "notify()",
+            "title": "Každých 200 ms",
+            "text": "tick() prečíta teplotu čipu, touchRead(1), voľnú pamäť a RSSI spojenia, zabalí ich do 12 bajtov a oznámi."
+          },
+          "3": {
+            "msg": "Handle Value Notification",
+            "title": "Vo vzduchu, bez odpovede",
+            "text": "Kód 1B, handle, 12 bajtov. Oznámenia sa na úrovni GATT nikdy nepotvrdzujú: päť za sekundu telefón takmer nič nestojí."
+          },
+          "4": {
+            "msg": "characteristicvaluechanged",
+            "title": "Udalosť na stránke",
+            "text": "Prehliadač vyvolá udalosť s hodnotou ako DataView. decodeSensors() ju prečíta od najnižšieho bajtu a poradové číslo ukáže každú medzeru."
+          },
+          "5": {
+            "msg": "graf",
+            "title": "React nakreslí čiaru",
+            "text": "Vzorka sa pridá k posledným 150 (30 s) a štyri grafy sa prekreslia. Dotkni sa vodiča: skok nesie už ďalší paket."
+          }
+        }
+      }
+    },
+    "b8": {
+      "first": {
+        "label": "Prvé párovanie",
+        "lanes": [
+          [
+            "ESP32-S3",
+            "táto doska"
+          ],
+          [
+            "klávesnica",
+            "periféria"
+          ],
+          [
+            "ty",
+            "pri klávesnici"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "ADV_IND (k. 37, 38, 39)",
+            "title": "Klávesnica sa ohlasuje",
+            "text": "V režime párovania volá klávesnica každých 20 až 30 ms na troch kanáloch. Čo je zač, hovorí služba HID (1812) a vzhľad (03C1 = klávesnica): doska ju označí HID."
+          },
+          "1": {
+            "msg": "CONNECT_IND",
+            "title": "Doska sa pripojí: časovanie teraz určuje ONA",
+            "text": "150 µs po ohlásení doska odpovie na tom istom kanáli. Odteraz obe rádiá spolu skáču po 37 dátových kanáloch. Interval, latency a timeout vybrala doska ako riadiaca strana."
+          },
+          "2": {
+            "msg": "Exchange MTU: 255",
+            "title": "Aký veľký smie byť paket?",
+            "text": "Paket ATT má na začiatku 23 bajtov. Doska ponúkne 255, klávesnica odpovie, čo zvládne."
+          },
+          "3": {
+            "msg": "MTU 65",
+            "title": "Dohodnú sa na menšom",
+            "text": "65 bajtov: 62 dát na paket. Je to dosť, stlačenie klávesu má 8 bajtov."
+          },
+          "4": {
+            "msg": "Read By Group Type (služby)",
+            "title": "Objavovanie: čo ponúkaš?",
+            "text": "Doska sa opýta na každú primárnu službu, potom na charakteristiky každej z nich a ich deskriptory. Šifrovanie ešte netreba: obsah je verejný."
+          },
+          "5": {
+            "msg": "1800 1801 180A 180F 1812",
+            "title": "Päť služieb",
+            "text": "Generic Access a Attribute (má ich každé zariadenie), Device Information, Battery a HID s Report Map a charakteristikami Report. Strom ukazuje obrazovka explore. Hodnoty HID sú zamknuté: chcú šifrované spojenie."
+          },
+          "6": {
+            "msg": "Pairing Request",
+            "title": "host: žiadosť o zabezpečenie",
+            "text": "Doska povie, čo vie: číslice ukázať, ale nie napísať. Chce väzbu (zapamätať si kľúče), ochranu MITM a LE Secure Connections."
+          },
+          "7": {
+            "msg": "Pairing Response",
+            "title": "Klávesnica vie len písať",
+            "text": "Len displej (doska) + len klávesnica = zadanie kódu: strana s obrazovkou ukáže šesť číslic, strana s klávesmi ich napíše. Potom si vymenia verejné kľúče (ECDH P-256)."
+          },
+          "8": {
+            "msg": "ukazuje 482915",
+            "title": "Šesť číslic na displeji",
+            "text": "Samotný kód vzduchom nikdy nejde. Doska ho nakreslí veľký cez aktuálnu obrazovku a čaká najviac 30 s."
+          },
+          "9": {
+            "msg": "píše 4 8 2 9 1 5 ⏎",
+            "title": "Napíšeš ich na klávesnici",
+            "text": "Klávesnica nie je pripojená k počítaču, ktorý by ukázal, čo píšeš: jej stlačenia idú do párovania, nie do aplikácie."
+          },
+          "10": {
+            "msg": "20 kôl + kontrola DHKey",
+            "title": "Dôkaz po jednom bite",
+            "text": "Pri každom z 20 bitov kódu si obe strany vymenia záväzok a potom náhodnú hodnotu za ním. Kto počúva, nedozvie sa nič užitočné, kto je uprostred, potreboval by kód."
+          },
+          "11": {
+            "msg": "LL_ENC_REQ",
+            "title": "Šifrovanie zapnuté, kľúče uložené",
+            "text": "Odteraz je každý paket šifrovaný (AES-CCM). Dlhodobý kľúč (LTK) a identifikačný kľúč klávesnice (IRK) sú uložené v NVS dosky: to je väzba."
+          },
+          "12": {
+            "msg": "Read Blob 2A4B",
+            "title": "Prečítať Report Map",
+            "text": "Vlastný opis reportov klávesnice. Je dlhší než jeden paket, preto príde na niekoľko kôl Read Blob."
+          },
+          "13": {
+            "msg": "Report Map, 72 bajtov",
+            "title": "Čo ktorý bit znamená",
+            "text": "Report 1: 8 bitov modifikátorov, výplňový bajt, 6 kódov klávesov. Report 3: jeden 16-bitový mediálny kláves. Na polia ich premení kit/lib/ble-kit/src/hid_report.h, vyskúšaj si to v ďalšom paneli."
+          },
+          "14": {
+            "msg": "Read 2908 → 01 01",
+            "title": "Ktorý Report je ktorý?",
+            "text": "Každá charakteristika Report má deskriptor Report Reference: ID reportu a typ (1 vstup, 2 výstup, 3 feature). ID reportu v oznámeniach nikdy nie je: jeho jediné miesto je tu."
+          },
+          "15": {
+            "msg": "Write CCCD 01 00",
+            "title": "Odber",
+            "text": "Zápis 01 00 do CCCD každého vstupného reportu (deskriptor 2902) znamená: posielaj mi oznámenia. Urobí sa to pre každý vstupný report."
+          },
+          "16": {
+            "msg": "stlačí h",
+            "title": "Stlačíš h",
+            "text": "Klávesnica prejde maticu klávesov, nájde kláves na polohe 0B a zaradí report na najbližšie stretnutie rádií."
+          },
+          "17": {
+            "msg": "Notify 00 00 0B 00 00 00 00 00",
+            "title": "Jedno stlačenie, 8 bajtov",
+            "text": "Žiadne modifikátory (00), rezervovaný bajt (00) a na prvom mieste kód klávesu 0B. Doska ho porovná s predchádzajúcim reportom: 0B je nové, teda stlačenie. 0B je h na americkej aj nemeckej klávesnici."
+          },
+          "18": {
+            "msg": "Notify 00 00 00 00 00 00 00 00",
+            "title": "Uvoľnenie",
+            "text": "Keď kláves pustíš, príde ďalší report: všetky miesta sú prázdne. Kým ho držíš, neposiela sa nič: z posledného reportu doska vie, že je stále dole."
+          }
+        }
+      },
+      "back": {
+        "label": "Návrat (s väzbou)",
+        "lanes": [
+          [
+            "ESP32-S3",
+            "táto doska"
+          ],
+          [
+            "klávesnica",
+            "periféria"
+          ],
+          [
+            "ty",
+            "pri klávesnici"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "stlačí kláves",
+            "title": "Zobuď ju",
+            "text": "Po vypnutí a zapnutí doska znova hľadá. Klávesnica spí, kým nestlačíš kláves."
+          },
+          "1": {
+            "msg": "ADV_IND / ADV_DIRECT_IND",
+            "title": "Klávesnica volá svojho hostiteľa",
+            "text": "Klávesnica s väzbou často používa adresné ohlásenie: paket určený len tejto doske. Doska porovná adresu so svojimi väzbami v NVS."
+          },
+          "2": {
+            "msg": "CONNECT_IND",
+            "title": "Pripojenie",
+            "text": "Rovnaké ako prvý raz: časovanie určuje doska."
+          },
+          "3": {
+            "msg": "LL_ENC_REQ (uložený LTK)",
+            "title": "Šifrovať uloženým kľúčom",
+            "text": "Bez párovania a kódu: obe strany majú dlhodobý kľúč z väzby. Ak ho jedna zabudla, skončí to s „PIN or key missing“: zabudni a spáruj znova."
+          },
+          "4": {
+            "msg": "Report Map + CCCD 01 00",
+            "title": "Znova hostiť",
+            "text": "Doska znova prečíta Report Map a prihlási sa na odber. (Zariadenie s väzbou si odber pamätá, ale doska sa na to nespolieha.)"
+          },
+          "5": {
+            "msg": "Notify …",
+            "title": "Píš ďalej",
+            "text": "Prvý kláves, ktorým ju zobudíš, sa zvyčajne stratí, ďalšie už prídu."
+          }
+        }
+      },
+      "jbl": {
+        "label": "Skúmanie reproduktora JBL",
+        "lanes": [
+          [
+            "ESP32-S3",
+            "táto doska"
+          ],
+          [
+            "reproduktor JBL",
+            "strana BLE"
+          ],
+          [
+            "telefón",
+            "hrá hudbu"
+          ]
+        ],
+        "steps": {
+          "0": {
+            "msg": "zvuk (Classic Bluetooth, A2DP)",
+            "title": "Hudba cez BLE nikdy nejde",
+            "text": "Telefón posiela zvuk do reproduktora cez Classic Bluetooth (BR/EDR, profil A2DP). ESP32-S3 má len rádio Low Energy: pridať sa nemôže."
+          },
+          "1": {
+            "msg": "ADV_IND",
+            "title": "Reproduktor však hovorí aj BLE",
+            "text": "Mnohé reproduktory sa ohlasujú aj cez BLE pre svoju aplikáciu v telefóne (nastavenia, aktualizácie, spájanie reproduktorov)."
+          },
+          "2": {
+            "msg": "CONNECT_IND + objavovanie",
+            "title": "Preskúmať",
+            "text": "connect <n>: doska sa pripojí a vypíše, čo ponúka."
+          },
+          "3": {
+            "msg": "Read 2A00 (meno zariadenia)",
+            "title": "Len verejné základy",
+            "text": "Doska prečíta štandardné hodnoty, ktoré reproduktor ukáže každému, a zo služby výrobcu nič: to je vlastný protokol aplikácie JBL."
+          },
+          "4": {
+            "msg": "záver",
+            "title": "Prečo tu nie je služba zvuku",
+            "text": "Žiadne 1812 ani štandardná služba zvuku, len vlastná služba aplikácie. Doska to napíše na obrazovku explore a nechá ju tak."
+          }
+        }
+      }
+    }
+  }
+}
